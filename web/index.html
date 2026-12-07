@@ -610,7 +610,7 @@ function onLoad(gltf) {
     B(2.15, 0.9, -0.4, 2.21, 2.4, -0.36, frameM); B(2.15, 0.9, 0.76, 2.21, 2.4, 0.8, frameM); B(2.17, 0.9, 0.18, 2.21, 2.4, 0.22, frameM);
     B(2.05, 0.86, -0.45, 2.21, 0.9, 0.85, frameM);   // rebord
     const moon = new THREE.PointLight(0x9fb4ff, 0.6, 3.5, 2); moon.position.set(1.9, 1.9, 0.2); g.add(moon);
-    scene.add(g); walkWalls = g;
+    g.visible = false; scene.add(g); walkWalls = g;
   }
   alcove = room.getObjectByName('ALCOVE'); closedBack = room.getObjectByName('CLOSED_BACK');
   const set = (l, n) => { const p = pos(n); if (p) l.position.copy(p); };
@@ -1102,7 +1102,8 @@ function makeHeadphones() {
 // ---------- outils pour les thématiques 5 et 6
 function surfaceY(x, z, fallback = 0, fromY = 3.5) {   // hauteur de la surface sous un point (meuble, lit, bureau…)
   const rc = new THREE.Raycaster(V3(x, fromY, z), V3(0, -1, 0));
-  const hit = rc.intersectObjects(scene.children, true).find(h => h.object.isMesh && !(h.object.material && h.object.material.transparent));
+  const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };   // ignore les objets cachés (murs de la promenade, objets retirés)
+  const hit = rc.intersectObjects(scene.children, true).find(h => h.object.isMesh && !(h.object.material && h.object.material.transparent) && shown(h.object));
   return hit ? hit.point.y : fallback;
 }
 function autoFrame(group) {   // axes propres d'un objet : le plus fin face à la caméra
@@ -1384,7 +1385,26 @@ function makeSparkles() {
   return { pts, glow: new THREE.PointLight(0xffd59a, 0, 0.9, 2) };   // petit halo léger sur l'objet
 }
 
+// objets retirés à la demande (2026-12-07) : console du bureau (fondue dans le maillage d'origine), gadget cœur, baskets sur le tapis
+function cutBox(box) {   // supprime les triangles des maillages d'origine (node_0*) dont le centre est dans la boîte
+  scene.updateMatrixWorld(true);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  scene.traverse(o => {
+    if (!o.isMesh || !o.geometry.index || !/^node_0/.test(o.name)) return;
+    const P = o.geometry.attributes.position, I = o.geometry.index.array, keep = [];
+    for (let k = 0; k < I.length; k += 3) {
+      a.fromBufferAttribute(P, I[k]).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(P, I[k + 1]).applyMatrix4(o.matrixWorld); c.fromBufferAttribute(P, I[k + 2]).applyMatrix4(o.matrixWorld);
+      if (!box.containsPoint(a.add(b).add(c).divideScalar(3))) keep.push(I[k], I[k + 1], I[k + 2]);
+    }
+    if (keep.length < I.length) o.geometry.setIndex(keep);
+  });
+}
+function removeExtras() {
+  cutBox(new THREE.Box3(new THREE.Vector3(-2.05, 0.92, -0.12), new THREE.Vector3(-1.45, 1.03, 0.35)));   // console
+  for (const n of ['heart_gadget', 'sneaker_up', 'sneaker_down']) { const o = scene.getObjectByName(n); if (o) o.visible = false; }
+}
 function buildStory() {
+  removeExtras();
   const byId = {};
   for (const f of [makePoster, makeVideo, makeRoll, makeBook, makeOlympe, makePhone, makeScale, makeBear, makeCrumple, makeTablet, makeEarbuds, makeSexBook, makeCarnet, makeLetter, makeFolder, makeRibbon, makeWhistle, makePostits]) { const it = f(); if (it) byId[it.id] = it; }
   story.items = STEPS.map((st, i) => { const it = byId[st.item]; if (it) (it.click || it.meshes).forEach(m => { m.userData.step = i; }); return it; });
