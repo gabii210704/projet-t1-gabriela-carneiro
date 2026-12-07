@@ -7,7 +7,7 @@ out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else root.parent / 'Pas_si_N
 s = (root / 'index.html').read_text(encoding='utf-8')
 
 def data_uri(p):
-    mt = mimetypes.guess_type(p.name)[0] or 'application/octet-stream'
+    mt = 'audio/mp4' if p.suffix in ('.m4a', '.mp4') else (mimetypes.guess_type(p.name)[0] or 'application/octet-stream')
     return f'data:{mt};base64,' + base64.b64encode(p.read_bytes()).decode()
 
 # images : chaque « img/xxx » connu devient une data URI
@@ -19,12 +19,14 @@ s, n_img = re.subn(r'img/([A-Za-z0-9_.-]+\.(?:jpg|jpeg|png))', sub_img, s)
 # modèle 3D (room.txt, déjà en base64) + PDF : intégrés puis servis en blob: (le XHR et l'ouverture du PDF marchent ainsi en local)
 room = (root / 'room.txt').read_text().replace('\n', '')
 pdf = base64.b64encode((root / 'docs' / 'rapport_hce_2026.pdf').read_bytes()).decode()
-boot = ('<script>\n(function(){\n'
+voices = [data_uri(p) for p in sorted((root / 'audio').glob('voix_*.mp4'))]
+boot = ('<script>\nvar VOICES = ' + repr(voices).replace("'", '"') + ';\n(function(){\n'
         f'  var ROOM = "{room}";\n'
         '  window.ROOM_URL = URL.createObjectURL(new Blob([ROOM], { type: "text/plain" }));\n'
         f'  var PDF = "{pdf}";\n'
         '  var b = atob(PDF), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);\n'
         '  window.PDF_URL = URL.createObjectURL(new Blob([u], { type: "application/pdf" }));\n'
+        '  window.VOICE_URLS = VOICES;\n'
         '})();\n</script>\n')
 assert "xhr.open('GET', 'room.txt');" in s
 s = s.replace("xhr.open('GET', 'room.txt');", "xhr.open('GET', window.ROOM_URL);")
