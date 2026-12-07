@@ -273,7 +273,7 @@ RectAreaLightUniformsLib.init();
 
 // ---------- Voix off : une voix de femme douce lit le texte de chaque objet (synthèse vocale du navigateur) ----------
 const VOICE = (() => {
-  const synth = window.speechSynthesis; let muted = false, voice = null, queue = [], timer = 0;
+  const synth = window.speechSynthesis; let muted = false, voice = null, queue = [], timer = 0, startT = 0;
   try { muted = localStorage.getItem('psn-voice-off') === '1'; } catch (e) {}
   // on cherche la voix la plus naturelle : voix « neuronales » (Natural / Premium / Améliorée) d'abord,
   // puis Google français, puis les voix classiques ; jamais les voix robotiques (Eloquence : Flo, Sandy, Shelley…) ni masculines
@@ -308,10 +308,10 @@ const VOICE = (() => {
   return {
     ok: !!synth,
     get muted() { return muted; },
-    play(i, fallbackParts) {
+    play(i, fallbackParts, delay = 2000) {   // la voix démarre 2 s après le clic sur l'objet
       this.stop(); if (muted) return;
-      audio.src = fileOf(i); audio.currentTime = 0;
-      audio.play().catch(() => { if (!muted && fallbackParts) this.read(fallbackParts); });
+      audio.src = fileOf(i); audio.currentTime = 0; audio.load();
+      startT = setTimeout(() => audio.play().catch(() => { if (!muted && fallbackParts) this.read(fallbackParts); }), delay);
     },
     read(parts) {
       if (!synth) return; this.stop(); if (muted) return;
@@ -320,7 +320,7 @@ const VOICE = (() => {
       queue = parts.join(' \n').split(/(?<=[.!?…:])\s+|\n/).map(x => x.trim()).filter(Boolean);
       setTimeout(next, 350);
     },
-    stop() { queue = []; clearTimeout(timer); if (synth) synth.cancel(); audio.pause(); },
+    stop() { queue = []; clearTimeout(timer); clearTimeout(startT); if (synth) synth.cancel(); audio.pause(); },
     setMuted(m) { muted = m; try { localStorage.setItem('psn-voice-off', m ? '1' : '0'); } catch (e) {} if (m) this.stop(); },
   };
 })();
@@ -333,7 +333,7 @@ function syncVoiceBtns() {
 }
 function toggleVoice() {
   VOICE.setMuted(!VOICE.muted); syncVoiceBtns();
-  if (!VOICE.muted && story.focus && story.focus.dir === 1) VOICE.play(story.focus.i, voiceParts(story.focus.i));   // on réactive : relit le texte en cours
+  if (!VOICE.muted && story.focus && story.focus.dir === 1) VOICE.play(story.focus.i, voiceParts(story.focus.i), 300);   // on réactive : relit le texte en cours
 }
 document.getElementById('sndBtn').onclick = toggleVoice;
 
