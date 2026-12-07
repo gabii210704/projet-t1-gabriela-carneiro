@@ -79,6 +79,10 @@
   #sndBtn:hover { background:#ffffff26; } #sndBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   #sndBtn .x { display:none; } #sndBtn.off .x { display:inline; } #sndBtn.off .w1, #sndBtn.off .w2 { display:none; }
   body.focus #sndBtn { display:none; }
+  #panel #pVoice { align-self:flex-start; display:inline-flex; align-items:center; gap:8px; border:1px solid #ffffff2e; background:#ffffff14; color:#fff4f7; font:600 13px var(--text); padding:8px 14px; border-radius:999px; cursor:pointer; }
+  #panel #pVoice:hover { background:#ffffff26; } #panel #pVoice:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+  #pVoice .x { display:none; } #pVoice.off .x { display:inline; } #pVoice.off .w1, #pVoice.off .w2 { display:none; }
+  #panel #pVoice.off { border-color:#f3c98b88; color:var(--gold, #f3c98b); }
   #prog { position:fixed; z-index:6; right:calc(18px + env(safe-area-inset-right, 0px)); top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:6px; font-family:var(--text); pointer-events:none; transition:opacity .5s; }
   #prog[hidden], body.focus #prog { display:none; }
   #prog .ch { display:flex; align-items:center; justify-content:flex-end; gap:10px; }
@@ -189,7 +193,7 @@
     <button id="start" disabled>Chargement de la chambre…</button>
   </div>
 </section>
-<button id="sndBtn" aria-label="Couper le son" title="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+<button id="sndBtn" aria-label="Couper la voix off" title="Couper la voix off" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
 <button id="howBtn" aria-label="Comment ça marche" title="Comment ça marche" aria-haspopup="dialog">?</button>
 <div id="howDlg" role="dialog" aria-modal="true" aria-labelledby="howTitle" hidden>
   <div class="box">
@@ -206,6 +210,7 @@
 <aside id="panel" aria-live="polite">
   <p class="theme" id="pTheme"></p>
   <p class="tag" id="pTag"></p>
+  <button id="pVoice" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg><span>Couper le son</span></button>
   <h3 id="pTitle"></h3>
   <div class="body" id="pBody"></div>
   <div class="links" id="pLinks"></div>
@@ -266,72 +271,51 @@ const { lerp, smoothstep, clamp, degToRad } = THREE.MathUtils;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 RectAreaLightUniformsLib.init();
 
-// ---------- Bruitages (synthétisés en direct, aucun fichier) ----------
-const SFX = (() => {
-  let ctx = null, master = null, noiseBuf = null, muted = false;
-  try { muted = localStorage.getItem('psn-muted') === '1'; } catch (e) {}
-  function init() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : 0.55; master.connect(ctx.destination);
-    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+// ---------- Voix off : une voix de femme douce lit le texte de chaque objet (synthèse vocale du navigateur) ----------
+const VOICE = (() => {
+  const synth = window.speechSynthesis; let muted = false, voice = null, queue = [];
+  try { muted = localStorage.getItem('psn-voice-off') === '1'; } catch (e) {}
+  // voix françaises féminines connues (macOS, Windows, Chrome, Android), par ordre de préférence
+  const PREF = ['Audrey', 'Amélie', 'Amelie', 'Aurélie', 'Marie', 'Google français', 'Microsoft Denise', 'Microsoft Eloise', 'Microsoft Julie', 'Microsoft Hortense', 'Microsoft Vivienne', 'Hortense', 'Julie', 'Virginie', 'Céline', 'Léa', 'Chantal'];
+  const MALE = /thomas|daniel|nicolas|henri|paul|claude|jacques|guillaume|rémy|remy|antoine|jean|fred|reed|rocko|grandpa|eddy|male|homme/i;
+  function choose() {
+    if (!synth) return;
+    const fr = synth.getVoices().filter(v => /^fr/i.test(v.lang));
+    voice = PREF.map(n => fr.find(v => v.name.includes(n))).find(Boolean) || fr.find(v => !MALE.test(v.name) && /fr-FR/i.test(v.lang)) || fr.find(v => !MALE.test(v.name)) || fr[0] || null;
   }
-  addEventListener('pointerdown', init, true); addEventListener('keydown', init, true);
-  const env = (g, t, a, peak, dur) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
-  function noise(t, dur, { type = 'bandpass', f0 = 2000, f1 = f0, q = 1, gain = 0.3, a = 0.005 } = {}) {
-    const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.playbackRate.value = 0.8 + Math.random() * 0.4;
-    const f = ctx.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    const g = ctx.createGain(); env(g, t, a, gain, dur);
-    src.connect(f).connect(g).connect(master); src.start(t, Math.random()); src.stop(t + dur + 0.05);
+  if (synth) { choose(); synth.addEventListener?.('voiceschanged', choose); }
+  function next() {
+    if (!queue.length) return;
+    const u = new SpeechSynthesisUtterance(queue.shift());
+    u.lang = 'fr-FR'; if (voice) u.voice = voice; u.rate = 0.93; u.pitch = 1.05; u.volume = 1;
+    u.onend = next; synth.speak(u);
   }
-  function tone(t, dur, { f = 880, f1 = f, type = 'sine', gain = 0.2, a = 0.005, vib = 0 } = {}) {
-    const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f1 !== f) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    const g = ctx.createGain(); env(g, t, a, gain, dur);
-    if (vib) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = vib; lg.gain.value = f * 0.03; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + dur); }
-    o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.05);
-  }
-  const R_ = (a, b) => a + Math.random() * (b - a);
-  // chaque son a plusieurs variantes + des réglages tirés au hasard : jamais deux fois le même, jamais la même variante deux fois de suite
-  const last = {};
-  const pickV = (key, n) => { let k; do { k = Math.floor(Math.random() * n); } while (n > 1 && k === last[key]); last[key] = k; return k; };
-  const thud = (t, f, g, d = 0.16) => { tone(t, d, { f, f1: f * 0.55, gain: g, a: 0.003 }); noise(t, d * 0.8, { type: 'lowpass', f0: f * 4, q: 0.6, gain: g * 0.5, a: 0.002 }); };
-  const rustle = (t, n, span, lo, hi, g) => { for (let k = 0; k < n; k++) noise(t + R_(0, span), R_(0.03, 0.11), { f0: R_(lo, hi), f1: R_(lo * 0.7, hi * 0.8), q: R_(0.5, 1.4), gain: g * R_(0.6, 1.1) }); };
-  // ouvrir = prendre l'objet ; poser = le reposer
-  const OPEN = {
-    paper: [t => rustle(t, R_(3, 6), 0.35, 2000, 5000, 0.2), t => { noise(t, R_(0.25, 0.4), { f0: R_(900, 1400), f1: R_(3000, 4500), q: 0.7, gain: 0.13, a: 0.05 }); rustle(t + 0.2, 3, 0.2, 2500, 4500, 0.16); }, t => { rustle(t, 2, 0.08, 3000, 6000, 0.22); rustle(t + R_(0.15, 0.25), 4, 0.25, 1800, 3800, 0.15); }],
-    crumple: [t => rustle(t, R_(12, 18), R_(0.6, 0.9), 1500, 6000, 0.22), t => { rustle(t, 6, 0.25, 2500, 6500, 0.25); rustle(t + 0.35, 8, 0.4, 1200, 4000, 0.18); }],
-    book: [t => { noise(t, R_(0.22, 0.32), { f0: R_(600, 900), f1: R_(2600, 3600), q: 0.9, gain: 0.18, a: 0.03 }); thud(t + 0.22, R_(160, 220), 0.08); }, t => { for (let k = 0; k < R_(2, 4); k++) noise(t + k * R_(0.07, 0.11), 0.09, { f0: R_(1500, 2500), f1: R_(3000, 4500), q: 1, gain: 0.12, a: 0.01 }); }, t => { thud(t, R_(120, 180), 0.12, 0.12); noise(t + 0.08, 0.3, { f0: 800, f1: 3000, q: 0.8, gain: 0.14, a: 0.04 }); }],
-    device: [t => { tone(t, 0.04, { f: R_(1700, 2300), type: 'triangle', gain: 0.1 }); tone(t + 0.05, R_(0.1, 0.16), { f: R_(1100, 1500), gain: 0.08 }); }, t => { thud(t, R_(300, 420), 0.07, 0.06); tone(t + 0.04, 0.18, { f: R_(1300, 1700), f1: R_(1800, 2200), gain: 0.06 }); }, t => { noise(t, 0.03, { type: 'highpass', f0: R_(3000, 5000), q: 0.5, gain: 0.15 }); tone(t + 0.03, 0.22, { f: R_(880, 1046), gain: 0.06 }); tone(t + 0.12, 0.3, { f: R_(1318, 1568), gain: 0.05 }); }],
-    metal: [t => { const b = R_(1000, 1400); [[1, 0.11], [2.32, 0.055], [3.5, 0.03]].forEach(([r, g]) => tone(t, R_(1.2, 1.8), { f: b * r, gain: g, a: 0.002 })); }, t => { const b = R_(1500, 1900); [[1, 0.09], [2.76, 0.04], [5.4, 0.02]].forEach(([r, g]) => tone(t, R_(0.9, 1.4), { f: b * r, gain: g, a: 0.002 })); tone(t + 0.15, 0.8, { f: b * 1.5, gain: 0.03 }); }],
-    plush: [t => { thud(t, R_(110, 150), 0.2, 0.2); noise(t, 0.22, { type: 'lowpass', f0: R_(400, 700), q: 0.5, gain: 0.1 }); }, t => { thud(t, R_(90, 130), 0.18, 0.25); tone(t + 0.1, 0.14, { f: R_(800, 1000), f1: R_(1200, 1500), type: 'triangle', gain: 0.04 }); }],
-    whistle: [t => { const f = R_(2400, 2900); tone(t, R_(0.3, 0.45), { f, gain: 0.065, a: 0.02, vib: R_(26, 38) }); noise(t, 0.4, { f0: f, q: 6, gain: 0.035, a: 0.02 }); }, t => { const f = R_(2500, 3000); tone(t, 0.12, { f, gain: 0.06, a: 0.01, vib: 30 }); tone(t + 0.17, R_(0.25, 0.35), { f: f * 1.02, gain: 0.06, a: 0.01, vib: 34 }); }],
-    fabric: [t => noise(t, R_(0.5, 0.8), { type: 'lowpass', f0: R_(400, 600), f1: R_(1100, 1600), q: 0.6, gain: 0.15, a: 0.12 }), t => { noise(t, 0.3, { type: 'bandpass', f0: R_(700, 1000), f1: R_(1500, 2200), q: 0.5, gain: 0.12, a: 0.06 }); noise(t + 0.25, 0.35, { type: 'lowpass', f0: 1400, f1: 600, q: 0.5, gain: 0.08, a: 0.05 }); }],
-  };
-  const DROP = {
-    paper: [t => { noise(t, 0.08, { type: 'lowpass', f0: R_(700, 1100), q: 0.6, gain: 0.14, a: 0.002 }); rustle(t + 0.03, 2, 0.08, 2500, 4500, 0.08); }, t => { noise(t, R_(0.15, 0.22), { f0: R_(2500, 3500), f1: R_(900, 1300), q: 0.7, gain: 0.1, a: 0.02 }); }],
-    crumple: [t => { thud(t, R_(200, 260), 0.05, 0.06); rustle(t, 5, 0.2, 2000, 5000, 0.12); }],
-    book: [t => thud(t, R_(90, 130), 0.24, 0.18), t => { thud(t, R_(110, 150), 0.2, 0.14); noise(t + 0.01, 0.1, { type: 'lowpass', f0: 1200, q: 0.5, gain: 0.08 }); }],
-    device: [t => { noise(t, 0.025, { type: 'highpass', f0: R_(2500, 4000), q: 0.6, gain: 0.16 }); thud(t, R_(380, 520), 0.06, 0.05); }, t => { noise(t, 0.02, { type: 'bandpass', f0: R_(3000, 4500), q: 2, gain: 0.14 }); noise(t + R_(0.04, 0.07), 0.015, { type: 'bandpass', f0: R_(3000, 4500), q: 2, gain: 0.07 }); }],
-    metal: [t => { thud(t, R_(180, 240), 0.1, 0.08); const b = R_(1800, 2300); tone(t, 0.5, { f: b, gain: 0.04, a: 0.002 }); tone(t, 0.35, { f: b * 2.7, gain: 0.02, a: 0.002 }); }],
-    plush: [t => { thud(t, R_(70, 100), 0.16, 0.22); noise(t, 0.18, { type: 'lowpass', f0: R_(300, 500), q: 0.5, gain: 0.08 }); }],
-    whistle: [t => { noise(t, 0.02, { type: 'highpass', f0: R_(3000, 4500), q: 0.6, gain: 0.12 }); thud(t, R_(450, 600), 0.04, 0.04); }],
-    fabric: [t => noise(t, R_(0.3, 0.45), { type: 'lowpass', f0: R_(1200, 1500), f1: R_(400, 600), q: 0.5, gain: 0.1, a: 0.04 })],
-  };
-  const fire = (bank, mat) => { if (!ctx || muted) return; const list = bank[mat] || bank.paper; list[pickV(bank === OPEN ? 'o' + mat : 'd' + mat, list.length)](ctx.currentTime + 0.01); };
   return {
-    open(mat) { fire(OPEN, mat); },
-    drop(mat) { fire(DROP, mat); },
+    ok: !!synth,
     get muted() { return muted; },
-    setMuted(m) { muted = m; try { localStorage.setItem('psn-muted', m ? '1' : '0'); } catch (e) {} if (master) master.gain.value = m ? 0 : 0.55; },
+    read(parts) {
+      if (!synth) return; this.stop(); if (muted) return;
+      if (!voice) choose();
+      // phrases courtes : évite que Chrome coupe les longues lectures
+      queue = parts.join(' \n').split(/(?<=[.!?…:])\s+|\n/).map(x => x.trim()).filter(Boolean);
+      setTimeout(next, 350);
+    },
+    stop() { queue = []; if (synth) synth.cancel(); },
+    setMuted(m) { muted = m; try { localStorage.setItem('psn-voice-off', m ? '1' : '0'); } catch (e) {} if (m) this.stop(); },
   };
 })();
-// son joué quand on ouvre chaque élément
-const ITEM_MAT = { affiche: 'paper', video: 'device', cidff: 'paper', hdf: 'book', olympe: 'book', postits: 'paper', phone: 'device', scale: 'metal', bear: 'plush',
-                   crumple: 'crumple', tablet: 'device', headphones: 'device', sexbook: 'book', carnet: 'book', lettre: 'paper', dossier: 'paper', ruban: 'fabric', sifflet: 'whistle' };
-{ const b = document.getElementById('sndBtn');
-  const sync = () => { const m = SFX.muted; b.classList.toggle('off', m); b.setAttribute('aria-pressed', String(m)); const l = m ? 'Activer le son' : 'Couper le son'; b.title = l; b.setAttribute('aria-label', l); };
-  b.onclick = () => { SFX.setMuted(!SFX.muted); sync(); }; sync(); }
+function voiceParts(i) { const st = STEPS[i]; return [st.title.replace(/^\d+\.\s*/, ''), ...st.body]; }
+function syncVoiceBtns() {
+  const m = VOICE.muted;
+  const b = document.getElementById('sndBtn'); b.classList.toggle('off', m); b.setAttribute('aria-pressed', String(m));
+  const l = m ? 'Activer la voix off' : 'Couper la voix off'; b.title = l; b.setAttribute('aria-label', l);
+  const pv = document.getElementById('pVoice'); if (pv) { pv.classList.toggle('off', m); pv.setAttribute('aria-pressed', String(m)); pv.querySelector('span').textContent = m ? 'Écouter la voix off' : 'Couper le son'; }
+}
+function toggleVoice() {
+  VOICE.setMuted(!VOICE.muted); syncVoiceBtns();
+  if (!VOICE.muted && story.focus && story.focus.dir === 1) VOICE.read(voiceParts(story.focus.i));   // on réactive : relit le texte en cours
+}
+document.getElementById('sndBtn').onclick = toggleVoice;
 
 // ---------- Rendu ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -1578,7 +1562,7 @@ const focusLight = new THREE.PointLight(0xfff1e0, 0, 0, 0); scene.add(focusLight
 function openStep(i) {
   const st = STEPS[i], it = story.items[i]; if (!st || !it || story.focus) return;
   story.focus = { i, t: 0, dir: 1, target: focusPose(it) };
-  SFX.open(ITEM_MAT[st.item] || 'paper');
+  VOICE.read(voiceParts(i)); syncVoiceBtns();
   controls.enabled = false; document.body.classList.add('focus'); document.body.classList.remove('hover');
   document.getElementById('pTheme').textContent = THEMES[st.theme];
   document.getElementById('pTag').textContent = `Élément de recherche ${numInTheme(i)}`;
@@ -1633,7 +1617,7 @@ document.getElementById('zReset').onclick = () => { const f = story.focus; if (f
   vh.addEventListener('dragstart', e => e.preventDefault());
 }
 document.getElementById('vidHit').addEventListener('wheel', e => { e.preventDefault(); zoomFocus(Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
-function closeStep() { if (document.getElementById('pNext').disabled) return; if (story.focus && story.focus.dir === 1) { story.focus.dir = -1; document.getElementById('panel').classList.remove('on'); document.getElementById('objLinks').classList.remove('on'); document.getElementById('vidHit').hidden = true; document.getElementById('phoneGal').hidden = true; } }
+function closeStep() { if (document.getElementById('pNext').disabled) return; if (story.focus && story.focus.dir === 1) { story.focus.dir = -1; VOICE.stop(); document.getElementById('panel').classList.remove('on'); document.getElementById('objLinks').classList.remove('on'); document.getElementById('vidHit').hidden = true; document.getElementById('phoneGal').hidden = true; } }
 function toggleBook() {
   const f = story.focus; if (!f || f.dir !== 1 || !story.items[f.i].manualOpen) return;
   f.moT = f.moT ? 0 : 1;
@@ -1648,6 +1632,8 @@ renderer.domElement.addEventListener('click', e => {
 });
 document.getElementById('pNext').onclick = closeStep;
 addEventListener('keydown', e => { if (e.key === 'Escape' && story.focus) closeStep(); });
+document.getElementById('pVoice').onclick = toggleVoice; syncVoiceBtns();
+addEventListener('pagehide', () => VOICE.stop());
 
 function toast(text) { const t = document.getElementById('toast'); t.textContent = text; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 6500); }
 function stepDone(i) {
@@ -1741,7 +1727,6 @@ function updateStory(dt) {
   if (f.dir === 1 && f.t >= 1 && !f.focused) { f.focused = true; document.getElementById('pNext').focus({ focusVisible: false, preventScroll: true }); }
   if (f.dir === -1 && f.t <= 0) {
     story.focus = null; controls.enabled = !fp.on; document.body.classList.remove('focus');
-    SFX.drop(ITEM_MAT[STEPS[f.i].item] || 'paper');   // l'objet est reposé
     it.group.position.copy(it.rest.pos); it.group.quaternion.copy(it.rest.quat); it.setOpen(0);
     if (it.hideAtRest) it.group.visible = false;
     stepDone(f.i);
