@@ -264,7 +264,7 @@ RectAreaLightUniformsLib.init();
 
 // ---------- Rendu ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -317,8 +317,9 @@ const composer = new EffectComposer(renderer, rt);
 composer.addPass(new RenderPass(scene, cam));
 // ombres de contact dans les coins / sous les meubles (rendu plus réaliste)
 const gtao = new GTAOPass(scene, cam, innerWidth, innerHeight);
-gtao.updateGtaoMaterial({ radius: 0.28, distanceExponent: 1.6, thickness: 1.2, scale: 1.0, samples: 16 });
-gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+gtao.updateGtaoMaterial({ radius: 0.28, distanceExponent: 1.6, thickness: 1.2, scale: 1.0, samples: 8 });
+gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 8 });
+{ const ss = gtao.setSize.bind(gtao); gtao.setSize = (w, h) => ss(Math.ceil(w / 2), Math.ceil(h / 2)); }   // calculé en demi-résolution (beaucoup plus léger)
 gtao.blendIntensity = 0.9;
 composer.addPass(gtao);
 const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.5, 0.55, 1.0);
@@ -330,7 +331,6 @@ function resize() {
   renderer.setSize(innerWidth, innerHeight);
   composer.setPixelRatio(renderer.getPixelRatio());
   composer.setSize(innerWidth, innerHeight);
-  gtao.setSize(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio());
 }
 resize(); addEventListener('resize', resize);
 
@@ -1868,8 +1868,22 @@ document.getElementById('rotL').onclick = () => quarter(-1);
 document.getElementById('rotR').onclick = () => quarter(1);
 
 // ---------- Boucle ----------
+// qualité adaptative : si l'ordinateur rame, on allège le rendu (d'abord les ombres de contact, puis la résolution)
+const perf = { t: 0, n: 0, level: 0 };
+function adaptQuality(raw) {
+  if (perf.level >= 3 || document.hidden) return;
+  perf.t += raw; perf.n++;
+  if (perf.n < 90) return;
+  const avg = perf.t / perf.n; perf.t = 0; perf.n = 0;
+  if (avg < 1 / 40) return;
+  perf.level++;
+  if (perf.level === 1) gtao.enabled = false;
+  else if (perf.level === 2) { renderer.setPixelRatio(1); resize(); }
+  else { bloom.enabled = false; renderer.shadowMap.type = THREE.PCFShadowMap; }
+}
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const raw = clock.getDelta(), dt = Math.min(raw, 0.05);
+  if (raw < 0.5) adaptQuality(raw);
   if (curtain.v !== curtain.target) {
     const sp = reduceMotion ? 50 : 0.8;
     curtain.v = curtain.target > curtain.v ? Math.min(1, curtain.v + dt * sp) : Math.max(0, curtain.v - dt * sp);
