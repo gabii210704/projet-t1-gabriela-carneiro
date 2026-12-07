@@ -54,7 +54,7 @@ textures/Без названия147_20260823150727.png
 <!-- AUTO:START — section générée automatiquement, ne pas éditer à la main -->
 ## Aperçu auto du projet
 
-_Mis à jour : 2026-12-07 14:38_
+_Mis à jour : 2026-12-07 17:07_
 
 **Stack détectée :** HTML/CSS/JS statique
 
@@ -97,10 +97,12 @@ tools/enhance_images.py
 tools/export_single_html.py
 tools/export_site.sh
 tools/key_logo.py
+tools/make_voice.py
 tools/recolor_logo.py
 vercel.json
 web
 web/README.md
+web/audio
 web/docs
 web/img
 web/index.html
