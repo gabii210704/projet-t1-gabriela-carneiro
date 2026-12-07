@@ -48,7 +48,7 @@ textures/Без названия147_20260823150727.png
 <!-- AUTO:START — section générée automatiquement, ne pas éditer à la main -->
 ## Aperçu auto du projet
 
-_Mis à jour : 2026-12-07 12:32_
+_Mis à jour : 2026-12-07 12:46_
 
 **Stack détectée :** HTML/CSS/JS statique
 
@@ -60,6 +60,7 @@ _Mis à jour : 2026-12-07 12:32_
 Pas_si_Normal.html
 Pas_si_Normal.html.zip
 README.md
+ddddd.d
 netlify.toml
 site
 site.zip
