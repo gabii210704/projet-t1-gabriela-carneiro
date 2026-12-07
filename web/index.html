@@ -75,6 +75,18 @@
   #howBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(16px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); font:600 18px var(--text); cursor:pointer; }
   #howBtn:hover { background:#ffffff26; } #howBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   body.focus #howBtn { display:none; }
+  #prog { position:fixed; z-index:6; right:calc(18px + env(safe-area-inset-right, 0px)); top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:6px; font-family:var(--text); pointer-events:none; transition:opacity .5s; }
+  #prog[hidden], body.focus #prog { display:none; }
+  #prog .ch { display:flex; align-items:center; justify-content:flex-end; gap:10px; }
+  #prog .lb { font-size:11.5px; line-height:1.25; color:#cdb8c4; opacity:.55; text-align:right; max-width:170px; text-shadow:0 1px 6px #000c; transition:opacity .4s, color .4s; }
+  #prog .lb small { display:block; font-size:10.5px; color:var(--gold, #f3c98b); letter-spacing:.06em; }
+  #prog .bar { position:relative; width:4px; height:38px; border-radius:4px; background:#ffffff26; overflow:hidden; flex:none; }
+  #prog .bar i { position:absolute; left:0; right:0; bottom:0; height:0; border-radius:4px; background:#ff7fb0; transition:height .6s ease; }
+  #prog .ch.done .lb { opacity:.8; }
+  #prog .ch.now .lb { opacity:1; color:#fff4f7; font-weight:600; }
+  #prog .ch.now .bar { background:#f3c98b40; box-shadow:0 0 10px #f3c98b66; }
+  #prog .ch.now .bar i { background:#f3c98b; }
+  @media (max-width:700px) { #prog .lb { display:none; } #prog .bar { height:26px; width:3px; } #prog { gap:5px; } }
   #howDlg { position:fixed; inset:0; z-index:30; display:grid; place-items:center; background:#0b0710b3; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); padding:16px; font-family:var(--text); }
   #howDlg[hidden] { display:none; }
   #howDlg .box { background:#1b1420f2; border:1px solid #ffffff1f; border-radius:20px; padding:32px 28px; max-width:520px; display:flex; flex-direction:column; align-items:center; gap:22px; text-align:center; }
@@ -195,6 +207,7 @@
   <p class="src" id="pSrc"></p>
   <button id="pNext">Continuer</button>
 </aside>
+<nav id="prog" hidden aria-label="Progression dans les chapitres"></nav>
 <div id="objLinks"></div>
 <div id="zoomBox" hidden>
   <button id="zOut" aria-label="Dézoomer">−</button>
@@ -1383,7 +1396,7 @@ function buildStory() {
   const m = location.hash.match(/demo(?:-ouvre(\d+))?/);
   if (location.hash.includes('balade')) setTimeout(() => { walkIn(); if (location.hash.includes('tourne')) setTimeout(() => { const y = location.hash.match(/yaw(-?\d+)/); if (y) fp.yaw = fp.tyaw = +y[1] / 100; else fp.tyaw += +(location.hash.match(/tourne(\d+)/)?.[1] || 24) / 10; }, 700); }, 400);
   { const oz = location.hash.match(/ovzoom(\d)/); if (oz) setTimeout(() => { ov.zT = +oz[1]; if (location.hash.includes('gauche')) ov.panT.set(-1.2, 0, 0.6); }, 300); }
-  const et = location.hash.match(/etape(\d+)/); if (et) { startStory(); story.step = +et[1] - 1; placeSparkles(); applyRestGlow(); stepHint(); }
+  const et = location.hash.match(/etape(\d+)/); if (et) { startStory(); story.step = +et[1] - 1; updateProgress(); placeSparkles(); applyRestGlow(); stepHint(); }
   if (m) { startStory(); if (m[1]) setTimeout(() => { const i = +m[1] - 1; if (story.items[i]?.alcove) { curtain.target = curtain.v = 1; applyCurtain(1); } openStep(i); story.focus.t = 0.99; if (location.hash.includes('livre')) story.focus.moT = story.focus.mo = 1; if (location.hash.includes('ferme')) story.focus.moT = story.focus.mo = 0; const zm = location.hash.match(/zoom(\d)/); if (zm) story.focus.zoomT = story.focus.zoom = +zm[1]; if (location.hash.includes('spin')) { story.focus.rotY = 0.9; story.focus.rotX = 0.4; } }, 200); }
 }
 function restOf(it) { return story.guided && story.items[story.step] === it ? (it.restGlow || 0) : 0; }
@@ -1416,10 +1429,25 @@ function stepHint() {
   if (needCurtain()) return setHint(`${THEMES[STEPS[story.step].theme]} · Clique sur le rideau pour passer dans le coin nuit`);
   setHint(`${THEMES[STEPS[story.step].theme]} · Élément ${numInTheme(story.step)} · Clique sur l’objet qui scintille`);
 }
+// barre de progression des chapitres (à droite)
+function updateProgress() {
+  const el = document.getElementById('prog'); if (!el || !story.started) return;
+  el.hidden = false;
+  const done = story.guided ? story.step : STEPS.length;
+  el.replaceChildren(...THEMES.map((name, t) => {
+    const idx = STEPS.map((st, k) => st.theme === t ? k : -1).filter(k => k >= 0);
+    const n = idx.filter(k => k < done).length, cur = story.guided && STEPS[story.step] && STEPS[story.step].theme === t;
+    const ch = document.createElement('div'); ch.className = 'ch' + (n === idx.length ? ' done' : '') + (cur ? ' now' : '');
+    const lb = document.createElement('span'); lb.className = 'lb'; lb.textContent = name;
+    if (cur) { const sm = document.createElement('small'); sm.textContent = `Élément ${n + 1} / ${idx.length}`; lb.prepend(sm); }
+    const bar = document.createElement('span'); bar.className = 'bar'; const fill = document.createElement('i'); fill.style.height = (100 * n / idx.length) + '%'; bar.append(fill);
+    ch.setAttribute('aria-label', `${name} : ${n} sur ${idx.length}`); ch.append(lb, bar); return ch;
+  }));
+}
 function setHint(text) { const h = document.getElementById('hint'); h.textContent = text; h.classList.remove('gone'); }
 function startStory() {
   document.getElementById('intro').classList.add('gone');
-  story.started = true;
+  story.started = true; updateProgress();
   if (!/libre|ovzoom|demo/.test(location.hash)) walkIn();   // la promenade est la vue principale
   if (story.guided) stepHint(); else setHint('Clique sur le rideau · Molette : zoomer · Glisser : se déplacer · ＋ : entrer dans la chambre');
 }
@@ -1531,7 +1559,7 @@ function toast(text) { const t = document.getElementById('toast'); t.textContent
 function stepDone(i) {
   if (!story.guided || i !== story.step) return;
   const prevTheme = STEPS[story.step].theme;
-  story.step++;
+  story.step++; updateProgress();
   if (story.step >= STEPS.length) {
     story.guided = false; document.body.classList.remove('guided');
     placeSparkles(); applyRestGlow();
