@@ -1,0 +1,102 @@
+# interior-isometric-type
+
+## Notes du projet
+
+<!-- Section maintenue par Claude et par toi : objectif, conventions, décisions, pièges connus. -->
+- Objectif réel (2026-11-30) : WEB-DOCUMENTAIRE de PFE. Page d'accueil (présentation du projet + « comment ça marche »), puis parcours guidé : chaque élément de recherche scintille, un clic l'ouvre en gros plan avec un texte à droite et débloque le suivant ; navigation libre seulement à la fin. Éléments définis dans `STEPS` (index.html) + objets dans `story.items` (`buildStory()`). Parcours (2026-11-30), 2 thématiques (`THEMES`) : 8 mars & droits des femmes en France → 1 affiche « La femme doit voter » pliée sur le bureau (image dehors), 2 vidéo sur le PC (lien YouTube), 3 affiche CIDFF (img/cidff.jpg) roulée dans le tote bag ; Le féminisme → 4 « Histoire de France au féminin » par terre (s'ouvre ; le rideau s'ouvre tout seul pour les éléments du coin nuit), 5 « Olympe de Gouges » ouverte sur le lit (zoom + lien Les Colleuses). Chaque panneau : thématique en haut à droite, source sous le texte, numérotation PAR thématique (1/3…3/3 puis 1/2…2/2). Paillettes dorées montantes sans halo. Vidéo = vignette img/video.png (logo play) qui sort de l'écran du PC. Livres du coin nuit reconstruits en three.js (Blender `book_hdf` / `book_olympe_open` masqués). Lien des Colleuses affiché SOUS le livre (`objLinks`), pas dans le texte. Tote bag couché sur le pouf. Thématique 3 « L’égalité femmes-hommes » : 1 téléphone sur le bureau (galerie HTML `#phoneGal` calée sur l'écran 3D : img/egalite_cover.jpg + img/egalite_p1.jpg ; 2e page du livre jamais reçue), 2 balance dorée sur l'étagère basse → lien INSEE https://www.insee.fr/fr/statistiques/8996936, 3 ours en peluche sur le lit (fait, vidéo youtube BX-HDkroLrs). Gros plan : zoom ×1–6 + déplacement (molette/pincement/boutons `#zoomBox`, glisser) ; pas de contour/halo rose sur les éléments. Images trop petites : originaux dans `sources_img/`, versions agrandies + accentuées dans web/img via `tools/enhance_images.py` (Blender + numpy) — ça n'invente pas le texte illisible, il faut de meilleures sources. Thématique 4 « Le patriarcat » : 1 pub Van Heusen 1951 (img/vanheusen.jpg, recadrée par tools/crop_image.py) en boulette au sol à la place de `crumple1`, se défroisse (morph sphère→plan) ; 2 tablette au sol branchée au chargeur du coin nuit, écran façon TikTok → lien Le Monde ; 3 casque du bureau (objet `headphones` séparé dans build_scene.py, gadget cœur rendu au bureau, orientation auto `basis:'auto'`) → YouTube q-DjzP0hbVs. Téléphone : uniquement la couverture. Thématique 5 « Le sexisme » : 1 livre « Comprendre le sexisme » (Roxane de Pelet) dans le tote bag, recto/verso (bouton), 2 carnet du bureau qui s'ouvre sur les définitions manuscrites (police Caveat), 3 enveloppe « République française » sur le fauteuil → lettre/rapport HCE 2026. Thématique 6 « Les violences faites aux femmes » (nom choisi par Claude, à confirmer) : 1 dossier sur le bureau → guide PDF arretonslesviolences, 2 ruban orange épinglé sur le sweat du lit → page ONU 25 novembre, 3 sifflet sur le chevet gauche → dépliant harcèlement PDF. Mise à jour 2026-11-30 : meuble octogonal à gauche du bureau supprimé, poubelle à sa place avec la pub Van Heusen froissée dedans ; tablette = capture TikTok img/tiktok.png ; écouteurs + boîtier (RoundedBoxGeometry) remplacent le casque (jugé moche, `headphones` masqué) ; lettre posée sur l'assise du fauteuil (rayon lancé sous la lampe, `surfaceY(..., fromY)`) ; `restGlow` = lueur au repos (sifflet visible avant clic) ; zoom jusqu'à ×16 ; sous l'objet en gros plan : aide au clic + source. Retours suivants : lumières fixes `desk`/`shelf` éteintes (lueur jaune/blanche jugée gênante) ; source affichée UNE fois, sous l'objet (bas d'écran, discrète), plus dans le panneau ; aide au clic = petit texte « Cliquer… » (pas de pastille) ; téléphone sans défilement ; écouteurs : finalement AirPods SANS boîtier. Enveloppe kraft (moins lumineuse). Liens : plus aucun blocage (`mustClick` abandonné) ; tous les liens sont seulement mis en valeur (classe `invite`, halo doré qui pulse jusqu'au clic). Rideau : jamais ouvert automatiquement ; quand l'élément suivant est dans le coin nuit, les paillettes vont sur le rideau (`needCurtain`, `CURTAIN_SPOT`) et l'utilisateur clique dessus. Gros plan : glisser = rotation 360° (`spinFocus`), clic droit/2 doigts = déplacer, molette = zoom. Un objet cliqué ne brille plus. Aperçu d'étape : `#etapeN`. Accueil : style sobre (texte centré, Fraunces léger, petit, fond étoilé discret), d'après une référence National Geographic fournie. Féminisme 3/3 : post-it « MON CORPS / MA VIE / MES CHOIX » au mur au-dessus du bureau (police Permanent Marker, feuille blanche pour les espaces) avec 3 liens (Les Colleuses / Osez le féminisme ! / #NousToutes) ; paramètres `utm_source` retirés des liens.
+- 2026-12-07 : la PROMENADE est la vue principale (`startStory()` appelle `walkIn()`, sauf hash libre/ovzoom/demo) ; bouton `#walk` « Vue d’ensemble » qui clignote (`.blink`) à la fin du parcours. Accueil : plus de section « Comment ça marche », bouton direct « Explorer la chambre → » ; « Comment ça marche » = section sous l’accueil au scroll (bouton `#start2`) ET bouton « ? » (`#howBtn`, dialogue `#howDlg`) visible partout. Tous les liens d'un élément (`links` + `objLinks`) vont dans le panneau de droite, sous le texte ; sous l'objet ne restent que le bouton livre + la source. Patriarcat 1/3 = pub Spic & Span « Grand nettoyage ! » (img/spicspan.jpg, années 1950) au lieu de Van Heusen. Balance : cordes réunies au bout du fléau + posée par `surfaceY`. AirPods ×1,35. Publier le site : `export_single_html.py` → copier dans ~/Downloads/projet-t1-gabriela-carneiro/index.html → l'utilisatrice l'uploade sur GitHub (Netlify redéploie).
+- Dépôt git (2026-12-07) : ce dossier = dépôt GitHub gabii210704/projet-t1-gabriela-carneiro (remote origin, branche main). L'utilisatrice pousse avec GitHub Desktop (pas d'identifiants en ligne de commande ici) ; Claude committe seulement. Hébergement automatique visé : Vercel (vercel.json → outputDirectory web) ; netlify.toml aussi présent. Fichiers générés ignorés (.gitignore).
+- Titre de l'accueil : « Pas si normal… ». Police unique : Google Sans Flex (sauf écriture manuscrite Caveat du carnet et marqueur des post-it). Téléphone : couverture en texture sur l'écran 3D (plus de calque HTML) pour que la rotation 360° marche.
+- Accueil (2026-12-01) : le texte précise que c'est le fil des recherches du PREMIER TRIMESTRE par grandes thématiques (pas l'ensemble) ; « Comment ça marche » centré verticalement, sans chiffres (moins « IA »), point 3 s'arrête à « librement » ; logo féministe (poing dans le symbole ♀, img/logo_fem.png détouré par tools/key_logo.py) en filigrane très léger.
+- 2026-12-01 : #NousToutes → https://www.noustoutes.org ; rapport HCE = PDF local web/docs/rapport_hce_2026.pdf (publié dans l'artifact + copié par export_site.sh) ; guirlande du lit orange naturel et coussin carré du lit + pouf du pied de lit violets (recolorés dans le viewer, pas dans build_scene.py).
+- Navigation vue d'ensemble (2026-12-01) : molette/pincement = zoom ×0.7–×7 vers le curseur (`ov`, `ovZoomBy`), glisser / 2 doigts / flèches-ZQSD = se déplacer (`ovPanBy`), clic droit = tourner, double-clic = recadrer ; ＋ au zoom max (mode libre) = entrer dans la chambre. Test : `#etape1-ovzoom4-gauche`.
+- Titre d'onglet : « Pas si Normal · Chambre de Tiana » (le personnage s'appelle Tiana), favicon = img/logo_fem.png. Adresse souhaitée pour l'hébergement : projet-t1-gabriela-carneiro (l'URL de l'artifact claude.ai ne peut pas être renommée).
+- Promenade « comme un jeu » (2026-12-01) : bouton `#walk` « 🚶 Se promener » dispo tout le temps (aussi pendant le parcours) → `walkIn()` téléporte (fondu `#fade`) à hauteur d'yeux (`WALK_START`), ZQSD/WASD/flèches marcher, Maj courir, glisser regarder, A/E monter-descendre, joystick tactile `#joy`, Échap/bouton = retour vue d'ensemble ; on peut cliquer les objets du parcours en marchant. Test : `#etape1-balade`.
+- Immersion (2026-12-01) : Le parcours commence en vue d’ensemble ; la promenade est une option (bouton « Se promener », sans emoji). La maquette n'ayant que 2 murs, un groupe `WALK_WALLS` (mur droit avec fenêtre de nuit, mur de devant avec porte (cadres retirés), plafond, plinthes) n'est visible qu'en promenade (`fp.on`). Flèche dorée `#toTarget` vers l'élément à trouver quand il est hors champ ; joystick visible aussi à la souris. Hauteur des yeux en promenade : 1,95 (= femme de 1,65 m, maquette ≈ ×1,28). Tests : `#etape1-balade-tourne-yaw157`.
+- Fichier HTML unique : `python3 tools/export_single_html.py` → `Pas_si_Normal.html` (~20 Mo) avec modèle 3D, images (data URI) et PDF (blob) intégrés ; three.js et polices restent en ligne.
+- Mise en ligne (2026-12-01) : dossier ~/Downloads/projet-t1-gabriela-carneiro (index.html = Pas_si_Normal.html + README, dépôt git local, rien poussé). Plan : dépôt GitHub `projet-t1-gabriela-carneiro` (upload web), puis Netlify « Import from GitHub » avec le même nom de site. Pas de gh/netlify CLI sur la machine.
+- Lien public sans logo Claude : `tools/export_site.sh` génère `site/` + `site.zip` (index.html, room.txt, img/) à déposer sur un hébergeur statique (Netlify Drop, GitHub Pages…). Aucun outil de déploiement installé sur la machine : c'est l'utilisatrice qui dépose le dossier. Ruban détouré par saturation. Lueur au repos (`restGlow`) seulement tant que l'objet est l'élément à découvrir (`restOf`). Placement des objets ajoutés : `surfaceY()` (rayon vertical) ; orientation auto : `autoFrame()`. Le module du parcours vit DANS index.html : l'éditer là (une copie de travail scratchpad n'est pas durable). Le gros plan doit suivre la caméra (`focusPose` recalculé à chaque image). Hash : `#libre` saute le parcours, `#demo` / `#demo-ouvre` pour les captures.
+- Objectif initial : viewer 3D web isométrique de la chambre `source/рум1.fbx` (DA rose/kawaii), ambiance du soir éclairée par les lampes (inspiration lumière : rooms isométriques façon Three.js), rideau cliquable qui révèle un coin nuit avec lit.
+- Pipeline : `tools/build_scene.py` (Blender headless) importe le FBX, retire la fenêtre (`Cube.001`), crée l'alcôve lit (groupe `ALCOVE`), le fond `CLOSED_BACK`, coupe le rideau en `curtain_L`/`curtain_R` (origines aux bords extérieurs pour l'animation en scale.x) et pose des repères `LIGHT_*` → `web/room.glb`.
+  Commande : `/Applications/Blender.app/Contents/MacOS/Blender -b --python tools/build_scene.py -- source/рум1.fbx web/room.glb` puis `base64 -i web/room.glb -o web/room.txt`.
+- `web/index.html` (Three.js 0.160 CDN) charge `room.txt` (GLB en base64) : les Artifacts claude.ai ne servent pas les .glb et bloquent les URI data:. Textures forcées via TextureLoader (<img>).
+- Pièges Three 0.160 : pas de `scene.environmentIntensity` (régler `envMapIntensity` par matériau) ; GLTFLoader met `depthWrite=false` sur les matériaux BLEND → le remettre à true pour l'atlas `ОТ2` sinon meubles « troués ».
+- DA (validée 2026-11-23) : chambre moderne de fille 15-20 ans, peu de rose sauf les lumières (LED roses). Murs blanc chaud, mur du lit sauge, bouclette crème, terracotta/lilas en accents. Accents validés : rose poudré, caramel, beige, sauge, terracotta (coussins, plaid, pouf, plante). Les atlas `ОТ2` (×0.28) et `jn2` (×0.45) sont désaturés dans `build_scene.py`. Pièce strictement rectangulaire (coque reconstruite, l'ancienne poutre/mur de `Cube` supprimés sauf le sol).
+- Rideau fermé : le fond `closed_back` est rétroéclairé par une texture canvas en halos fondus (pas d'aplat émissif, jugé « rectangle moche »).
+- Vue UNIQUE (décision 2026-11-23) : une seule caméra perspective ; `dive` 0→1 passe du quasi-iso (fov 8°) à hauteur d'yeux (fov 55°) via molette/pincement/boutons ±. Nuit uniquement (plus de mode jour). Hash : `#ouvert`, `#immersif`, `#immersif-ouvert`.
+- Persona : fille 15-20 ans qui commence à s'intéresser au féminisme → éléments PETITS et discrets : stickers sur le PC (♀, « Mon corps mon choix », cœur violet), affiche « We Can Do It! » redessinée (canvas), BD « Histoire de France au féminin » et « Olympe de Gouges » (Catel & Bocquet) avec les images fournies dans `web/img/`.
+- Mood (2026-11-23) : « un peu baddie » sans excès → bordeaux (#6b1f2d) à la place du marron, noir, cadres graphiques + 2 vinyles à la place du panneau de plantes. Pas de LED au-dessus du rideau ; LED bureau de y −1,45 à 1,19 (jusqu'à la commode). Lampadaire = SpotLight vers le fauteuil.
+- Dans la chambre : déplacement libre (`fp` dans index.html) — glisser = regarder, molette/flèches = avancer, clic droit/2 doigts/ZQSD = se déplacer, A/E = monter/descendre, Échap/− = ressortir.
+- Piège : les UV exportés en glTF ont l'origine en haut → toute texture appliquée à un décal doit avoir `flipY = false` (sinon images/textes à l'envers).
+- Décals : quads `decal_<clé>` créés dans build_scene.py, texturés dans le viewer (DRAW = canvas, IMAGES = jpg). Tissus : `cloth()`/`garment()` = grille découpée par polygone + bord recalé sur le contour (sinon bords en escalier). Capture de contrôle : Chrome headless (`~/Desktop/Application/Google Chrome.app`) avec `--allow-file-access-from-files --use-angle=swiftshader`.
+- Version publiée : https://claude.ai/artifact/2NFQvPdPKdug39FoSCoZqz (page = index.html sans le squelette html/head/body).
+
+## Aperçu auto du projet
+
+_Mis à jour : 2026-11-23 15:07_
+
+**Arborescence (2 niveaux) :**
+```
+source
+source/рум1.fbx
+textures
+textures/Без названия147_20260823142157.png
+textures/Без названия147_20260823150459.png
+textures/Без названия147_20260823150727.png
+```
+
+<!-- AUTO:START — section générée automatiquement, ne pas éditer à la main -->
+## Aperçu auto du projet
+
+_Mis à jour : 2026-12-07 12:32_
+
+**Stack détectée :** HTML/CSS/JS statique
+
+**Git :** branche `main`
+
+**Arborescence (2 niveaux) :**
+```
+.gitignore
+Pas_si_Normal.html
+Pas_si_Normal.html.zip
+README.md
+netlify.toml
+site
+site.zip
+site/docs
+site/img
+site/index.html
+site/room.txt
+source
+source/рум1.fbx
+sources_img
+sources_img/egalite_cover.jpg
+sources_img/egalite_p1.jpg
+sources_img/egalite_p2.jpg
+sources_img/hdf.jpg
+sources_img/hdf_page.jpg
+sources_img/logo_feministe.png
+sources_img/spicspan.jpg
+sources_img/vanheusen_1951.jpg
+sources_img/vanheusen_crop.jpg
+textures
+textures/Без названия147_20260823142157.png
+textures/Без названия147_20260823150459.png
+textures/Без названия147_20260823150727.png
+tools
+tools/build_scene.py
+tools/crop_image.py
+tools/enhance_images.py
+tools/export_single_html.py
+tools/export_site.sh
+tools/key_logo.py
+vercel.json
+web
+web/README.md
+web/docs
+web/img
+web/index.html
+web/room.glb
+web/room.txt
+```
+<!-- AUTO:END -->

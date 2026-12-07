@@ -1,0 +1,3 @@
+# Netlify publie le dossier web/ (le site lui-même)
+[build]
+  publish = "web"
