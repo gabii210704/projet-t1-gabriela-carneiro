@@ -273,22 +273,34 @@ RectAreaLightUniformsLib.init();
 
 // ---------- Voix off : une voix de femme douce lit le texte de chaque objet (synthèse vocale du navigateur) ----------
 const VOICE = (() => {
-  const synth = window.speechSynthesis; let muted = false, voice = null, queue = [];
+  const synth = window.speechSynthesis; let muted = false, voice = null, queue = [], timer = 0;
   try { muted = localStorage.getItem('psn-voice-off') === '1'; } catch (e) {}
-  // voix françaises féminines connues (macOS, Windows, Chrome, Android), par ordre de préférence
-  const PREF = ['Audrey', 'Amélie', 'Amelie', 'Aurélie', 'Marie', 'Google français', 'Microsoft Denise', 'Microsoft Eloise', 'Microsoft Julie', 'Microsoft Hortense', 'Microsoft Vivienne', 'Hortense', 'Julie', 'Virginie', 'Céline', 'Léa', 'Chantal'];
-  const MALE = /thomas|daniel|nicolas|henri|paul|claude|jacques|guillaume|rémy|remy|antoine|jean|fred|reed|rocko|grandpa|eddy|male|homme/i;
+  // on cherche la voix la plus naturelle : voix « neuronales » (Natural / Premium / Améliorée) d'abord,
+  // puis Google français, puis les voix classiques ; jamais les voix robotiques (Eloquence : Flo, Sandy, Shelley…) ni masculines
+  const ROBOT = /flo|sandy|shelley|grandma|grandpa|eddy|reed|rocko|compact/i;
+  const MALE = /thomas|daniel|nicolas|henri|paul|claude|jacques|guillaume|rémy|remy|antoine|jean|fred|gérard|yves|mathieu|male|homme/i;
+  const FEM = /audrey|amélie|amelie|aurélie|marie|denise|eloise|vivienne|julie|hortense|virginie|céline|celine|léa|lea|chantal|sylvie|brigitte|coralie|jacqueline|ariane|josephine|google français/i;
+  function score(v) {
+    let s = 0;
+    if (/natural|neural|premium|enhanced|améliorée|amelioree|online/i.test(v.name)) s += 50;
+    if (FEM.test(v.name)) s += 20;
+    if (/google français/i.test(v.name)) s += 15;
+    if (/fr[-_]FR/i.test(v.lang)) s += 10;
+    if (ROBOT.test(v.name)) s -= 100;
+    if (MALE.test(v.name)) s -= 100;
+    return s;
+  }
   function choose() {
     if (!synth) return;
-    const fr = synth.getVoices().filter(v => /^fr/i.test(v.lang));
-    voice = PREF.map(n => fr.find(v => v.name.includes(n))).find(Boolean) || fr.find(v => !MALE.test(v.name) && /fr-FR/i.test(v.lang)) || fr.find(v => !MALE.test(v.name)) || fr[0] || null;
+    const fr = synth.getVoices().filter(v => /^fr/i.test(v.lang)).sort((a, b) => score(b) - score(a));
+    voice = fr[0] || null;
   }
   if (synth) { choose(); synth.addEventListener?.('voiceschanged', choose); }
   function next() {
     if (!queue.length) return;
     const u = new SpeechSynthesisUtterance(queue.shift());
-    u.lang = 'fr-FR'; if (voice) u.voice = voice; u.rate = 0.93; u.pitch = 1.05; u.volume = 1;
-    u.onend = next; synth.speak(u);
+    u.lang = voice ? voice.lang : 'fr-FR'; if (voice) u.voice = voice; u.rate = 0.9; u.pitch = 0.98; u.volume = 0.95;
+    u.onend = () => { timer = setTimeout(next, 260); }; synth.speak(u);   // petite respiration entre les phrases
   }
   return {
     ok: !!synth,
@@ -300,7 +312,7 @@ const VOICE = (() => {
       queue = parts.join(' \n').split(/(?<=[.!?…:])\s+|\n/).map(x => x.trim()).filter(Boolean);
       setTimeout(next, 350);
     },
-    stop() { queue = []; if (synth) synth.cancel(); },
+    stop() { queue = []; clearTimeout(timer); if (synth) synth.cancel(); },
     setMuted(m) { muted = m; try { localStorage.setItem('psn-voice-off', m ? '1' : '0'); } catch (e) {} if (m) this.stop(); },
   };
 })();
