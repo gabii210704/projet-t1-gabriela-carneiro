@@ -1,0 +1,167 @@
+**Sources et références :**
+
+- Schubert Foo – Online Virtual Exhibitions: Concepts and Design Considerations (2008) : réflexion sur les possibilités et les choix de conception des expositions virtuelles.
+- Marie-Laure Bernon – Les publics de musées sur internet : une typologie de visiteurs par leurs profils et usages des expositions en ligne (2023) : étude des profils et des usages des visiteurs d’expositions en ligne.
+- Culture & Musées – Article sur les expositions et les médiations numériques : référence universitaire à consulter pour approfondir les liens entre exposition, publics et médiation.
+- Rhizome – Curating Online Exhibitions, Part 1 (2020) : réflexion sur la conception et la curation d’expositions en ligne.
+- Cairn – Les enjeux de l’information et de la communication, dossier 2024 : ressource universitaire complémentaire sur les enjeux de communication.
+- Isidore – Recherche « exposition en ligne » et Google Scholar – Recherche « exposition en ligne » : moteurs de recherche bibliographique permettant d’identifier d’autres travaux.
+- École Camondo – Périscope, « Vous avez dit design d’espace ?! » : repères sur le design d’espace et ses liens avec la scénographie.
+- Ministère de la Culture – Guide exposition et parcours de visites accessibles : principes de structuration de l’espace, de lisibilité et d’accessibilité.
+- Sorbonne Université – Comment la scénographie des expositions influence l’expérience des visiteurs : rôle de la scénographie dans la construction du sens et de l’expérience de visite.
+
+# Sources
+
+- ONU Femmes – Égalité des sexes et autonomisation des femmes
+- Nations unies – Journée internationale des femmes, 8 mars
+- Nations unies – Journée internationale pour l’élimination de la violence à l’égard des femmes, 25 novembre
+- Organisation mondiale de la Santé – Violence à l’égard des femmes
+- Conseil de l’Europe – Convention d’Istanbul
+- Arrêtons les violences – Portail officiel d’information et d’aide
+- Service public – Informations sur les violences conjugales
+- Légifrance – Code pénal
+- INSEE – Statistiques sur l’égalité femmes-hommes
+- Haut Conseil à l’Égalité entre les femmes et les hommes
+- Fédération nationale Solidarité Femmes
+- France Victimes
+
+## Sources des textes, recherches, données et ressources
+
+- Grand Palais – Retour en images sur l’histoire des droits des femmes
+- ONU – Journée internationale des femmes
+- ONU Femmes – Qu’est-ce que le féminisme ?
+- Haut Conseil à l'égalité – Repères chronologiques
+- Assemblée nationale – Chronologie du droit de vote des femmes
+- CARE France – Comment le patriarcat bafoue les droits des femmes
+- ONU Femmes – Égalité des sexes
+- Arrêtons les violences – Campagnes et outils de sensibilisation
+- Haut Conseil à l’Égalité – Travaux sur le sexisme
+- ONU Femmes – Mettre fin à la violence à l’égard des femmes
+- Convention d’Istanbul – Conseil de l’Europe
+- Arrêtons les violences – Violences au sein du couple
+- CNIL – Cyberviolences et cyberharcèlement : que faire ?
+- Conseil de l’Europe – Mutilations génitales féminines et mariage forcé
+- Codes 05 – Campagnes de prévention
+- OMS – Violence à l’égard des femmes
+- OMS – Mutilations génitales féminines
+- UNICEF – Que sont les mutilations génitales féminines ?
+- Directive européenne 2024/1385 – Mutilations génitales féminines et mariage forcé
+- Madinin’Art – Combattre les violences économiques conjugales
+- L’Anticapitaliste – Les violences obstétricales et gynécologiques
+- Arrêtons les violences – Guide de lutte contre les violences faites aux femmes
+- MIPROF – Impact des violences sur la santé des femmes, 2024
+- Maison Le Prélude – Les formes de violence
+- Quimper Bretagne Occidentale – Campagne de sensibilisation contre les violences faites aux femmes
+- Mairie de Chennevières – Les conséquences des violences faites aux femmes
+- SOS Femmes Accueil – Les missions de l’association
+- Déploie tes Elles 14 – Les violences laissent des traces invisibles
+- Préfecture des Alpes-Maritimes – Trouver de l’aide pour que ça change
+- France Travail – Protéger, accompagner et insérer les femmes victimes de violences
+- Maisons deux Vallées – Les différentes formes de violence
+- Terrafemina – Les enfants sont des victimes collatérales des violences conjugales
+- MIPROF – Mission interministérielle pour la protection des femmes
+- ULB – Si ce n’est pas oui, c’est non
+- Région Nouvelle-Aquitaine – La Région s’engage contre les violences faites aux femmes
+- Mairie du 9e – Arrêtons les violences
+- Ville de Marly – Journée internationale pour l’élimination de la violence à l’égard des femmes
+- Citoyens & Justice – Guide de l’ordonnance de protection
+- Ministère de l’Intérieur – Stop aux violences faites aux femmes
+- ICF Habitat – Ensemble, luttons contre les violences faites aux femmes
+- CAF – Une aide d’urgence pour accompagner les victimes de violences conjugales
+- Académie de Poitiers – Journée internationale de lutte contre les violences faites aux femmes
+- Préfecture de la Sarthe – Sites internet utiles et dispositifs de signalement
+- Arrêtons les violences – Besoin d’aide
+- Service public – Violences conjugales
+- France Victimes
+- Fédération nationale Solidarité Femmes
+- Latinx History – Les sœurs Mirabal, symboles de résistance contre la dictature de Trujillo
+- El Comercio – L’histoire tragique des sœurs Mirabal
+- La Dépêche – Forte mobilisation contre les violences sexistes et sexuelles
+- Deutsche Welle – France pledges millions to stop domestic violence
+- Marche mondiale des femmes France – Le 25 novembre, marchons contre les violences
+- Ville de Fontenay-sous-Bois – Journée internationale de lutte contre les violences faites aux femmes
+- Ville de Bagneux – Atelier Taekwondo et mobilisation du 25 novembre
+- Collège Saint-Exupéry – Conseil de la vie collégienne
+- ONU – Journée internationale pour l’élimination de la violence à l’égard des femmes
+- ONU Femmes – Campagne Tous UNiS
+- ONU – Déclaration sur l’élimination de la violence à l’égard des femmes
+- Le Parisien – À Villiers-le-Bel, les hommes font campagne contre les violences faites aux femmes
+- ONU Femmes France – #STOPviolences 2025
+- Le Monde – Campagne contre les violences sexistes dans l’enseignement supérieur
+- Collège Armand Lanoux – Concours d’affiches contre les violences faites aux femmes et aux filles
+- Le Dauphiné Libéré – Une exposition sur les violences faites aux femmes
+- Nanterre Coop Habitat – Exposition « Blessures de femmes »
+- Université Lumière Lyon 2 – L’université se mobilise contre les violences sexistes et sexuelles
+- L’Est Républicain – Le collège Proudhon mobilisé pour les droits des femmes
+- Gendarmerie nationale – Des cartes pédagogiques pour sensibiliser aux violences conjugales entre adolescents
+- Préfecture de l’Yonne – Campagne « Sécurité des femmes dans l’espace public »
+- Le Dauphiné Libéré – Au collège, ils disent stop aux violences faites aux femmes
+- Lycée Dupuy de Lôme – Projet de sensibilisation au sexisme
+- ONU Femmes – Prévenir la violence à l’égard des femmes
+- Ministère chargé de l’Égalité – Tinder s’associe au Gouvernement pour promouvoir les dispositifs d’aide
+- Diputació de Barcelona – Campagne du 25 novembre contre les violences numériques
+- Awwwards – SOS Violence Conjugale
+- Awwwards – On sait comment ça se termine
+- DNA Studios – ALTernatives, jeu sérieux de prévention contre la violence domestique
+- Baseljetzt – Une exposition interactive contre les violences domestiques
+- Association CVM – Site Le contrôle coercitif
+- Pier-Luc Cossette – C’est pas violent
+- consulter la frise chronologique interactive
+- consulter le site interactif
+- ONU Femmes – La violence à l’égard des femmes, expérience interactive
+- ONU Femmes – Récit sur Safetyforher.Net
+- Digital Public Square – Nandar’s Story
+- Nations unies – Rapport sur la fin de la violence à l’égard des femmes et des filles
+- Le Monde – « Il faut réapprendre à vivre avec ses parents » : la maison de Gabriella à La Queue-en-Brie
+- Schubert Foo – Online Virtual Exhibitions: Concepts and Design Considerations (2008)
+- Marie-Laure Bernon – Les publics de musées sur internet : une typologie de visiteurs par leurs profils et usages des expositions en ligne (2023)
+- Culture & Musées – Article sur les expositions et les médiations numériques
+- Rhizome – Curating Online Exhibitions, Part 1 (2020)
+- Cairn – Les enjeux de l’information et de la communication, dossier 2024
+- Isidore – Recherche « exposition en ligne »
+- Google Scholar – Recherche « exposition en ligne »
+- École Camondo – Périscope, « Vous avez dit design d’espace ?! »
+- Ministère de la Culture – Guide exposition et parcours de visites accessibles
+- Sorbonne Université – Comment la scénographie des expositions influence l’expérience des visiteurs
+- Légifrance – Code pénal
+- INSEE – Statistiques sur l’égalité femmes-hommes
+- Plan International – Comment est née la Journée internationale des droits des femmes ?
+- Vidéo explicative
+- Affiche du CIDFF sur l’évolution des droits des femmes
+- Hans & Sandor
+- Insee – Inégalités femmes-hommes
+- Vidéo sur les enfants
+- TikTok – Le Monde
+- Vidéo sur les violences et la domination
+- Haut Conseil à l’égalité – Rapport annuel sur le sexisme
+- Dépliant officiel sur le harcèlement et les démarches
+- ONU Femmes – Femmes du monde, unissez-vous !
+
+## Sources des photographies, affiches, illustrations et visuels
+
+J’ai conservé ici les visuels les plus importants pour comprendre les grandes parties du dossier : histoire du féminisme, stéréotypes, violences, prévention, cyberviolences et références pour le dispositif immersif.
+
+- Manifestation des suffragettes, Mme Séverine en tête du cortège. Archive de la BnF, présentée par le Grand Palais.
+- Affiche féministe des années 1970 qui réclame l’égalité salariale, l’accès à l’éducation, la contraception et l’autonomie financière.
+- Illustration de la charge mentale liée à la répartition des tâches domestiques.
+- Publicité américaine des années 1950 pour un aspirateur Hoover, qui illustre les stéréotypes assignant les tâches ménagères aux femmes.
+- Campagne du Laboratoire de l’Égalité sur les écarts de rémunération.
+- Des élèves présentent un projet photographique autour de l’égalité entre les femmes et les hommes et des stéréotypes de genre.
+- Affiche officielle montrant comment les remarques sexistes dans la rue peuvent s’aggraver et devenir du harcèlement.
+- Le violentomètre, outil visuel pour repérer les comportements de contrôle et de violence dans une relation.
+- Schéma « Pouvoir et contrôle » qui présente les mécanismes de l’emprise, de l’intimidation, de l’isolement et de la violence psychologique.
+- Affiche de la Métropole de Lyon rappelant que les violences faites aux femmes ne se limitent pas aux coups et indiquant le 3919.
+- Affiche de la campagne SOS Violences Conjugales : le message « N’attendez pas pour en parler » rappelle la difficulté de briser le silence.
+- Affiche de la campagne #NePasIgnorer de la Fondation des Femmes, qui rappelle que les violences conjugales ne doivent pas être minimisées.
+- Affiche « Flagrant délit de cybersexisme » qui représente les insultes et le harcèlement diffusés par téléphone et sur les réseaux sociaux.
+- Visuel de campagne « Rompe la cadena » contre le partage d’images intimes sans consentement et les violences numériques.
+- Illustration « Non c’est non » qui rappelle que le refus doit être respecté.
+- Photographie historique des sœurs Mirabal, militantes dominicaines dont l’assassinat a inspiré la date du 25 novembre.
+- Affiche de la Marche mondiale des femmes pour le 25 novembre 2025, appelant à marcher contre les violences et le patriarcat.
+- Carte pédagogique de prévention des violences dans les couples adolescents, avec un message sur l’écoute et le respect de l’autre.
+- Page d’accueil du site « Le contrôle coercitif », une expérience interactive pour comprendre les mécanismes de l’emprise dans le couple.
+- Capture d’écran du site interactif « On sait comment ça se termine », qui propose une expérience pour comprendre et identifier les violences sexistes.
+- Exemple réel d’une chambre d’adolescente rénovée à Paris : bureau sur mesure, rangements intégrés et palette de couleurs pastel.
+- Exemple réel d’une chambre d’adolescente conçue autour d’un module multifonction qui rassemble lit, rangements et espace de travail.
+- Vue d’une exposition photographique où les images sont disposées sur des structures qui organisent la circulation et le regard du visiteur.
+- Aperçu d’une exposition consultable à distance, avec une salle virtuelle et des commandes permettant de se déplacer dans l’espace.

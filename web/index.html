@@ -75,10 +75,24 @@
   #howBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(16px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); font:600 18px var(--text); cursor:pointer; }
   #howBtn:hover { background:#ffffff26; } #howBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   body.focus #howBtn { display:none; }
-  #sndBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(64px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); cursor:pointer; display:grid; place-items:center; padding:0; }
+  #sndBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(112px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); cursor:pointer; display:grid; place-items:center; padding:0; }
   #sndBtn:hover { background:#ffffff26; } #sndBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   #sndBtn .x { display:none; } #sndBtn.off .x { display:inline; } #sndBtn.off .w1, #sndBtn.off .w2 { display:none; }
   body.focus #sndBtn { display:none; }
+  #srcBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(64px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); cursor:pointer; display:grid; place-items:center; padding:0; }
+  #srcBtn:hover { background:#ffffff26; } #srcBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+  body.focus #srcBtn { display:none; }
+  #srcDlg { position:fixed; inset:0; z-index:30; display:grid; place-items:center; background:#0b0710b3; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); padding:16px; font-family:var(--text); }
+  #srcDlg[hidden] { display:none; }
+  #srcDlg .box { position:relative; background:#1b1420f2; border:1px solid #ffffff1f; border-radius:20px; padding:30px 28px 26px; width:min(720px, 100%); max-height:min(82vh, 900px); overflow-y:auto; box-sizing:border-box; text-align:left; overscroll-behavior:contain; }
+  #srcDlg h2 { font-family:var(--display); font-weight:500; font-size:clamp(20px, 2vw, 26px); margin:0 0 6px; color:#e9d6df; text-align:center; }
+  #srcDlg h3 { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold, #f3c98b); font-weight:600; margin:26px 0 10px; }
+  #srcDlg p { margin:0 0 10px; font-size:13.5px; line-height:1.6; color:#b9a3b1; font-style:italic; }
+  #srcDlg ul { margin:0; padding:0 0 0 18px; display:flex; flex-direction:column; gap:7px; }
+  #srcDlg li { font-size:13.5px; line-height:1.5; color:#cdb8c4; }
+  #srcDlg li b { color:#f1e2ea; font-weight:600; }
+  #srcDlg .close { position:sticky; top:0; float:right; margin:-14px -10px 0 0; width:34px; height:34px; border-radius:50%; border:1px solid #ffffff2e; background:#2a1f30; color:#fff4f7; cursor:pointer; font-size:14px; }
+  #srcDlg .close:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   #panel #pVoice { align-self:flex-start; display:inline-flex; align-items:center; gap:8px; border:1px solid #ffffff2e; background:#ffffff14; color:#fff4f7; font:600 13px var(--text); padding:8px 14px; border-radius:999px; cursor:pointer; }
   #panel #pVoice:hover { background:#ffffff26; } #panel #pVoice:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   #pVoice .x { display:none; } #pVoice.off .x { display:inline; } #pVoice.off .w1, #pVoice.off .w2 { display:none; }
@@ -194,6 +208,180 @@
   </div>
 </section>
 <button id="sndBtn" aria-label="Couper la voix off" title="Couper la voix off" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+<button id="srcBtn" aria-label="Sources" title="Sources" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8 7.5h8M8 11h6"/></svg></button>
+<div id="srcDlg" role="dialog" aria-modal="true" aria-labelledby="srcTitle" hidden>
+  <div class="box">
+    <button class="close" id="srcClose" aria-label="Fermer">✕</button>
+    <h2 id="srcTitle">Sources</h2>
+    <h3>Sources et références</h3>
+    <ul>
+      <li><b>Schubert Foo</b> – Online Virtual Exhibitions: Concepts and Design Considerations (2008) : réflexion sur les possibilités et les choix de conception des expositions virtuelles.</li>
+      <li><b>Marie-Laure Bernon</b> – Les publics de musées sur internet : une typologie de visiteurs par leurs profils et usages des expositions en ligne (2023) : étude des profils et des usages des visiteurs d’expositions en ligne.</li>
+      <li><b>Culture &amp; Musées</b> – Article sur les expositions et les médiations numériques : référence universitaire à consulter pour approfondir les liens entre exposition, publics et médiation.</li>
+      <li><b>Rhizome</b> – Curating Online Exhibitions, Part 1 (2020) : réflexion sur la conception et la curation d’expositions en ligne.</li>
+      <li><b>Cairn</b> – Les enjeux de l’information et de la communication, dossier 2024 : ressource universitaire complémentaire sur les enjeux de communication.</li>
+      <li><b>Isidore</b> – Recherche « exposition en ligne » et Google Scholar – Recherche « exposition en ligne » : moteurs de recherche bibliographique permettant d’identifier d’autres travaux.</li>
+      <li><b>École Camondo</b> – Périscope, « Vous avez dit design d’espace ?! » : repères sur le design d’espace et ses liens avec la scénographie.</li>
+      <li><b>Ministère de la Culture</b> – Guide exposition et parcours de visites accessibles : principes de structuration de l’espace, de lisibilité et d’accessibilité.</li>
+      <li><b>Sorbonne Université</b> – Comment la scénographie des expositions influence l’expérience des visiteurs : rôle de la scénographie dans la construction du sens et de l’expérience de visite.</li>
+    </ul>
+    <h3>Sources</h3>
+    <ul>
+      <li><b>ONU Femmes</b> – Égalité des sexes et autonomisation des femmes</li>
+      <li><b>Nations unies</b> – Journée internationale des femmes, 8 mars</li>
+      <li><b>Nations unies</b> – Journée internationale pour l’élimination de la violence à l’égard des femmes, 25 novembre</li>
+      <li><b>Organisation mondiale de la Santé</b> – Violence à l’égard des femmes</li>
+      <li><b>Conseil de l’Europe</b> – Convention d’Istanbul</li>
+      <li><b>Arrêtons les violences</b> – Portail officiel d’information et d’aide</li>
+      <li><b>Service public</b> – Informations sur les violences conjugales</li>
+      <li><b>Légifrance</b> – Code pénal</li>
+      <li><b>INSEE</b> – Statistiques sur l’égalité femmes-hommes</li>
+      <li>Haut Conseil à l’Égalité entre les femmes et les hommes</li>
+      <li>Fédération nationale Solidarité Femmes</li>
+      <li>France Victimes</li>
+    </ul>
+    <h3>Sources des textes, recherches, données et ressources</h3>
+    <ul>
+      <li><b>Grand Palais</b> – Retour en images sur l’histoire des droits des femmes</li>
+      <li><b>ONU</b> – Journée internationale des femmes</li>
+      <li><b>ONU Femmes</b> – Qu’est-ce que le féminisme ?</li>
+      <li><b>Haut Conseil à l&#x27;égalité</b> – Repères chronologiques</li>
+      <li><b>Assemblée nationale</b> – Chronologie du droit de vote des femmes</li>
+      <li><b>CARE France</b> – Comment le patriarcat bafoue les droits des femmes</li>
+      <li><b>ONU Femmes</b> – Égalité des sexes</li>
+      <li><b>Arrêtons les violences</b> – Campagnes et outils de sensibilisation</li>
+      <li><b>Haut Conseil à l’Égalité</b> – Travaux sur le sexisme</li>
+      <li><b>ONU Femmes</b> – Mettre fin à la violence à l’égard des femmes</li>
+      <li><b>Convention d’Istanbul</b> – Conseil de l’Europe</li>
+      <li><b>Arrêtons les violences</b> – Violences au sein du couple</li>
+      <li><b>CNIL</b> – Cyberviolences et cyberharcèlement : que faire ?</li>
+      <li><b>Conseil de l’Europe</b> – Mutilations génitales féminines et mariage forcé</li>
+      <li><b>Codes 05</b> – Campagnes de prévention</li>
+      <li><b>OMS</b> – Violence à l’égard des femmes</li>
+      <li><b>OMS</b> – Mutilations génitales féminines</li>
+      <li><b>UNICEF</b> – Que sont les mutilations génitales féminines ?</li>
+      <li><b>Directive européenne 2024/1385</b> – Mutilations génitales féminines et mariage forcé</li>
+      <li><b>Madinin’Art</b> – Combattre les violences économiques conjugales</li>
+      <li><b>L’Anticapitaliste</b> – Les violences obstétricales et gynécologiques</li>
+      <li><b>Arrêtons les violences</b> – Guide de lutte contre les violences faites aux femmes</li>
+      <li><b>MIPROF</b> – Impact des violences sur la santé des femmes, 2024</li>
+      <li><b>Maison Le Prélude</b> – Les formes de violence</li>
+      <li><b>Quimper Bretagne Occidentale</b> – Campagne de sensibilisation contre les violences faites aux femmes</li>
+      <li><b>Mairie de Chennevières</b> – Les conséquences des violences faites aux femmes</li>
+      <li><b>SOS Femmes Accueil</b> – Les missions de l’association</li>
+      <li><b>Déploie tes Elles 14</b> – Les violences laissent des traces invisibles</li>
+      <li><b>Préfecture des Alpes-Maritimes</b> – Trouver de l’aide pour que ça change</li>
+      <li><b>France Travail</b> – Protéger, accompagner et insérer les femmes victimes de violences</li>
+      <li><b>Maisons deux Vallées</b> – Les différentes formes de violence</li>
+      <li><b>Terrafemina</b> – Les enfants sont des victimes collatérales des violences conjugales</li>
+      <li><b>MIPROF</b> – Mission interministérielle pour la protection des femmes</li>
+      <li><b>ULB</b> – Si ce n’est pas oui, c’est non</li>
+      <li><b>Région Nouvelle-Aquitaine</b> – La Région s’engage contre les violences faites aux femmes</li>
+      <li><b>Mairie du 9e</b> – Arrêtons les violences</li>
+      <li><b>Ville de Marly</b> – Journée internationale pour l’élimination de la violence à l’égard des femmes</li>
+      <li><b>Citoyens &amp; Justice</b> – Guide de l’ordonnance de protection</li>
+      <li><b>Ministère de l’Intérieur</b> – Stop aux violences faites aux femmes</li>
+      <li><b>ICF Habitat</b> – Ensemble, luttons contre les violences faites aux femmes</li>
+      <li><b>CAF</b> – Une aide d’urgence pour accompagner les victimes de violences conjugales</li>
+      <li><b>Académie de Poitiers</b> – Journée internationale de lutte contre les violences faites aux femmes</li>
+      <li><b>Préfecture de la Sarthe</b> – Sites internet utiles et dispositifs de signalement</li>
+      <li><b>Arrêtons les violences</b> – Besoin d’aide</li>
+      <li><b>Service public</b> – Violences conjugales</li>
+      <li>France Victimes</li>
+      <li>Fédération nationale Solidarité Femmes</li>
+      <li><b>Latinx History</b> – Les sœurs Mirabal, symboles de résistance contre la dictature de Trujillo</li>
+      <li><b>El Comercio</b> – L’histoire tragique des sœurs Mirabal</li>
+      <li><b>La Dépêche</b> – Forte mobilisation contre les violences sexistes et sexuelles</li>
+      <li><b>Deutsche Welle</b> – France pledges millions to stop domestic violence</li>
+      <li><b>Marche mondiale des femmes France</b> – Le 25 novembre, marchons contre les violences</li>
+      <li><b>Ville de Fontenay-sous-Bois</b> – Journée internationale de lutte contre les violences faites aux femmes</li>
+      <li><b>Ville de Bagneux</b> – Atelier Taekwondo et mobilisation du 25 novembre</li>
+      <li><b>Collège Saint-Exupéry</b> – Conseil de la vie collégienne</li>
+      <li><b>ONU</b> – Journée internationale pour l’élimination de la violence à l’égard des femmes</li>
+      <li><b>ONU Femmes</b> – Campagne Tous UNiS</li>
+      <li><b>ONU</b> – Déclaration sur l’élimination de la violence à l’égard des femmes</li>
+      <li><b>Le Parisien</b> – À Villiers-le-Bel, les hommes font campagne contre les violences faites aux femmes</li>
+      <li><b>ONU Femmes France</b> – #STOPviolences 2025</li>
+      <li><b>Le Monde</b> – Campagne contre les violences sexistes dans l’enseignement supérieur</li>
+      <li><b>Collège Armand Lanoux</b> – Concours d’affiches contre les violences faites aux femmes et aux filles</li>
+      <li><b>Le Dauphiné Libéré</b> – Une exposition sur les violences faites aux femmes</li>
+      <li><b>Nanterre Coop Habitat</b> – Exposition « Blessures de femmes »</li>
+      <li><b>Université Lumière Lyon 2</b> – L’université se mobilise contre les violences sexistes et sexuelles</li>
+      <li><b>L’Est Républicain</b> – Le collège Proudhon mobilisé pour les droits des femmes</li>
+      <li><b>Gendarmerie nationale</b> – Des cartes pédagogiques pour sensibiliser aux violences conjugales entre adolescents</li>
+      <li><b>Préfecture de l’Yonne</b> – Campagne « Sécurité des femmes dans l’espace public »</li>
+      <li><b>Le Dauphiné Libéré</b> – Au collège, ils disent stop aux violences faites aux femmes</li>
+      <li><b>Lycée Dupuy de Lôme</b> – Projet de sensibilisation au sexisme</li>
+      <li><b>ONU Femmes</b> – Prévenir la violence à l’égard des femmes</li>
+      <li><b>Ministère chargé de l’Égalité</b> – Tinder s’associe au Gouvernement pour promouvoir les dispositifs d’aide</li>
+      <li><b>Diputació de Barcelona</b> – Campagne du 25 novembre contre les violences numériques</li>
+      <li><b>Awwwards</b> – SOS Violence Conjugale</li>
+      <li><b>Awwwards</b> – On sait comment ça se termine</li>
+      <li><b>DNA Studios</b> – ALTernatives, jeu sérieux de prévention contre la violence domestique</li>
+      <li><b>Baseljetzt</b> – Une exposition interactive contre les violences domestiques</li>
+      <li><b>Association CVM</b> – Site Le contrôle coercitif</li>
+      <li><b>Pier-Luc Cossette</b> – C’est pas violent</li>
+      <li>consulter la frise chronologique interactive</li>
+      <li>consulter le site interactif</li>
+      <li><b>ONU Femmes</b> – La violence à l’égard des femmes, expérience interactive</li>
+      <li><b>ONU Femmes</b> – Récit sur Safetyforher.Net</li>
+      <li><b>Digital Public Square</b> – Nandar’s Story</li>
+      <li><b>Nations unies</b> – Rapport sur la fin de la violence à l’égard des femmes et des filles</li>
+      <li><b>Le Monde</b> – « Il faut réapprendre à vivre avec ses parents » : la maison de Gabriella à La Queue-en-Brie</li>
+      <li><b>Schubert Foo</b> – Online Virtual Exhibitions: Concepts and Design Considerations (2008)</li>
+      <li><b>Marie-Laure Bernon</b> – Les publics de musées sur internet : une typologie de visiteurs par leurs profils et usages des expositions en ligne (2023)</li>
+      <li><b>Culture &amp; Musées</b> – Article sur les expositions et les médiations numériques</li>
+      <li><b>Rhizome</b> – Curating Online Exhibitions, Part 1 (2020)</li>
+      <li><b>Cairn</b> – Les enjeux de l’information et de la communication, dossier 2024</li>
+      <li><b>Isidore</b> – Recherche « exposition en ligne »</li>
+      <li><b>Google Scholar</b> – Recherche « exposition en ligne »</li>
+      <li><b>École Camondo</b> – Périscope, « Vous avez dit design d’espace ?! »</li>
+      <li><b>Ministère de la Culture</b> – Guide exposition et parcours de visites accessibles</li>
+      <li><b>Sorbonne Université</b> – Comment la scénographie des expositions influence l’expérience des visiteurs</li>
+      <li><b>Légifrance</b> – Code pénal</li>
+      <li><b>INSEE</b> – Statistiques sur l’égalité femmes-hommes</li>
+      <li><b>Plan International</b> – Comment est née la Journée internationale des droits des femmes ?</li>
+      <li>Vidéo explicative</li>
+      <li>Affiche du CIDFF sur l’évolution des droits des femmes</li>
+      <li>Hans &amp; Sandor</li>
+      <li><b>Insee</b> – Inégalités femmes-hommes</li>
+      <li>Vidéo sur les enfants</li>
+      <li><b>TikTok</b> – Le Monde</li>
+      <li>Vidéo sur les violences et la domination</li>
+      <li><b>Haut Conseil à l’égalité</b> – Rapport annuel sur le sexisme</li>
+      <li>Dépliant officiel sur le harcèlement et les démarches</li>
+      <li><b>ONU Femmes</b> – Femmes du monde, unissez-vous !</li>
+    </ul>
+    <h3>Sources des photographies, affiches, illustrations et visuels</h3>
+    <p>J’ai conservé ici les visuels les plus importants pour comprendre les grandes parties du dossier : histoire du féminisme, stéréotypes, violences, prévention, cyberviolences et références pour le dispositif immersif.</p>
+    <ul>
+      <li>Manifestation des suffragettes, Mme Séverine en tête du cortège. Archive de la BnF, présentée par le Grand Palais.</li>
+      <li>Affiche féministe des années 1970 qui réclame l’égalité salariale, l’accès à l’éducation, la contraception et l’autonomie financière.</li>
+      <li>Illustration de la charge mentale liée à la répartition des tâches domestiques.</li>
+      <li>Publicité américaine des années 1950 pour un aspirateur Hoover, qui illustre les stéréotypes assignant les tâches ménagères aux femmes.</li>
+      <li>Campagne du Laboratoire de l’Égalité sur les écarts de rémunération.</li>
+      <li>Des élèves présentent un projet photographique autour de l’égalité entre les femmes et les hommes et des stéréotypes de genre.</li>
+      <li>Affiche officielle montrant comment les remarques sexistes dans la rue peuvent s’aggraver et devenir du harcèlement.</li>
+      <li>Le violentomètre, outil visuel pour repérer les comportements de contrôle et de violence dans une relation.</li>
+      <li>Schéma « Pouvoir et contrôle » qui présente les mécanismes de l’emprise, de l’intimidation, de l’isolement et de la violence psychologique.</li>
+      <li>Affiche de la Métropole de Lyon rappelant que les violences faites aux femmes ne se limitent pas aux coups et indiquant le 3919.</li>
+      <li>Affiche de la campagne SOS Violences Conjugales : le message « N’attendez pas pour en parler » rappelle la difficulté de briser le silence.</li>
+      <li>Affiche de la campagne #NePasIgnorer de la Fondation des Femmes, qui rappelle que les violences conjugales ne doivent pas être minimisées.</li>
+      <li>Affiche « Flagrant délit de cybersexisme » qui représente les insultes et le harcèlement diffusés par téléphone et sur les réseaux sociaux.</li>
+      <li>Visuel de campagne « Rompe la cadena » contre le partage d’images intimes sans consentement et les violences numériques.</li>
+      <li>Illustration « Non c’est non » qui rappelle que le refus doit être respecté.</li>
+      <li>Photographie historique des sœurs Mirabal, militantes dominicaines dont l’assassinat a inspiré la date du 25 novembre.</li>
+      <li>Affiche de la Marche mondiale des femmes pour le 25 novembre 2025, appelant à marcher contre les violences et le patriarcat.</li>
+      <li>Carte pédagogique de prévention des violences dans les couples adolescents, avec un message sur l’écoute et le respect de l’autre.</li>
+      <li>Page d’accueil du site « Le contrôle coercitif », une expérience interactive pour comprendre les mécanismes de l’emprise dans le couple.</li>
+      <li>Capture d’écran du site interactif « On sait comment ça se termine », qui propose une expérience pour comprendre et identifier les violences sexistes.</li>
+      <li>Exemple réel d’une chambre d’adolescente rénovée à Paris : bureau sur mesure, rangements intégrés et palette de couleurs pastel.</li>
+      <li>Exemple réel d’une chambre d’adolescente conçue autour d’un module multifonction qui rassemble lit, rangements et espace de travail.</li>
+      <li>Vue d’une exposition photographique où les images sont disposées sur des structures qui organisent la circulation et le regard du visiteur.</li>
+      <li>Aperçu d’une exposition consultable à distance, avec une salle virtuelle et des commandes permettant de se déplacer dans l’espace.</li>
+    </ul>
+  </div>
+</div>
 <button id="howBtn" aria-label="Comment ça marche" title="Comment ça marche" aria-haspopup="dialog">?</button>
 <div id="howDlg" role="dialog" aria-modal="true" aria-labelledby="howTitle" hidden>
   <div class="box">
@@ -1549,6 +1737,12 @@ function startStory() {
   if (story.guided) stepHint(); else setHint('Clique sur le rideau · Molette : zoomer · Glisser : se déplacer · ＋ : entrer dans la chambre');
 }
 document.getElementById('start').onclick = startStory;
+{ const dlg = document.getElementById('srcDlg'), b = document.getElementById('srcBtn');
+  const show = on => { dlg.hidden = !on; (on ? document.getElementById('srcClose') : b).focus(); if (on) dlg.querySelector('.box').scrollTop = 0; };
+  b.onclick = () => show(true); document.getElementById('srcClose').onclick = () => show(false);
+  dlg.addEventListener('click', e => { if (e.target === dlg) show(false); });
+  dlg.addEventListener('wheel', e => e.stopPropagation(), { passive: true });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !dlg.hidden) { e.stopImmediatePropagation(); show(false); } }, true); }
 { const dlg = document.getElementById('howDlg'), b = document.getElementById('howBtn');
   const show = on => { dlg.hidden = !on; (on ? document.getElementById('howClose') : b).focus(); };
   b.onclick = () => show(true); document.getElementById('howClose').onclick = () => show(false);
