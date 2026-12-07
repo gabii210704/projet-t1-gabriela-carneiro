@@ -32,7 +32,7 @@
   #ui button:hover { filter:brightness(1.2); }
   #ui button:focus-visible { outline:2px solid var(--chip-on); outline-offset:2px; }
   #ui button.on { background:var(--chip-on); color:#fff; }
-  #hint { position:fixed; left:50%; top:calc(20px + env(safe-area-inset-top, 0px)); transform:translateX(-50%); padding:8px 14px; border-radius:999px; background:var(--chip); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); font-size:13px; font-weight:600; transition:opacity .6s; pointer-events:none; text-align:center; max-width:calc(100% - 32px); }
+  #hint { display:none !important; position:fixed; left:50%; top:calc(20px + env(safe-area-inset-top, 0px)); transform:translateX(-50%); padding:8px 14px; border-radius:999px; background:var(--chip); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); font-size:13px; font-weight:600; transition:opacity .6s; pointer-events:none; text-align:center; max-width:calc(100% - 32px); }
   #hint.gone { opacity:0; }
   #help { position:fixed; z-index:6; left:50%; bottom:calc(76px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); padding:8px 14px; border-radius:14px; background:var(--chip); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); font-size:12px; font-weight:600; text-align:center; max-width:calc(100% - 32px); pointer-events:none; }
   #load { position:fixed; inset:0; display:grid; place-items:center; font-weight:600; }
@@ -193,7 +193,7 @@
       <p>Les éléments de recherche apparaissent petit à petit&nbsp;: chaque objet de la chambre correspond à une étape.</p>
       <p>Clique sur les objets entourés de petites lumières. Chacun en débloque un autre.</p>
       <p>À la fin du parcours, la chambre est à toi. Tu peux naviguer librement.</p>
-      <p>ZQSD / flèches ou joystick : marcher · Glisser : regarder · Bouton « Vue d’ensemble » : voir toute la chambre.</p>
+      <p>ZQSD / WASD / flèches ou joystick : marcher · Glisser : regarder · Maj : courir · A / E : descendre / monter · Échap ou bouton « Vue d’ensemble » : voir toute la chambre.</p>
     </div>
     <button id="howClose">J’ai compris</button>
   </div>
@@ -1444,7 +1444,8 @@ function updateProgress() {
     ch.setAttribute('aria-label', `${name} : ${n} sur ${idx.length}`); ch.append(lb, bar); return ch;
   }));
 }
-function setHint(text) { const h = document.getElementById('hint'); h.textContent = text; h.classList.remove('gone'); }
+function setHint(text) { return;   // bandeau du haut supprimé (demande 2026-12-07)
+ const h = document.getElementById('hint'); h.textContent = text; h.classList.remove('gone'); }
 function startStory() {
   document.getElementById('intro').classList.add('gone');
   story.started = true; updateProgress();
@@ -1703,7 +1704,7 @@ function enterInside() {
   fp.pos.copy(cam.position); fp.goal.copy(cam.position); fp.entry.copy(cam.position); fp.entryT.copy(controls.target);
   const d = controls.target.clone().sub(cam.position).normalize();
   fp.yaw = fp.tyaw = Math.atan2(d.x, d.z); fp.pitch = fp.tpitch = Math.asin(d.y);
-  if (!story.guided) document.getElementById('hint').classList.add('gone'); document.getElementById('help').hidden = false;
+  if (!story.guided) document.getElementById('hint').classList.add('gone'); showHelp();
 }
 function fade(mid) {
   const f = document.getElementById('fade');
@@ -1711,6 +1712,14 @@ function fade(mid) {
   f.classList.add('on'); setTimeout(() => { mid(); setTimeout(() => f.classList.remove('on'), 60); }, 230);
 }
 const WALK_START = { pos: new THREE.Vector3(0.75, 1.95, 0.9), look: new THREE.Vector3(-0.8, 1.15, -0.9) };   // yeux d'une femme de 1,65 m (maquette ≈ ×1,28)
+// aide des commandes : visible au plus 30 s au début, ensuite seulement dans le « ? »
+let helpDeadline = 0;
+function showHelp() {
+  const h = document.getElementById('help'), now = performance.now();
+  if (!helpDeadline) helpDeadline = now + 30000;
+  if (now >= helpDeadline) { h.hidden = true; return; }
+  h.hidden = false; clearTimeout(showHelp.t); showHelp.t = setTimeout(() => { h.hidden = true; }, helpDeadline - now);
+}
 function walkIn() {
   if (fp.on || story.focus) return;
   fp.on = true; fp.back = false; fp.walk = true; controls.enabled = false; fp.travel = 0; azAnim = null;
@@ -1724,7 +1733,7 @@ function walkIn() {
     fp.yaw = fp.tyaw = Math.atan2(d.x, d.z); fp.pitch = fp.tpitch = Math.asin(d.y);
     cam.fov = innerWidth < innerHeight ? 72 : 62; cam.updateProjectionMatrix();
   });
-  document.getElementById('help').hidden = false; document.body.classList.add('walking');
+  showHelp(); document.body.classList.add('walking');
   document.getElementById('walk').textContent = 'Vue d’ensemble';
   if (!story.guided) hideHint();
 }
