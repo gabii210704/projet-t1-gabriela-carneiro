@@ -71,9 +71,7 @@
   #start { align-self:center; margin-top:10px; border:0; border-radius:999px; padding:13px 24px; font:600 15px var(--text); background:#ff7fb0; color:#1a0d14; cursor:pointer; box-shadow:0 0 30px #ff7fb066; transition:transform .2s, filter .2s; }
   #start:hover:not(:disabled) { transform:translateY(-2px); filter:brightness(1.08); }
   #start:disabled { background:#ffffff26; color:var(--muted); box-shadow:none; cursor:progress; }
-  #start:focus-visible, #start2:focus-visible { outline:2px solid #fff; outline-offset:3px; }
-  #start2 { align-self:center; margin-top:10px; border:0; border-radius:999px; padding:13px 24px; font:600 15px var(--text); background:#ff7fb0; color:#1a0d14; cursor:pointer; box-shadow:0 0 30px #ff7fb066; }
-  #start2:disabled { background:#ffffff26; color:var(--muted); box-shadow:none; cursor:progress; }
+  #start:focus-visible { outline:2px solid #fff; outline-offset:3px; }
   #howBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(16px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); font:600 18px var(--text); cursor:pointer; }
   #howBtn:hover { background:#ffffff26; } #howBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   body.focus #howBtn { display:none; }
@@ -163,7 +161,6 @@
     <p class="eyebrow">Projet de fin d'études · Web-documentaire</p>
     <h1>Pas si normal…</h1>
     <p class="lead">Ce web-documentaire a été réalisé dans le cadre de mon projet de fin d'études. Il suit le fil de mes recherches au cours du premier trimestre, à travers les grandes thématiques que j'ai abordées.</p>
-    <button id="start" disabled>Chargement de la chambre…</button>
     <p class="cue"><span>↓</span> Comment ça marche</p>
   </div>
   <div class="wrap how" id="comment">
@@ -173,7 +170,7 @@
       <p>Clique sur les objets entourés de petites lumières. Chacun en débloque un autre.</p>
       <p>À la fin du parcours, la chambre est à toi. Tu peux naviguer librement.</p>
     </div>
-    <button id="start2" class="start2" disabled>Chargement de la chambre…</button>
+    <button id="start" disabled>Chargement de la chambre…</button>
   </div>
 </section>
 <button id="howBtn" aria-label="Comment ça marche" title="Comment ça marche" aria-haspopup="dialog">?</button>
@@ -1380,7 +1377,7 @@ function buildStory() {
   const sp = makeSparkles(); story.sparkles = sp.pts; story.glow = sp.glow; scene.add(sp.pts, sp.glow);
   placeSparkles(); applyRestGlow();
   const btn = document.getElementById('start');
-  btn.disabled = false; btn.textContent = 'Explorer la chambre →'; { const b2 = document.getElementById('start2'); b2.disabled = false; b2.textContent = 'Explorer la chambre →'; }
+  btn.disabled = false; btn.textContent = 'Explorer la chambre →';
   // aperçu direct (vérification) : #demo = parcours lancé, #demo-ouvreN = élément N ouvert
   const m = location.hash.match(/demo(?:-ouvre(\d+))?/);
   if (location.hash.includes('balade')) setTimeout(() => { walkIn(); if (location.hash.includes('tourne')) setTimeout(() => { const y = location.hash.match(/yaw(-?\d+)/); if (y) fp.yaw = fp.tyaw = +y[1] / 100; else fp.tyaw += +(location.hash.match(/tourne(\d+)/)?.[1] || 24) / 10; }, 700); }, 400);
@@ -1426,7 +1423,6 @@ function startStory() {
   if (story.guided) stepHint(); else setHint('Clique sur le rideau · Molette : zoomer · Glisser : se déplacer · ＋ : entrer dans la chambre');
 }
 document.getElementById('start').onclick = startStory;
-document.getElementById('start2').onclick = startStory;
 { const dlg = document.getElementById('howDlg'), b = document.getElementById('howBtn');
   const show = on => { dlg.hidden = !on; (on ? document.getElementById('howClose') : b).focus(); };
   b.onclick = () => show(true); document.getElementById('howClose').onclick = () => show(false);
