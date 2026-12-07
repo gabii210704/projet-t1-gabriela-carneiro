@@ -75,6 +75,10 @@
   #howBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(16px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); font:600 18px var(--text); cursor:pointer; }
   #howBtn:hover { background:#ffffff26; } #howBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   body.focus #howBtn { display:none; }
+  #sndBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(64px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); cursor:pointer; display:grid; place-items:center; padding:0; }
+  #sndBtn:hover { background:#ffffff26; } #sndBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+  #sndBtn .x { display:none; } #sndBtn.off .x { display:inline; } #sndBtn.off .w1, #sndBtn.off .w2 { display:none; }
+  body.focus #sndBtn { display:none; }
   #prog { position:fixed; z-index:6; right:calc(18px + env(safe-area-inset-right, 0px)); top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:6px; font-family:var(--text); pointer-events:none; transition:opacity .5s; }
   #prog[hidden], body.focus #prog { display:none; }
   #prog .ch { display:flex; align-items:center; justify-content:flex-end; gap:10px; }
@@ -185,6 +189,7 @@
     <button id="start" disabled>Chargement de la chambre…</button>
   </div>
 </section>
+<button id="sndBtn" aria-label="Couper le son" title="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
 <button id="howBtn" aria-label="Comment ça marche" title="Comment ça marche" aria-haspopup="dialog">?</button>
 <div id="howDlg" role="dialog" aria-modal="true" aria-labelledby="howTitle" hidden>
   <div class="box">
@@ -260,6 +265,60 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 const { lerp, smoothstep, clamp, degToRad } = THREE.MathUtils;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 RectAreaLightUniformsLib.init();
+
+// ---------- Bruitages (synthétisés en direct, aucun fichier) ----------
+const SFX = (() => {
+  let ctx = null, master = null, noiseBuf = null, muted = false;
+  try { muted = localStorage.getItem('psn-muted') === '1'; } catch (e) {}
+  function init() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : 0.55; master.connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  addEventListener('pointerdown', init, true); addEventListener('keydown', init, true);
+  const env = (g, t, a, peak, dur) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
+  function noise(t, dur, { type = 'bandpass', f0 = 2000, f1 = f0, q = 1, gain = 0.3, a = 0.005 } = {}) {
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.playbackRate.value = 0.8 + Math.random() * 0.4;
+    const f = ctx.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ctx.createGain(); env(g, t, a, gain, dur);
+    src.connect(f).connect(g).connect(master); src.start(t, Math.random()); src.stop(t + dur + 0.05);
+  }
+  function tone(t, dur, { f = 880, f1 = f, type = 'sine', gain = 0.2, a = 0.005, vib = 0 } = {}) {
+    const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f1 !== f) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ctx.createGain(); env(g, t, a, gain, dur);
+    if (vib) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = vib; lg.gain.value = f * 0.03; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + dur); }
+    o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  const R_ = (a, b) => a + Math.random() * (b - a);
+  const S = {
+    paper(t) { for (let k = 0; k < 4; k++) noise(t + k * R_(0.06, 0.1), R_(0.05, 0.1), { f0: R_(2200, 4200), f1: R_(1500, 3000), q: 0.8, gain: 0.22 }); },
+    unroll(t) { noise(t, 0.45, { f0: 900, f1: 3500, q: 0.7, gain: 0.14, a: 0.08 }); S.paper(t + 0.3); },
+    crumple(t) { for (let k = 0; k < 14; k++) noise(t + R_(0, 0.7), R_(0.02, 0.06), { type: 'highpass', f0: R_(1500, 4500), q: 0.5, gain: R_(0.12, 0.3) }); },
+    page(t) { noise(t, 0.28, { f0: 700, f1: 3200, q: 0.9, gain: 0.2, a: 0.03 }); noise(t + 0.22, 0.08, { type: 'lowpass', f0: 500, q: 0.5, gain: 0.12 }); },
+    tap(t) { tone(t, 0.05, { f: 1900, type: 'triangle', gain: 0.12 }); tone(t + 0.05, 0.12, { f: 1250, gain: 0.1 }); },
+    chime(t) { tone(t, 0.5, { f: 988, gain: 0.12 }); tone(t + 0.12, 0.7, { f: 1480, gain: 0.1 }); },
+    metal(t) { for (const [f, g] of [[1180, 0.12], [2730, 0.06], [4120, 0.035]]) tone(t, 1.6, { f, gain: g, a: 0.002 }); },
+    plush(t) { tone(t, 0.18, { f: 140, f1: 70, gain: 0.25 }); noise(t, 0.2, { type: 'lowpass', f0: 600, q: 0.5, gain: 0.12 }); tone(t + 0.12, 0.16, { f: 900, f1: 1350, type: 'triangle', gain: 0.05 }); },
+    whistle(t) { tone(t, 0.42, { f: 2650, gain: 0.07, a: 0.02, vib: 32 }); noise(t, 0.42, { f0: 2650, q: 6, gain: 0.04, a: 0.02 }); },
+    fabric(t) { noise(t, 0.7, { type: 'lowpass', f0: 500, f1: 1400, q: 0.6, gain: 0.16, a: 0.15 }); },
+    whoosh(t) { noise(t, 0.3, { f0: 1600, f1: 500, q: 0.7, gain: 0.08, a: 0.05 }); },
+    unlock(t) { [1568, 2093, 2637].forEach((f, k) => tone(t + k * 0.08, 0.6, { f, gain: 0.045 })); },
+    finale(t) { [784, 988, 1175, 1568].forEach((f, k) => tone(t + k * 0.11, 1.4, { f, gain: 0.06 })); },
+  };
+  return {
+    play(name, delay = 0) { if (!ctx || muted || !S[name]) return; S[name](ctx.currentTime + delay + 0.01); },
+    get muted() { return muted; },
+    setMuted(m) { muted = m; try { localStorage.setItem('psn-muted', m ? '1' : '0'); } catch (e) {} if (master) master.gain.value = m ? 0 : 0.55; },
+  };
+})();
+// son joué quand on ouvre chaque élément
+const ITEM_SFX = { affiche: 'paper', video: 'tap', cidff: 'unroll', hdf: 'page', olympe: 'page', postits: 'paper', phone: 'tap', scale: 'metal', bear: 'plush',
+                   crumple: 'crumple', tablet: 'tap', headphones: 'chime', sexbook: 'page', carnet: 'page', lettre: 'paper', dossier: 'paper', ruban: 'fabric', sifflet: 'whistle' };
+{ const b = document.getElementById('sndBtn');
+  const sync = () => { const m = SFX.muted; b.classList.toggle('off', m); b.setAttribute('aria-pressed', String(m)); const l = m ? 'Activer le son' : 'Couper le son'; b.title = l; b.setAttribute('aria-label', l); };
+  b.onclick = () => { SFX.setMuted(!SFX.muted); sync(); if (!SFX.muted) SFX.play('tap'); }; sync(); }
 
 // ---------- Rendu ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -656,7 +715,7 @@ function applyCurtain(v) {
   b.classList.toggle('on', !!curtain.target);
 }
 function hideHint() { document.getElementById('hint').classList.add('gone'); }
-function toggleCurtain() { curtain.target = curtain.target ? 0 : 1; hideHint(); }
+function toggleCurtain() { curtain.target = curtain.target ? 0 : 1; hideHint(); SFX.play('fabric'); }
 document.getElementById('curtain').onclick = toggleCurtain;
 
 const clock = new THREE.Clock();
@@ -1506,6 +1565,7 @@ const focusLight = new THREE.PointLight(0xfff1e0, 0, 0, 0); scene.add(focusLight
 function openStep(i) {
   const st = STEPS[i], it = story.items[i]; if (!st || !it || story.focus) return;
   story.focus = { i, t: 0, dir: 1, target: focusPose(it) };
+  SFX.play(ITEM_SFX[st.item] || 'paper', 0.25);
   controls.enabled = false; document.body.classList.add('focus'); document.body.classList.remove('hover');
   document.getElementById('pTheme').textContent = THEMES[st.theme];
   document.getElementById('pTag').textContent = `Élément de recherche ${numInTheme(i)}`;
@@ -1560,10 +1620,10 @@ document.getElementById('zReset').onclick = () => { const f = story.focus; if (f
   vh.addEventListener('dragstart', e => e.preventDefault());
 }
 document.getElementById('vidHit').addEventListener('wheel', e => { e.preventDefault(); zoomFocus(Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
-function closeStep() { if (document.getElementById('pNext').disabled) return; if (story.focus && story.focus.dir === 1) { story.focus.dir = -1; document.getElementById('panel').classList.remove('on'); document.getElementById('objLinks').classList.remove('on'); document.getElementById('vidHit').hidden = true; document.getElementById('phoneGal').hidden = true; } }
+function closeStep() { if (document.getElementById('pNext').disabled) return; if (story.focus && story.focus.dir === 1) { story.focus.dir = -1; SFX.play('whoosh'); document.getElementById('panel').classList.remove('on'); document.getElementById('objLinks').classList.remove('on'); document.getElementById('vidHit').hidden = true; document.getElementById('phoneGal').hidden = true; } }
 function toggleBook() {
   const f = story.focus; if (!f || f.dir !== 1 || !story.items[f.i].manualOpen) return;
-  f.moT = f.moT ? 0 : 1;
+  f.moT = f.moT ? 0 : 1; SFX.play('page');
   const b = document.getElementById('bookToggle'); const TL = story.items[f.i].toggleLabels || ['Ouvrir le livre', 'Fermer le livre']; if (b) b.textContent = f.moT ? TL[1] : TL[0];
 }
 // clic sur l'objet en gros plan : le livre s'ouvre / se referme
@@ -1584,12 +1644,13 @@ function stepDone(i) {
   if (story.step >= STEPS.length) {
     story.guided = false; document.body.classList.remove('guided');
     placeSparkles(); applyRestGlow();
+    SFX.play('finale');
     if (fp.on) { hideHint(); document.getElementById('walk').classList.add('blink'); }
     else setHint('Clique sur le rideau · Molette : zoomer · Glisser : se déplacer · ＋ : entrer dans la chambre');
     toast('Parcours terminé ! La chambre est à toi : promène-toi librement ou passe en vue d’ensemble.');
     return;
   }
-  placeSparkles(); applyRestGlow(); stepHint();
+  placeSparkles(); applyRestGlow(); stepHint(); SFX.play('unlock', 0.2);
   if (STEPS[story.step].theme !== prevTheme) toast(`Nouvelle thématique : ${THEMES[STEPS[story.step].theme]}`);
   else if (needCurtain()) toast('La suite est derrière le rideau : clique dessus pour l’ouvrir.');
 }
@@ -1708,7 +1769,7 @@ function pick(e) {   // renvoie 'curtain', 'laptop', 'story' ou null (objet le p
   return story.guided ? (needCurtain() ? 'curtain' : null) : 'curtain';
 }
 const ytBox = document.getElementById('yt');
-function showVideo(show) { ytBox.hidden = !show; if (show) document.getElementById('ytLink').focus(); }
+function showVideo(show) { if (show) SFX.play('tap'); ytBox.hidden = !show; if (show) document.getElementById('ytLink').focus(); }
 document.getElementById('ytClose').onclick = () => showVideo(false);
 addEventListener('keydown', e => { if (e.key === 'Escape' && !ytBox.hidden) showVideo(false); });
 
