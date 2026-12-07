@@ -81,7 +81,7 @@
   #prog .lb { font-size:11.5px; line-height:1.25; color:#cdb8c4; opacity:.55; text-align:right; max-width:170px; text-shadow:0 1px 6px #000c; transition:opacity .4s, color .4s; }
   #prog .lb small { display:block; font-size:10.5px; color:var(--gold, #f3c98b); letter-spacing:.06em; }
   #prog .bar { position:relative; width:4px; height:38px; border-radius:4px; background:#ffffff26; overflow:hidden; flex:none; }
-  #prog .bar i { position:absolute; left:0; right:0; bottom:0; height:0; border-radius:4px; background:#ff7fb0; transition:height .6s ease; }
+  #prog .bar i { position:absolute; left:0; right:0; top:0; height:0; border-radius:4px; background:#ff7fb0; transition:height .6s ease; }
   #prog .ch.done .lb { opacity:.8; }
   #prog .ch.now .lb { opacity:1; color:#fff4f7; font-weight:600; }
   #prog .ch.now .bar { background:#f3c98b40; box-shadow:0 0 10px #f3c98b66; }
@@ -1712,11 +1712,11 @@ function fade(mid) {
   f.classList.add('on'); setTimeout(() => { mid(); setTimeout(() => f.classList.remove('on'), 60); }, 230);
 }
 const WALK_START = { pos: new THREE.Vector3(0.75, 1.95, 0.9), look: new THREE.Vector3(-0.8, 1.15, -0.9) };   // yeux d'une femme de 1,65 m (maquette ≈ ×1,28)
-// aide des commandes : visible au plus 30 s au début, ensuite seulement dans le « ? »
+// aide des commandes : visible au plus 15 s au début, ensuite seulement dans le « ? »
 let helpDeadline = 0;
 function showHelp() {
   const h = document.getElementById('help'), now = performance.now();
-  if (!helpDeadline) helpDeadline = now + 30000;
+  if (!helpDeadline) helpDeadline = now + 15000;
   if (now >= helpDeadline) { h.hidden = true; return; }
   h.hidden = false; clearTimeout(showHelp.t); showHelp.t = setTimeout(() => { h.hidden = true; }, helpDeadline - now);
 }
