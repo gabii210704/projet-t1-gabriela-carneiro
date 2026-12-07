@@ -55,7 +55,7 @@ textures/Без названия147_20260823150727.png
 <!-- AUTO:START — section générée automatiquement, ne pas éditer à la main -->
 ## Aperçu auto du projet
 
-_Mis à jour : 2026-12-07 17:07_
+_Mis à jour : 2026-12-07 18:24_
 
 **Stack détectée :** HTML/CSS/JS statique
 
@@ -84,6 +84,7 @@ sources_img/egalite_p2.jpg
 sources_img/hdf.jpg
 sources_img/hdf_page.jpg
 sources_img/logo_feministe.png
+sources_img/sources.md
 sources_img/spicspan.jpg
 sources_img/vanheusen_1951.jpg
 sources_img/vanheusen_crop.jpg
