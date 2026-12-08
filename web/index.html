@@ -2185,6 +2185,9 @@ function setHint(text) { return;   // bandeau du haut supprimé (demande 2026-12
  const h = document.getElementById('hint'); h.textContent = text; h.classList.remove('gone'); }
 function startStory() {
   MUSIC.start();
+  if (!/libre|ovzoom|demo/.test(location.hash)) {   // fondu au noir immédiat : on passe de l'accueil directement à l'intérieur de la chambre
+    const f = document.getElementById('fade'); f.style.transition = 'none'; f.classList.add('on'); void f.offsetWidth; f.style.transition = '';
+  }
   document.getElementById('intro').classList.add('gone');
   story.started = true; updateProgress();
   if (!/libre|ovzoom|demo/.test(location.hash)) walkIn();   // la promenade est la vue principale
@@ -2663,6 +2666,7 @@ function sitDown() {   // on s'assoit dans le fauteuil, face au tableau des viol
 function exitInside() {
   if (fp.on && fp.walk && !fp.back) {   // on recule doucement jusqu'à la vue d'ensemble (dézoom), sans fondu au noir
     fp.back = true; fp.goal.copy(fp.entry); fp.backD0 = Math.max(0.01, fp.pos.distanceTo(fp.entry)); fp.backFov0 = cam.fov;
+    fp.fly = { t0: performance.now(), dur: reduceMotion ? 1 : 1700, p0: fp.pos.clone(), l0: fp.pos.clone().add(dirOf(fp.yaw, fp.pitch).multiplyScalar(fp.pos.distanceTo(fp.entryT))), f0: cam.fov };
     fp.backH0 = 2 * fp.pos.distanceTo(fp.entryT) * Math.tan(degToRad(cam.fov) / 2);   // hauteur vue au niveau de la chambre au départ
     document.getElementById('help').hidden = true; document.body.classList.remove('walking'); document.getElementById('walk').textContent = 'Se promener';
     return;
@@ -2671,7 +2675,7 @@ function exitInside() {
 function showEndMsg() {   // la phrase s'écrit petit à petit, lettre par lettre
   const box = document.getElementById('endMsg'), p = box.querySelector('p'), txt = 'S’informer, c’est le début pour s’émanciper et agir.';
   if (!box.hidden) return;
-  p.replaceChildren(...[...txt].map((ch, k) => { const sp = document.createElement('span'); sp.textContent = ch; sp.style.animationDelay = (0.3 + k * 0.042) + 's'; return sp; }));
+  p.replaceChildren(...[...txt].map((ch, k) => { const sp = document.createElement('span'); sp.textContent = ch; sp.style.animationDelay = (0.05 + k * 0.04) + 's'; return sp; }));
   p.setAttribute('aria-label', txt); box.hidden = false;
 }
 document.getElementById('walk').onclick = e => { e.currentTarget.classList.remove('blink'); if (fp.on) { exitInside(); } else walkIn(); };
@@ -2790,7 +2794,18 @@ renderer.setAnimationLoop(() => {
     curtain.v = curtain.target > curtain.v ? Math.min(1, curtain.v + dt * sp) : Math.max(0, curtain.v - dt * sp);
     applyCurtain(curtain.v);
   }
-  if (fp.on) {
+  if (fp.on && fp.fly) {   // recul unique vers la vue d'ensemble : position et point visé glissent ensemble vers le centre de la chambre
+    const F = fp.fly, t = Math.min(1, (performance.now() - F.t0) / F.dur), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    const p = F.p0.clone().lerp(fp.entry, e), l = F.l0.clone().lerp(fp.entryT, e), fv = view(fp.entryDive ?? 0).fov;
+    const H0 = 2 * F.p0.distanceTo(F.l0) * Math.tan(degToRad(F.f0) / 2), H1 = 2 * fp.entry.distanceTo(fp.entryT) * Math.tan(degToRad(fv) / 2);
+    cam.position.copy(p); cam.lookAt(l); cam.fov = radToDeg(2 * Math.atan((H0 + (H1 - H0) * e) / (2 * Math.max(0.05, p.distanceTo(l))))); cam.updateProjectionMatrix();
+    fp.pos.copy(p);
+    if (t >= 1) {
+      fp.fly = null; fp.on = false; fp.back = false; controls.enabled = true; cam.position.copy(fp.entry); controls.target.copy(fp.entryT);
+      dive = diveTarget = fp.entryDive || 0; fp.walk = false; fp.backD0 = 0; cam.fov = view(dive).fov; cam.updateProjectionMatrix(); controls.update();
+      if (story.ended) showEndMsg();
+    }
+  } else if (fp.on) {
     // clavier : ZQSD / WASD / flèches ; A-E (ou maj / espace) pour descendre / monter
     if (!fp.back && keys.size) {
       const f = dirOf(fp.yaw, 0), r = rightOf(fp.yaw), mv = new THREE.Vector3();
@@ -2833,7 +2848,7 @@ renderer.setAnimationLoop(() => {
     if (fp.back && fp.pos.distanceTo(fp.entry) < 0.05 && Math.abs(fp.tyaw - fp.yaw) < 0.01 && Math.abs(fp.tpitch - fp.pitch) < 0.01) {
       fp.on = false; controls.enabled = true; cam.position.copy(fp.entry); controls.target.copy(fp.entryT); controls.update();
       if (fp.walk) { dive = diveTarget = fp.entryDive || 0; fp.walk = false; fp.backD0 = 0; cam.fov = view(dive).fov; cam.updateProjectionMatrix(); } else diveTarget = 0.66;
-      if (story.ended) setTimeout(showEndMsg, 200);   // fin : la phrase s'écrit quand le recul est terminé (pas de second zoom)
+      if (story.ended) showEndMsg();
     }
   } else {
     // plongée continue : vue iso → dans la chambre
