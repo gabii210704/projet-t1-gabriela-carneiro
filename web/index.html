@@ -1688,7 +1688,7 @@ function buildStory() {
   const sp = makeSparkles(); story.sparkles = sp.pts; story.glow = sp.glow; scene.add(sp.pts, sp.glow);
   placeSparkles(); applyRestGlow();
   const btn = document.getElementById('start');
-  btn.disabled = false; btn.textContent = 'Explorer la chambre →';
+  btn.disabled = false; btn.textContent = 'Explore ta chambre →';
   // aperçu direct (vérification) : #demo = parcours lancé, #demo-ouvreN = élément N ouvert
   const m = location.hash.match(/demo(?:-ouvre(\d+))?/);
   if (location.hash.includes('balade')) setTimeout(() => { walkIn(); if (location.hash.includes('tourne')) setTimeout(() => { const y = location.hash.match(/yaw(-?\d+)/); if (y) fp.yaw = fp.tyaw = +y[1] / 100; else fp.tyaw += +(location.hash.match(/tourne(\d+)/)?.[1] || 24) / 10; }, 700); }, 400);
