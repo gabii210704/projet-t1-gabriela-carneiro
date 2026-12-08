@@ -13,6 +13,7 @@
 - Objets retirés (2026-12-07) dans le viewer, `removeExtras()` : console du bureau (triangles des maillages node_0* coupés par `cutBox`), `heart_gadget`, baskets `sneaker_up`/`sneaker_down`.
 - VOIX OFF (2026-12-07) : fichiers web/audio/voix_01…18.mp4 enregistrés avec la voix macOS « Aurélie (Enhanced) » par `python3 tools/make_voice.py [n…]` (lit titre sans numéro + body de STEPS ; à relancer si un texte change). `VOICE.play(i)` à l'ouverture (démarre 2 s après le clic), `VOICE.stop()` à la fermeture ; secours = speechSynthesis. Bouton « Couper le son » `#pVoice` dans chaque panneau + `#sndBtn` en haut (choix mémorisé). Export HTML unique : sons intégrés (window.VOICE_URLS) ; export_site.sh copie audio/. Bruitages abandonnés.
 - 2026-12-08 (suite) : accueil = intro → « Je m'appelle Gabriela… pas si normal. » (#qui) → « Comment ça marche ? » (#comment) + bouton « Explore ta chambre → » en bas. Écouteurs (AirPods) SUPPRIMÉS du parcours (makeEarbuds plus appelé) ; Patriarcat = 2 éléments (pub Spic & Span, puis tablette TikTok + 2 INA en swipe, texte fusionné) → 17 éléments, voix voix_01…17. Peluche : `listen: true` → bouton doré lumineux `#listenBtn` posé sur la peluche, joue seulement le son de la vidéo (iframe YouTube invisible `#listenBox`) ; bouton « ▶ Voir toute la vidéo » dans le panneau (fenêtre).
+- 2026-12-08 (nuit) : tableau = 3 zones dessinées sur canvas (`ZONES` : card_formes = photo FNVF img/v_fnvf.jpg au centre + 9 post-it violences + 9 post-it chiffres, fils rouges ; card_25nov = v_mirabal/v_orangez/v_manif/v_25novembre, fils orange ; card_aide = v_temoins (Région Nouvelle-Aquitaine 2022)/v_aide_urgence (CAF)/v_numeros (arretonslesviolences), fils roses), titre lisible en haut. Lettre HCE : 16 vraies pages (img/hce/pNN.jpg rendues par PDFKit `swift pdfpages.swift`), boutons ‹ › + clic = page suivante. Fin : phrase lettre par lettre APRÈS le clic sur « Vue d’ensemble » (`showEndMsg`). Lampadaire (Cube.009, matériaux свет2 + lamp_shade_top) rendu opaque en haut. Colleuses → lescolleuses.fr. Accueil : nouveau texte + « pas si normal. » orange #f27a24. Textes v3 plus longs.
 - 2026-12-08 (soir) : tableau des violences façon enquête de police : vraies pièces (img/guide_cover.jpg, img/ruban.jpg, img/depliant.jpg = 1res pages des PDF via `qlmanage -t`), étiquettes « PIÈCE N° », en-tête tapé, notes manuscrites (chiffres du guide), fils rouges ; photos de femmes battues EN ATTENTE (à fournir par l'utilisatrice). Lettre HCE : la vraie couverture (img/hce_cover.jpg) sort de l'enveloppe. Fin : on reste en promenade, bouton « Vue d’ensemble » clignote fort (`walkBlink`), phrase sur une ligne (#endMsg hors de #ui, sinon décalée). Effet « étourdi » en s'asseyant (`#daze` flou + vignette, roulis caméra `dazeT0`). Logo accueil en haut à gauche, orange plein. Titres renumérotés automatiquement selon la position dans la thématique. Source sous l'objet sur fond flouté. Panneau : texte en haut. Pas de 2e ▶ sur la vignette du PC (`thumbPlay`).
 - Fin du parcours (2026-12-08) : retour en vue d'ensemble, rideau ouvert, phrase « S’informer, c’est le début pour s’émanciper et agir. » (`#endMsg`, masquée en promenade/gros plan). Test : `#etape16-fin`. Tablette : vidéo suivante glisse de droite à gauche (`.pane.in-r`) + glisser le doigt vers la gauche = suivante.
 - Tableau des violences (2026-12-08) : fenêtre de promenade décalée (z 0,5→1,7) ; liège + 3 fiches (`makeBoardCards`, items `card_formes`/`card_25nov`/`card_aide`, `board: true`, enfants de WALK_WALLS donc visibles seulement en promenade) sur le mur de droite (z −0,84→0,44). Parcours : paillettes sur le fauteuil (`needSeat`, `SEAT`, `seatHit` invisible) → clic → `sitDown()` (caméra face au tableau) → fiches. Les anciens objets dossier/ruban/sifflet restent en décor. Sexisme : livre + carnet fusionnés (1/2 livre, 2/2 lettre HCE) → 16 éléments, voix_01…16. Bouton peluche : fixe, s'illumine (`lightUp`), texte « Appuie ». Test : `#etape14-ovzoom1-assis`.
@@ -62,7 +63,7 @@ textures/Без названия147_20260823150727.png
 <!-- AUTO:START — section générée automatiquement, ne pas éditer à la main -->
 ## Aperçu auto du projet
 
-_Mis à jour : 2026-12-08 15:32_
+_Mis à jour : 2026-12-08 20:40_
 
 **Stack détectée :** HTML/CSS/JS statique
 
@@ -95,6 +96,14 @@ sources_img/hdf_page.jpg
 sources_img/logo_feministe.png
 sources_img/sources.md
 sources_img/spicspan.jpg
+sources_img/v_25novembre.png
+sources_img/v_aide_urgence.png
+sources_img/v_fnvf.png
+sources_img/v_manif.png
+sources_img/v_mirabal.png
+sources_img/v_numeros.png
+sources_img/v_orangez.png
+sources_img/v_temoins.png
 sources_img/vanheusen_1951.jpg
 sources_img/vanheusen_crop.jpg
 textes_a_valider.md
