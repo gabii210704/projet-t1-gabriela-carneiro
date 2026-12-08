@@ -66,8 +66,8 @@
   #intro .who.seen h1.reveal { opacity:1; transform:none; filter:none; }
   #intro .who .cue { opacity:0; transition:opacity .8s ease 1.9s; } #intro .who.seen .cue { opacity:1; }
   @media (prefers-reduced-motion: reduce) { #intro h1.reveal, #intro .who .cue { transition:none; opacity:1; transform:none; filter:none; } }
-  #intro .mark { position:fixed; inset:0; pointer-events:none; opacity:.1;
-                 background:url(img/logo_fem_orange.png) center 48% / auto min(62vh, 520px) no-repeat; }
+  #intro .mark { position:fixed; left:calc(20px + env(safe-area-inset-left, 0px)); top:calc(16px + env(safe-area-inset-top, 0px)); width:64px; height:64px; pointer-events:none; opacity:1; z-index:1;
+                 background:url(img/logo_fem_orange.png) center / contain no-repeat; }
   #intro .wrap { position:relative; }
   #intro h2 { font-family:var(--display); font-weight:500; font-size:clamp(19px, 2vw, 24px); margin:0; color:#e9d6df; }
   #intro ol { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px; max-width:560px; text-align:left; }
@@ -128,11 +128,12 @@
   #howDlg .steps p { margin:0; font-size:15px; line-height:1.6; color:#b9a3b1; font-weight:350; }
   #howDlg .steps p + p::before { content:""; display:block; width:24px; height:1px; margin:0 auto 16px; background:#f3c98b55; }
   #howClose { border:0; border-radius:999px; padding:11px 22px; font:600 14px var(--text); background:#ff7fb0; color:#1a0d14; cursor:pointer; }
-  #ui button.walk.blink { animation:mustPulse 1.4s ease-in-out infinite; }
+  #ui button.walk.blink { animation:walkBlink 1s ease-in-out infinite; }
+  @keyframes walkBlink { 0%, 100% { background:#ff7fb0; box-shadow:0 0 0 0 #ffd36e00; transform:scale(1); } 50% { background:#ffd36e; color:#1a0d14; box-shadow:0 0 34px 10px #ffd36ecc; transform:scale(1.1); } }
   @media (prefers-reduced-motion: reduce) { #ui button.walk.blink { animation:none; box-shadow:0 0 22px #f3c98b; } }
   /* --- panneau d'un élément de recherche --- */
   #panel { position:fixed; z-index:10; top:0; right:0; bottom:0; width:min(440px, 42vw); box-sizing:border-box; padding:max(28px, env(safe-area-inset-top, 0px)) max(28px, env(safe-area-inset-right, 0px)) 28px 32px;
-           display:flex; flex-direction:column; justify-content:center; gap:16px; background:linear-gradient(90deg, #140d1c00, #140d1ce6 18%, #140d1cf5); font-family:var(--text);
+           display:flex; flex-direction:column; justify-content:flex-start; gap:16px; background:linear-gradient(90deg, #140d1c00, #140d1ce6 18%, #140d1cf5); font-family:var(--text);
            opacity:0; transform:translateX(24px); pointer-events:none; transition:opacity .6s, transform .6s; }
   #panel.on { opacity:1; transform:none; pointer-events:auto; }
   #panel .tag { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); font-weight:600; }
@@ -169,7 +170,7 @@
   @media (prefers-reduced-motion: reduce) { #objLinks a.must { animation:none; box-shadow:0 0 22px #f3c98b99; } }
   #panel button:disabled { opacity:.4; cursor:not-allowed; }
   #objLinks .help { font-size:12px; font-weight:500; color:#fff4f7b3; letter-spacing:.02em; }
-  #objLinks .src { font-size:11px; line-height:1.4; color:#cdb7c4b3; }
+  #objLinks .src { font-size:11px; line-height:1.4; color:#eadde4; background:#140d1c8c; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); padding:6px 12px; border-radius:10px; }
   #objLinks a { background:#ffffff26; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:#fff4f7; text-decoration:none; font-weight:600; font-size:14px; padding:10px 16px; border-radius:999px; white-space:nowrap; }
   #objLinks a:hover, #objLinks button:hover { background:#ffffff3d; }
   #objLinks button { border:0; background:#ff7fb0; color:#1a0d14; font:600 14px var(--text); padding:10px 18px; border-radius:999px; cursor:pointer; }
@@ -187,16 +188,22 @@
   #zoomBox span { font-size:12px; color:var(--muted); margin-left:4px; }
   @media (max-width: 640px) { #zoomBox span { display:none; } #zoomBox { bottom:auto; top:calc(16px + env(safe-area-inset-top, 0px)); } }
   /* lecteur vidéo calé sur l'écran 3D (PC, tablette) */
-  #endMsg { position:fixed; z-index:6; left:50%; bottom:calc(96px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); width:min(760px, calc(100% - 32px)); text-align:center; pointer-events:none; animation:endIn 2.4s ease both; }
+  #daze { position:fixed; inset:0; z-index:5; pointer-events:none; opacity:0; background:radial-gradient(ellipse at center, #0000 30%, #0b0610e6 100%); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); }
+  #daze.on { animation:daze 4.5s ease-out forwards; }
+  @keyframes daze { 0% { opacity:1; } 25% { opacity:.85; } 50% { opacity:1; } 100% { opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { #daze.on { animation-duration:1.2s; } }
+  #endMsg { position:fixed; z-index:6; left:0; right:0; margin:0 auto; bottom:calc(96px + env(safe-area-inset-bottom, 0px)); width:fit-content; max-width:calc(100% - 32px); text-align:center; pointer-events:none; animation:endIn 2.4s ease both; }
   #endMsg[hidden] { display:none; }
-  #endMsg p { margin:0; font-family:var(--display, var(--text)); font-weight:500; font-size:clamp(20px, 2.6vw, 32px); line-height:1.3; color:#f6e9ef; text-shadow:0 2px 18px #000, 0 0 2px #000; text-wrap:balance; }
-  @keyframes endIn { from { opacity:0; transform:translate(-50%, 12px); } to { opacity:1; transform:translate(-50%, 0); } }
-  body.focus #endMsg, body.walking #endMsg { display:none; }
+  #endMsg p { margin:0; white-space:nowrap; font-family:var(--display, var(--text)); font-weight:500; font-size:clamp(15px, 2.1vw, 28px); line-height:1.3; color:#f6e9ef; text-shadow:0 2px 18px #000, 0 0 2px #000; }
+  @keyframes endIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+  body.focus #endMsg { display:none; }
+  @media (max-width: 640px) { #endMsg p { white-space:normal; } }
   #scrPlayer { position:fixed; left:0; top:0; z-index:12; transform-origin:0 0; background:transparent; display:none; font-family:var(--text); }
   #scrPlayer.on { display:block; }
   #scrPlayer iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; background:#000; }
   #scrPlayer .poster, #scrPlayer .tw { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; padding:18px; box-sizing:border-box; color:#fff; }
   #scrPlayer .poster { cursor:pointer; background:linear-gradient(#0000 40%, #000c); }
+  #scrPlayer .poster.bare { background:transparent; }
   #scrPlayer .poster b { width:72px; height:72px; border-radius:50%; display:grid; place-items:center; background:#f3c98bee; color:#1a0d14; font-size:30px; box-shadow:0 0 0 0 #f3c98b88; animation:playPulse 1.8s ease-out infinite; padding-left:5px; box-sizing:border-box; }
   #scrPlayer .poster span { font-weight:600; font-size:15px; line-height:1.35; text-shadow:0 1px 6px #000; max-width:90%; }
   #scrPlayer .tw { background:#140d18f2; }
@@ -484,6 +491,8 @@
   <span>Glisser : tourner l’objet · Molette ou pincement : zoomer · Clic droit : déplacer</span>
 </div>
 <div id="phoneGal" hidden aria-label="Pages du livre sur le téléphone"></div>
+<div id="daze" aria-hidden="true"></div>
+<div id="endMsg" hidden><p>S’informer, c’est le début pour s’émanciper et agir.</p></div>
 <div id="scrPlayer" aria-label="Lecteur vidéo"></div>
 <button id="listenBtn" type="button" hidden aria-label="Écouter les enfants">Appuie</button>
 <div id="listenBox" aria-hidden="true"></div>
@@ -508,7 +517,6 @@
   <button id="zoomIn" aria-label="Entrer dans la chambre">＋</button>
   <button id="rotR" aria-label="Tourner à droite">⟳</button>
   <button id="walk" class="walk">Se promener</button>
-<div id="endMsg" hidden><p>S’informer, c’est le début pour s’émanciper et agir.</p></div>
   <span id="navHelp">Molette / pincement : zoomer · Glisser ou flèches : se déplacer · Double-clic : recadrer</span>
 </div>
 
@@ -985,7 +993,7 @@ function onLoad(gltf) {
     const moon = new THREE.PointLight(0x9fb4ff, 0.6, 3.5, 2); moon.position.set(1.9, 1.9, 1.1); g.add(moon);
     { // tableau de liège (thématique « Les violences faites aux femmes ») ; les fiches sont ajoutées par makeBoardCards()
       const cork = new THREE.MeshStandardMaterial({ map: canvasTex(512, 320, (c, w, h) => {
-        c.fillStyle = '#b98a5a'; c.fillRect(0, 0, w, h);
+        c.fillStyle = '#8a6440'; c.fillRect(0, 0, w, h);
         for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(${Math.random() < 0.5 ? '90,55,25' : '235,200,150'},${0.18 + Math.random() * 0.25})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
       }), roughness: 0.95 });
       const bd = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.92, 1.24), cork); bd.position.set(2.195, 1.6, -0.2); bd.receiveShadow = true; g.add(bd);
@@ -1051,7 +1059,7 @@ const STEPS = [
            'Cette affiche date de l’époque où les Françaises n’avaient pas encore le droit de vote. Elle a été publiée à Paris par la Société pour l’amélioration du sort de la femme et la revendication de ses droits. On peut y lire que « la femme doit voter » pour « éviter la guerre », « protéger l’enfance », « supprimer les taudis » ou encore « réformer le Code civil ».',
            'En bas, l’affiche demande à chacun de « s’affilier à un groupement féministe pour réclamer le vote des femmes », avec une cotisation minimum de 5 francs par an. Il a fallu attendre 1944 pour que les femmes obtiennent le droit de vote en France.'],
     source: 'Affiche « À temps nouveaux, suffrage nouveau – La femme doit voter », signée Barbey, Société pour l’amélioration du sort de la femme et la revendication de ses droits, Paris.' },
-  { item: 'video', theme: 0,
+  { item: 'video', theme: 0, thumbPlay: true,
     title: '2. Pourquoi cette journée a-t-elle lieu le 8 mars ?',
     body: ['L’idée d’une journée internationale des femmes apparaît en 1910, à Copenhague, pendant une conférence de femmes socialistes. C’est l’Allemande Clara Zetkin qui la propose. À ce moment-là, il n’y a pas encore de date fixe.',
            'Le 8 mars 1917, à Petrograd en Russie, des ouvrières se mettent en grève et descendent dans la rue. Cette date devient ensuite le symbole de la journée.',
@@ -1601,54 +1609,46 @@ function makeHeadphones() {
                   size: { w: 0.28, h: 0.28 }, basis: 'auto', offset: () => V3(0, 0, 0), anchor: V3(0, 0, 0), glowAmt: 0.6 });
 }
 // ---------- thématique 6 : tableau de recherche (3 fiches punaisées sur le liège, à côté du fauteuil) ----------
-function drawCard(kind, g, w, h, img) {
-  g.fillStyle = '#fbf8f2'; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#00000010'; g.fillRect(0, h - 10, w, 10);
-  const T = (t, x, y, f, col = '#241a1a', al = 'left') => { g.fillStyle = col; g.font = f; g.textAlign = al; g.fillText(t, x, y); };
-  const B = `700 34px ${FONT}`, R = `400 25px ${FONT}`, S = `600 22px ${FONT}`;
-  g.fillStyle = '#c0392b'; g.fillRect(40, 70, 90, 6);
-  if (kind === 0) {
-    T('LES FORMES', 40, 130, `800 44px ${FONT}`); T('DE VIOLENCES', 40, 180, `800 44px ${FONT}`);
-    ['verbales', 'physiques', 'psychologiques', 'sexuelles', 'économiques', 'administratives', 'cyberviolences'].forEach((t, k) => { g.fillStyle = '#c0392b'; g.beginPath(); g.arc(52, 238 + k * 44, 7, 0, 7); g.fill(); T(t, 72, 247 + k * 44, R); });
-    T('En 2023 :', 40, 590, B); T('271 263 victimes de violences', 40, 632, R); T('dans le couple, dont 85 % de femmes', 40, 664, R);
-    T('96 féminicides', 40, 712, `800 40px ${FONT}`, '#c0392b'); T('3 femmes par jour victimes d’un', 40, 752, R); T('féminicide ou d’une tentative', 40, 784, R);
-    T('Guide du ministère, 2025', 40, h - 40, S, '#8a7f78');
-  } else if (kind === 1) {
-    T('25 NOVEMBRE', 40, 140, `800 54px ${FONT}`);
-    if (img) { const iw = w - 80, ih = Math.min(380, iw * img.height / img.width); g.drawImage(img, 40, 175, iw, ih); }
-    else { g.fillStyle = '#e67e22'; g.fillRect(40, 175, w - 80, 380); }
-    T('Journée internationale pour', 40, 610, R); T('l’élimination de la violence', 40, 642, R); T('à l’égard des femmes (ONU, 1999)', 40, 674, R);
-    T('16 jours d’activisme', 40, 730, B, '#d35400'); T('jusqu’au 10 décembre', 40, 768, R);
-    T('Nations unies', 40, h - 40, S, '#8a7f78');
-  } else {
-    T('VICTIME', 40, 130, `800 44px ${FONT}`); T('OU TÉMOIN ?', 40, 180, `800 44px ${FONT}`);
-    T('Urgence', 40, 250, B); T('17 · 112 · SMS 114', 40, 300, `800 40px ${FONT}`, '#c0392b');
-    T('En parler', 40, 370, B); T('3919', 40, 428, `800 58px ${FONT}`, '#c0392b'); T('gratuit · anonyme · 24 h/24', 40, 466, R);
-    ['Dire NON, s’éloigner', 'Alerter les gens autour', 'Demander si ça va', 'Accompagner porter plainte'].forEach((t, k) => { T('✓', 40, 540 + k * 46, B, '#27ae60'); T(t, 82, 540 + k * 46, R); });
-    T('Dépliant arretonslesviolences.gouv.fr', 40, h - 40, S, '#8a7f78');
-  }
+function drawPiece(g, w, h, img, n, caption) {   // tirage photo avec bord blanc, scotch et étiquette « PIÈCE N° »
+  g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, w, h);
+  const m = Math.round(w * 0.04), capH = Math.round(h * 0.13);
+  g.fillStyle = '#222'; g.fillRect(m, m, w - 2 * m, h - 2 * m - capH);
+  if (img) { const bw = w - 2 * m, bh = h - 2 * m - capH, k = Math.min(bw / img.width, bh / img.height), iw = img.width * k, ih = img.height * k; g.drawImage(img, m + (bw - iw) / 2, m + (bh - ih) / 2, iw, ih); }
+  g.fillStyle = '#1b1b1b'; g.textAlign = 'left'; g.font = `700 ${Math.round(capH * 0.36)}px "Courier New", monospace`; g.fillText(`PIÈCE N°${n}`, m, h - capH * 0.52);
+  g.font = `400 ${Math.round(capH * 0.27)}px "Courier New", monospace`; g.fillText(caption, m, h - capH * 0.16);
+  g.fillStyle = '#e8d9a6cc'; g.save(); g.translate(w / 2, m * 0.6); g.rotate(-0.04); g.fillRect(-w * 0.14, -m * 0.7, w * 0.28, m * 1.6); g.restore();   // scotch
 }
 function makeBoardCards() {
-  const out = [], X = 2.181, Y = 1.58, CW = 0.34, CH = 0.453;
+  const out = [], X = 2.181;
   const pinM = new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.4, metalness: 0.2 });
-  const zs = [-0.6, -0.2, 0.2], pins = [];
-  [['card_formes', 0], ['card_25nov', 1], ['card_aide', 2]].forEach(([id, kind], k) => {
-    const tex = canvasTex(768, 1024, (g, w, h, t) => {
-      drawCard(kind, g, w, h, null);
-      if (kind === 1) { const im = new Image(); im.onload = () => { drawCard(kind, g, w, h, im); t.needsUpdate = true; }; im.src = 'img/ruban.jpg'; }
+  const pins = [];
+  const piece = (id, n, src, caption, cw, ch, y, z, rz) => {
+    const tex = canvasTex(Math.round(cw * 2400), Math.round(ch * 2400), (g, w, h, t) => {
+      drawPiece(g, w, h, null, n, caption);
+      const im = new Image(); im.onload = () => { drawPiece(g, w, h, im, n, caption); t.needsUpdate = true; }; im.src = src;
     });
     const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.12, envMapIntensity: ENV });
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), mat);
-    const pin = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 8), pinM); pin.position.set(0, CH / 2 - 0.03, 0.012);
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(cw, ch), mat);
+    const pin = new THREE.Mesh(new THREE.SphereGeometry(0.011, 12, 8), pinM); pin.position.set(0, ch / 2 - 0.025, 0.012);
     const group = new THREE.Group(); group.add(plane, pin);
-    group.position.set(X, Y + (k === 1 ? 0.03 : -0.01), zs[k]); group.rotation.set(0, -Math.PI / 2, (k - 1) * -0.03);
+    group.position.set(X, y, z); group.rotation.set(0, -Math.PI / 2, rz);
     walkWalls.add(group); group.updateMatrixWorld(true); pins.push(pin.getWorldPosition(V3()));
-    out.push(freeze({ id, group, meshes: [plane, pin], mats: [mat], setOpen: () => {}, board: true, size: { w: CW, h: CH }, basis: 'up', offset: () => V3(0, 0, 0), anchor: V3(0, 0, 0.02) }));
-  });
-  // fil rouge entre les punaises
-  const pts = []; pins.forEach(p => pts.push(p.clone().add(V3(-0.006, 0, 0))));
-  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([pts[0], pts[1].clone().add(V3(0, -0.02, 0)), pts[2]]), new THREE.LineBasicMaterial({ color: 0xb3261e }));
-  walkWalls.add(line);
+    out.push(freeze({ id, group, meshes: [plane, pin], mats: [mat], setOpen: () => {}, board: true, size: { w: cw, h: ch }, basis: 'up', offset: () => V3(0, 0, 0), anchor: V3(0, 0, 0.02) }));
+  };
+  piece('card_formes', 1, 'img/guide_cover.jpg', 'Guide du ministère, 2025', 0.27, 0.42, 1.55, -0.6, 0.03);
+  piece('card_25nov', 2, 'img/ruban.jpg', 'ONU · 25 novembre', 0.25, 0.31, 1.5, -0.24, -0.025);
+  piece('card_aide', 3, 'img/depliant.jpg', 'Dépliant harcèlement, 2024', 0.38, 0.31, 1.58, 0.17, 0.02);
+  // en-tête tapé à la machine + notes manuscrites (chiffres du guide)
+  const note = (w, h, draw, y, z, rz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: canvasTex(Math.round(w * 2000), Math.round(h * 2000), draw), roughness: 0.95 }));
+    m.position.set(X, y, z); m.rotation.set(0, -Math.PI / 2, rz); walkWalls.add(m); return m; };
+  note(0.46, 0.06, (g, w, h) => { g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, w, h); g.fillStyle = '#111'; g.font = `700 ${h * 0.5}px "Courier New", monospace`; g.textAlign = 'center'; g.fillText('VIOLENCES FAITES AUX FEMMES', w / 2, h * 0.66); }, 1.97, -0.2, 0);
+  const hand = (lines, col) => (g, w, h) => { g.fillStyle = col; g.fillRect(0, 0, w, h); g.fillStyle = '#1d1a2e'; g.textAlign = 'center'; lines.forEach(([t, big], k) => { g.font = `700 ${h * (big ? 0.3 : 0.17)}px Caveat, cursive`; g.fillText(t, w / 2, h * (0.34 + k * 0.3)); }); };
+  note(0.17, 0.12, hand([['96', 1], ['féminicides en 2023', 0]], '#fff2a8'), 1.24, -0.62, -0.06);
+  note(0.17, 0.12, hand([['271 263', 1], ['victimes dans le couple', 0]], '#ffd6e0'), 1.25, -0.25, 0.05);
+  note(0.17, 0.12, hand([['3 / jour', 1], ['féminicides ou tentatives', 0]], '#fff2a8'), 1.23, 0.16, -0.03);
+  // fils rouges : chaque pièce reliée à l'en-tête
+  const head = V3(X - 0.006, 1.97, -0.2);
+  for (const p of pins) walkWalls.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([head, p.clone().add(V3(-0.006, 0, 0))]), new THREE.LineBasicMaterial({ color: 0xb3261e })));
   return out;
 }
 // ---------- outils pour les thématiques 5 et 6
@@ -1759,19 +1759,16 @@ function makeLetter() {
     g.fillStyle = '#9a7149'; g.fillRect(0, 0, 916, 520);
     g.fillStyle = '#8a1c2b'; g.beginPath(); g.arc(458, 430, 34, 0, 7); g.fill();   // cachet
   });
-  const letterTex = canvasTex(840, 900, g => {
-    g.fillStyle = '#ffffff'; g.fillRect(0, 0, 840, 900);
-    g.fillStyle = '#000091'; g.fillRect(50, 50, 12, 90); g.fillStyle = '#e1000f'; g.fillRect(66, 50, 12, 90);
-    g.fillStyle = '#161616'; g.font = `700 30px ${FONT}`; g.fillText('RÉPUBLIQUE', 96, 86); g.fillText('FRANÇAISE', 96, 122);
-    g.fillStyle = '#000091'; g.font = `600 26px ${FONT}`; g.fillText('Haut Conseil à l’Égalité', 50, 210); g.fillText('entre les femmes et les hommes', 50, 244);
-    g.fillStyle = '#161616'; g.font = `700 40px ${FONT}`; wrapText(g, 'Rapport annuel 2026 sur l’état des lieux du sexisme en France', 50, 340, 740, 50);
-    g.fillStyle = '#c9c6c1'; for (let i = 0; i < 8; i++) g.fillRect(50, 520 + i * 34, 700 - (i * 53) % 220, 10);
+  const letterTex = canvasTex(706, 1000, (g, w, h, t) => {   // couverture réelle du rapport (1re page du PDF)
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+    const im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, w, h); t.needsUpdate = true; }; im.src = 'img/hce_cover.jpg';
   });
   const body = texMat(backTex), flapM = texMat(flapTex, { side: THREE.DoubleSide }), letterM = texMat(letterTex);
   const group = new THREE.Group();
   const env = new THREE.Mesh(new THREE.BoxGeometry(W, 0.004, H), MAT(0x8f6844)); env.position.y = 0.002;
   const top = new THREE.Mesh(new THREE.PlaneGeometry(W, H).rotateX(-Math.PI / 2), body); top.position.y = 0.0042;
-  const letter = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.92, H * 0.9).rotateX(-Math.PI / 2), letterM); letter.position.y = 0.0048;
+  const LW = 0.14, LD = LW * 1400 / 989, SL = H / 2 + LD / 2 - 0.03;   // rapport (portrait) et longueur de sortie
+  const letter = new THREE.Mesh(new THREE.PlaneGeometry(LW, LD).rotateX(-Math.PI / 2), letterM); letter.position.y = 0.0048;
   const fg = new THREE.BufferGeometry();   // rabat triangulaire, charnière sur le bord haut
   fg.setAttribute('position', new THREE.Float32BufferAttribute([-W / 2, 0, 0, W / 2, 0, 0, 0, 0, H * 0.58], 3));
   fg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 0.5, 0], 2)); fg.computeVertexNormals();
@@ -1783,11 +1780,11 @@ function makeLetter() {
   const setOpen = t => {
     const a = smoothstep(t, 0, 0.45), s = smoothstep(t, 0.45, 1);
     hinge.rotation.x = -Math.PI * 0.995 * a;         // le rabat se soulève et se rabat à plat
-    letter.visible = t > 0.4; letter.position.z = -H * 0.78 * ease(s); letter.position.y = 0.0048 + 0.012 * s;   // la lettre sort au-dessus du rabat
+    letter.visible = t > 0.4; letter.position.z = -SL * ease(s); letter.position.y = 0.0048 + 0.012 * s;   // le rapport sort au-dessus du rabat
   };
   setOpen(0);
   return freeze({ id: 'lettre', group, meshes: [env, top, letter, flap], mats: [body, flapM, letterM], setOpen, glowAmt: 0.38, href: 'docs/rapport_hce_2026.pdf',
-                  size: { w: W, h: H * 1.8 }, basis: 'flat', offset: t => V3(0, 0, -H * 0.39 * smoothstep(t, 0.45, 1)) });
+                  size: { w: W, h: H + SL }, basis: 'flat', offset: t => V3(0, 0, -SL * 0.5 * smoothstep(t, 0.45, 1)) });
 }
 // 15. dossier sur le bureau : guide officiel sur les violences
 function makeFolder() {
@@ -2096,7 +2093,7 @@ function openStep(i) {
   const gal = document.getElementById('phoneGal');
   gal.replaceChildren(...(st.gallery || []).map((src, k) => { const im = document.createElement('img'); im.src = src; im.alt = `Page ${k + 1} du livre`; im.draggable = false; return im; }));
   if (st.gallery && st.gallery.length > 1) { const tip = document.createElement('span'); tip.className = 'tip'; tip.textContent = '↓ fais défiler'; gal.append(tip); gal.scrollTop = 0; }
-  document.getElementById('pTitle').textContent = st.title;
+  document.getElementById('pTitle').textContent = st.title.replace(/^\d+\.\s*/, numInTheme(i).split(' ')[0] + '. ');
   { const out = []; let ul = null;   // les lignes qui commencent par « • » forment une liste
     for (const t of st.body) {
       if (t.startsWith('• ')) { if (!ul) { ul = document.createElement('ul'); out.push(ul); } const li = document.createElement('li'); li.textContent = t.slice(2); ul.appendChild(li); }
@@ -2132,7 +2129,7 @@ const PLAYER = (() => {
   function renderScreen() {
     const vs = st.videos, v = vs[idx], kids = [];
     if (!playing) {
-      const p = document.createElement('div'); p.className = 'poster'; p.innerHTML = '<b>▶</b><span></span>'; p.lastChild.textContent = v.title;
+      const p = document.createElement('div'); p.className = 'poster' + (st.thumbPlay && idx === 0 ? ' bare' : ''); if (!(st.thumbPlay && idx === 0)) { p.innerHTML = '<b>▶</b><span></span>'; p.lastChild.textContent = v.title; }
       p.onclick = () => play(idx); kids.push(p);
     } else if (v.tw && !ok.has(v.yt || v.tt)) kids.push(twCard(v, renderScreen, vs.length > 1 ? () => go(idx + 1) : null));
     else { kids.push(iframe(v)); started(); }
@@ -2261,9 +2258,8 @@ function stepDone(i) {
     story.guided = false; document.body.classList.remove('guided');
     placeSparkles(); applyRestGlow();
     // fin : on recule pour voir toute la chambre (rideau ouvert), avec la phrase de sortie en dessous
-    hideHint(); curtain.target = 1;
-    if (fp.on) exitInside();
-    setTimeout(() => { document.getElementById('endMsg').hidden = false; }, fp.on ? 700 : 300);
+    hideHint(); document.getElementById('walk').classList.add('blink');
+    setTimeout(() => { document.getElementById('endMsg').hidden = false; }, 400);
     return;
   }
   placeSparkles(); applyRestGlow(); stepHint();
@@ -2437,11 +2433,13 @@ function walkIn() {
   if (!story.guided) hideHint();
 }
 const seatHit = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.9, 0.75), new THREE.MeshBasicMaterial({ visible: false })); seatHit.position.set(1.42, 0.45, -1.08); seatHit.visible = false; scene.add(seatHit);   // invisible : ignoré par surfaceY, mais touché par pick()
+let dazeT0 = -1;
 function sitDown() {   // on s'assoit dans le fauteuil, face au tableau des violences
   if (story.focus) return;
   const go = () => { const d = SEAT.look.clone().sub(SEAT.pos).normalize();
     fp.pos.copy(SEAT.pos); fp.goal.copy(SEAT.pos); fp.yaw = fp.tyaw = Math.atan2(d.x, d.z); fp.pitch = fp.tpitch = Math.asin(d.y);
-    cam.fov = innerWidth < innerHeight ? 72 : 62; cam.updateProjectionMatrix(); story.seated = true; placeSparkles(); };
+    cam.fov = innerWidth < innerHeight ? 72 : 62; cam.updateProjectionMatrix(); story.seated = true; placeSparkles();
+    const dz = document.getElementById('daze'); dz.classList.remove('on'); void dz.offsetWidth; dz.classList.add('on'); dazeT0 = performance.now(); };
   if (!fp.on) {
     fp.on = true; fp.back = false; fp.walk = true; controls.enabled = false; fp.travel = 0; azAnim = null;
     fp.entry.copy(cam.position); fp.entryT.copy(controls.target); fp.entryDive = dive; fp.pos.copy(cam.position); fp.goal.copy(cam.position);
@@ -2603,6 +2601,10 @@ renderer.setAnimationLoop(() => {
     const kl = reduceMotion ? 1 : Math.min(1, dt * 12);
     fp.yaw += (fp.tyaw - fp.yaw) * kl; fp.pitch += (fp.tpitch - fp.pitch) * kl;
     cam.position.copy(fp.pos); cam.lookAt(fp.pos.clone().add(dirOf(fp.yaw, fp.pitch)));
+    if (dazeT0 > 0 && !reduceMotion) {   // tête qui tourne : roulis qui s'amortit
+      const t = (performance.now() - dazeT0) / 1000, k = Math.max(0, 1 - t / 4.5);
+      if (k > 0) { cam.rotateZ(Math.sin(t * 2.2) * 0.07 * k); cam.rotateX(Math.sin(t * 1.6 + 1) * 0.025 * k); cam.rotateY(Math.sin(t * 1.3) * 0.03 * k); } else dazeT0 = -1;
+    }
     if (fp.back && fp.pos.distanceTo(fp.entry) < 0.02 && Math.abs(fp.tyaw - fp.yaw) < 0.01 && Math.abs(fp.tpitch - fp.pitch) < 0.01) {
       fp.on = false; controls.enabled = true; cam.position.copy(fp.entry); controls.target.copy(fp.entryT); controls.update();
       if (fp.walk) { dive = diveTarget = fp.entryDive || 0; fp.walk = false; } else diveTarget = 0.66;
