@@ -157,7 +157,7 @@
   #panel .links a:hover { background:#ffffff33; }
   #panel .links a:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   #panel .src:empty { display:none; }
-  #panel .src { margin:0; font-size:12.5px; line-height:1.5; color:#d9c6d0; border-top:1px solid #ffffff22; padding-top:12px; max-width:60ch; flex-shrink:0; }
+  #panel .src { margin:0; font-size:12.5px; line-height:1.5; color:#d9c6d0; max-width:60ch; flex-shrink:0; }
   #panel .src summary { cursor:pointer; list-style:none; display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); padding:6px 12px; border:1px solid #f3c98b66; border-radius:999px; }
   #panel .src summary::-webkit-details-marker { display:none; } #panel .src summary::after { content:'▾'; } #panel .src[open] summary::after { content:'▴'; }
   #panel .src ul { margin:10px 0 0; padding-left:1.1em; max-height:26vh; overflow-y:auto; } #panel .src li { margin:3px 0; word-break:break-word; }
@@ -2558,12 +2558,34 @@ function ovZoomBy(f, cx = innerWidth / 2, cy = innerHeight / 2) {   // zoom vers
   ov.zT = z1; hideHint();
 }
 function ovReset() { ov.zT = 1; ov.panT.set(0, 0, 0); }
+function nearItem(x, y, margin = 34) {   // objet du parcours dont le cadre à l'écran (agrandi de « margin » px) contient le pointeur
+  let best = -1, bd = Infinity;
+  story.items.forEach((it, i) => {
+    if (!it || (story.guided && i > story.step)) return;
+    if (it.board && !(fp.on && walkWalls && walkWalls.visible)) return;
+    for (let o = it.group; o; o = o.parent) if (!o.visible) return;
+    const box = new THREE.Box3(); (it.click || it.meshes).forEach(m => box.expandByObject(m)); if (box.isEmpty()) return;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, behind = false;
+    for (let k = 0; k < 8; k++) {
+      const p = V3(k & 1 ? box.max.x : box.min.x, k & 2 ? box.max.y : box.min.y, k & 4 ? box.max.z : box.min.z).project(cam);
+      if (p.z > 1) behind = true;
+      const sx = (p.x + 1) / 2 * innerWidth, sy = (1 - p.y) / 2 * innerHeight; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+    }
+    if (behind || x < x0 - margin || x > x1 + margin || y < y0 - margin || y > y1 + margin) return;
+    const d = Math.hypot(x - (x0 + x1) / 2, y - (y0 + y1) / 2) / Math.max(20, Math.hypot(x1 - x0, y1 - y0));
+    if (d < bd) { bd = d; best = i; }
+  });
+  return best;
+}
 function pick(e) {   // renvoie 'curtain', 'laptop', 'story' ou null (objet le plus proche sous le pointeur)
   if (!curtains.length || story.focus || !story.started) return null;
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, cam);
   const storyMeshes = storyClickable();
   const hits = ray.intersectObjects([...storyMeshes, ...curtains, ...laptopParts, ...(seatable() ? [seatHit] : [])], false), hit = hits[0];
+  if (!(hit && storyMeshes.includes(hit.object)) && !(hit && hit.object === seatHit && needSeat())) {   // zone de clic élargie : on accepte un clic tout près de l'objet
+    const near = nearItem(e.clientX, e.clientY); if (near >= 0) return 'story:' + near;
+  }
   if (!hit) return null;
   if (needSeat() && hits.some(h => h.object === seatHit) && !hits.some(h => h.object.userData.step >= story.step && storyMeshes.includes(h.object) && h.distance < hit.distance + 0.01 && h.object !== seatHit && story.items[h.object.userData.step]?.board)) return 'seat';
   if (hit.object === seatHit) return 'seat';
@@ -2786,7 +2808,8 @@ renderer.setAnimationLoop(() => {
       const f = dirOf(fp.yaw, 0), r = rightOf(fp.yaw);
       moveBy(f.multiplyScalar(-joy.v.y * 2 * dt).add(r.multiplyScalar(joy.v.x * 2 * dt))); fp.travel += dt;
     }
-    if (fp.back && fp.walk && fp.backD0) {   // dézoom : le champ de vision suit la distance parcourue vers la vue d'ensemble
+    if (fp.entering) { /* on garde exactement la vue d'ensemble jusqu'au fondu, sans changer le champ de vision */ }
+    else if (fp.back && fp.walk && fp.backD0) {   // dézoom : le champ de vision suit la distance parcourue vers la vue d'ensemble
       // le cadrage s'élargit régulièrement (jamais plus loin que la vue finale) : vrai dézoom, sans effet d'aller-retour
       const k = clamp(1 - fp.pos.distanceTo(fp.entry) / fp.backD0, 0, 1), fv = view(fp.entryDive ?? 0).fov;
       const H1 = 2 * fp.entry.distanceTo(fp.entryT) * Math.tan(degToRad(fv) / 2), H = fp.backH0 + (H1 - fp.backH0) * k;
@@ -2810,7 +2833,7 @@ renderer.setAnimationLoop(() => {
     if (fp.back && fp.pos.distanceTo(fp.entry) < 0.05 && Math.abs(fp.tyaw - fp.yaw) < 0.01 && Math.abs(fp.tpitch - fp.pitch) < 0.01) {
       fp.on = false; controls.enabled = true; cam.position.copy(fp.entry); controls.target.copy(fp.entryT); controls.update();
       if (fp.walk) { dive = diveTarget = fp.entryDive || 0; fp.walk = false; fp.backD0 = 0; cam.fov = view(dive).fov; cam.updateProjectionMatrix(); } else diveTarget = 0.66;
-      if (story.ended) { if (!story.endFramed) { story.endFramed = true; ovReset(); ov.zT = 1.16; setTimeout(() => ovPanBy(0, -Math.min(70, innerHeight * 0.08)), 50); } setTimeout(showEndMsg, 200); }   // fin : la chambre remplit l'écran, au-dessus de la phrase
+      if (story.ended) setTimeout(showEndMsg, 200);   // fin : la phrase s'écrit quand le recul est terminé (pas de second zoom)
     }
   } else {
     // plongée continue : vue iso → dans la chambre
