@@ -34,7 +34,8 @@
   #ui button.on { background:var(--chip-on); color:#fff; }
   #hint { display:none !important; position:fixed; left:50%; top:calc(20px + env(safe-area-inset-top, 0px)); transform:translateX(-50%); padding:8px 14px; border-radius:999px; background:var(--chip); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); font-size:13px; font-weight:600; transition:opacity .6s; pointer-events:none; text-align:center; max-width:calc(100% - 32px); }
   #hint.gone { opacity:0; }
-  #help { position:fixed; z-index:6; left:50%; bottom:calc(76px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); padding:8px 14px; border-radius:14px; background:var(--chip); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); font-size:12px; font-weight:600; text-align:center; max-width:calc(100% - 32px); pointer-events:none; }
+  #help { position:fixed; z-index:6; left:50%; bottom:calc(76px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); padding:12px 18px; border-radius:16px; background:#140d1cd9; color:#fff4f7; border:1px solid #f3c98b66; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); font-size:15px; font-weight:500; line-height:1.55; text-align:center; max-width:calc(100% - 32px); pointer-events:none; }
+  #help b { color:#f3c98b; font-weight:700; } #help span { font-size:12px; opacity:.75; }
   #load { position:fixed; inset:0; display:grid; place-items:center; font-weight:600; }
   body.hover canvas { cursor:pointer; }
   /* --- page d'accueil --- */
@@ -467,7 +468,7 @@
       <p>Les éléments de recherche apparaissent petit à petit&nbsp;: chaque objet de la chambre correspond à une étape.</p>
       <p>Clique sur les objets entourés de petites lumières. Chacun en débloque un autre.</p>
       <p>À la fin du parcours, la chambre est à toi. Tu peux naviguer librement.</p>
-      <p>ZQSD / WASD / flèches ou joystick : marcher · Glisser : regarder · Maj : courir · A / E : descendre / monter · Échap ou bouton « Vue d’ensemble » : voir toute la chambre.</p>
+      <p><b>Pour te déplacer dans la chambre : clique et maintiens</b> la souris (ou ton doigt), puis glisse vers la <b>gauche ou la droite</b> pour tourner, et vers le <b>haut ou le bas</b> pour avancer ou reculer. Au clavier : flèches ou ZQSD. Le bouton « Vue d’ensemble » montre toute la chambre.</p>
     </div>
     <button id="howClose">J’ai compris</button>
   </div>
@@ -500,7 +501,7 @@
 <a id="vidHit" hidden target="_blank" rel="noopener" aria-label="Ouvrir la vidéo sur YouTube" title="Ouvrir la vidéo sur YouTube"></a>
 <div id="toast" role="status"></div>
 <div id="hint" class="gone">Clique sur le rideau · Molette : zoomer · Glisser : se déplacer · ＋ : entrer dans la chambre</div>
-<div id="help" hidden>ZQSD / WASD / flèches : marcher · Glisser : regarder · Maj : courir · A / E : descendre / monter · Échap : vue d’ensemble</div>
+<div id="help" hidden><b>Clique et maintiens</b> la souris (ou ton doigt) puis glisse :<br>⟷ <b>gauche / droite</b> pour tourner &nbsp;·&nbsp; ↕ <b>haut / bas</b> pour avancer ou reculer<br><span>Clavier : flèches ou ZQSD pour marcher · Échap : vue d’ensemble</span></div>
 <div id="yt" hidden role="dialog" aria-label="Vidéo">
   <p>Vidéo ouverte sur l'ordinateur</p>
   <a id="ytLink" href="https://www.youtube.com/watch?v=Ff1Rq6mi3Lg" target="_blank" rel="noopener">▶ Ouvrir sur YouTube</a>
@@ -2507,7 +2508,7 @@ el.addEventListener('pointermove', e => {
       pinch = d; mid = m; down = null;
     } else if (fp.on && !fp.back) {
       if (prev.btn === 2 || prev.shift) moveBy(rightOf(fp.yaw).multiplyScalar(-dx * 0.006).add(new THREE.Vector3(0, dy * 0.006, 0)));
-      else { fp.tyaw += dx * 0.0042; fp.tpitch = clamp(fp.tpitch + dy * 0.0042, -1.3, 1.3); }
+      else { fp.tyaw += dx * 0.0042; if (fp.walk) { moveBy(dirOf(fp.yaw, 0).multiplyScalar(-dy * 0.008)); fp.tpitch *= 0.9; } else fp.tpitch = clamp(fp.tpitch + dy * 0.0042, -1.3, 1.3); }   // en promenade : gauche/droite = tourner, haut/bas = avancer/reculer
     } else if (!fp.on && prev.btn === 0 && !prev.shift && pointers.size === 1) {
       if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) { ovPanBy(dx, dy); el.style.cursor = 'grabbing'; }
     }
