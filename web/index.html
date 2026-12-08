@@ -59,6 +59,14 @@
   #intro .steps { display:flex; flex-direction:column; align-items:center; gap:18px; max-width:46ch; }
   #intro .steps p { margin:0; font-size:16px; line-height:1.65; color:#b9a3b1; font-weight:350; }
   #intro .steps p + p::before { content:""; display:block; width:24px; height:1px; margin:0 auto 18px; background:#f3c98b55; }
+  #intro .who { min-height:100%; box-sizing:border-box; padding-block:12vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:34px; }
+  #intro .me { font-family:var(--text); font-weight:350; font-size:clamp(16px, 1.6vw, 19px); line-height:1.75; color:#b9a3b1; margin:0; max-width:60ch; text-wrap:pretty; }
+  #intro h1.reveal { font-size:clamp(44px, 8vw, 104px); font-weight:500; letter-spacing:-.02em; line-height:1.05; color:#e9d6df;
+                     opacity:0; transform:translateY(18px) scale(.98); filter:blur(6px); transition:opacity 1.4s ease .5s, transform 1.4s ease .5s, filter 1.4s ease .5s; }
+  #intro .who.seen h1.reveal { opacity:1; transform:none; filter:none; }
+  #intro .who #start { opacity:0; transition:opacity .8s ease 1.9s, transform .2s, filter .2s; }
+  #intro .who.seen #start { opacity:1; }
+  @media (prefers-reduced-motion: reduce) { #intro h1.reveal, #intro .who #start { transition:none; opacity:1; transform:none; filter:none; } }
   #intro .mark { position:fixed; inset:0; pointer-events:none; opacity:.1;
                  background:url(img/logo_fem_orange.png) center 48% / auto min(62vh, 520px) no-repeat; }
   #intro .wrap { position:relative; }
@@ -193,7 +201,6 @@
   <div class="mark" aria-hidden="true"></div>
   <div class="wrap hero">
     <p class="eyebrow">Projet de fin d'études · Web-documentaire</p>
-    <h1>Pas si Normal…</h1>
     <p class="lead">Ce web-documentaire a été réalisé dans le cadre de mon projet de fin d'études. Il suit le fil de mes recherches sur les différentes formes de violences faites aux femmes en France à travers les grandes thématiques que j'ai abordées.</p>
     <p class="cue"><span>↓</span> Comment ça marche&nbsp;?</p>
   </div>
@@ -204,6 +211,11 @@
       <p>Clique sur les objets entourés de petites lumières. Chacun en débloque un autre.</p>
       <p>À la fin du parcours, la chambre est à toi. Tu peux naviguer librement.</p>
     </div>
+    <p class="cue" aria-hidden="true"><span>↓</span></p>
+  </div>
+  <div class="wrap who" id="qui">
+    <p class="me">Je m'appelle Gabriela Carneiro, je suis étudiante en troisième année de Bachelor Web Design en alternance et française d'origine portugaise. Pour des raisons à la fois personnelles et professionnelles, j'ai choisi de m'intéresser à ce sujet, car il me touche particulièrement et soulève des questions qui méritent d'être davantage mises en lumière. Un sujet qui, finalement, n'est peut-être…</p>
+    <h1 class="reveal">pas si normal.</h1>
     <button id="start" disabled>Chargement de la chambre…</button>
   </div>
 </section>
@@ -1738,6 +1750,9 @@ function startStory() {
   if (story.guided) stepHint(); else setHint('Clique sur le rideau · Molette : zoomer · Glisser : se déplacer · ＋ : entrer dans la chambre');
 }
 document.getElementById('start').onclick = startStory;
+{ const who = document.getElementById('qui');
+  if ('IntersectionObserver' in window) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { who.classList.add('seen'); o.disconnect(); } }, { root: document.getElementById('intro'), threshold: 0.45 }).observe(who);
+  else who.classList.add('seen'); }
 { const dlg = document.getElementById('srcDlg'), b = document.getElementById('srcBtn');
   const show = on => { dlg.hidden = !on; (on ? document.getElementById('srcClose') : b).focus(); if (on) dlg.querySelector('.box').scrollTop = 0; };
   b.onclick = () => show(true); document.getElementById('srcClose').onclick = () => show(false);
