@@ -80,7 +80,7 @@
   #start:hover:not(:disabled) { transform:translateY(-2px); filter:brightness(1.08); }
   #start:disabled { background:#ffffff26; color:var(--muted); box-shadow:none; cursor:progress; }
   #start:focus-visible { outline:2px solid #fff; outline-offset:3px; }
-  #howBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(16px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); font:600 18px var(--text); cursor:pointer; }
+  #howBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(16px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); font:600 18px var(--text); cursor:pointer; display:grid; place-items:center; padding:0; }
   #howBtn:hover { background:#ffffff26; } #howBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   body.focus #howBtn { display:none; }
   #sndBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(112px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); cursor:pointer; display:grid; place-items:center; padding:0; }
@@ -89,7 +89,7 @@
   body.focus #sndBtn { display:none; }
   #musBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(160px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); cursor:pointer; display:grid; place-items:center; padding:0; }
   #musBtn:hover { background:#ffffff26; } #musBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
-  #musBtn .x { display:none; } #musBtn.off .x { display:inline; } #musBtn.off { opacity:.75; }
+  #musBtn .x { display:none; } #musBtn.off .x { display:inline; } #musBtn.off .w1, #musBtn.off .w2 { display:none; }
   body.focus #musBtn { display:none; }
   #srcBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(64px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); cursor:pointer; display:grid; place-items:center; padding:0; }
   #srcBtn:hover { background:#ffffff26; } #srcBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
@@ -290,8 +290,8 @@
     <button id="start" disabled>Chargement de la chambre…</button>
   </div>
 </section>
-<button id="musBtn" aria-label="Couper la musique d’ambiance" title="Couper la musique d’ambiance" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="x" d="M3 3l18 18"/></svg></button>
-<button id="sndBtn" aria-label="Couper la voix off" title="Couper la voix off" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+<button id="musBtn" aria-label="Couper la musique d’ambiance" title="Couper la musique d’ambiance" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+<button id="sndBtn" aria-label="Couper la voix off" title="Couper la voix off" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/><path class="x" d="M4 4l16 16"/></svg></button>
 <button id="srcBtn" aria-label="Sources" title="Sources" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8 7.5h8M8 11h6"/></svg></button>
 <div id="srcDlg" role="dialog" aria-modal="true" aria-labelledby="srcTitle" hidden>
   <div class="box">
@@ -508,7 +508,7 @@
     </ul>
   </div>
 </div>
-<button id="howBtn" aria-label="Comment ça marche" title="Comment ça marche" aria-haspopup="dialog">?</button>
+<button id="howBtn" aria-label="Comment ça marche (réglages et aide)" title="Comment ça marche" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <div id="howDlg" role="dialog" aria-modal="true" aria-labelledby="howTitle" hidden>
   <div class="box">
     <h2 id="howTitle">Comment ça marche&nbsp;?</h2>
@@ -516,7 +516,7 @@
       <p>Les éléments de recherche apparaissent petit à petit&nbsp;: chaque objet de la chambre correspond à une étape.</p>
       <p>Clique sur les objets entourés de petites lumières. Chacun en débloque un autre.</p>
       <p>À la fin du parcours, la chambre est à toi. Tu peux naviguer librement.</p>
-      <p><b>Pour te déplacer dans la chambre : clique et maintiens</b> la souris puis glisse vers la <b>gauche ou la droite</b> pour regarder autour de toi, et utilise la <b>molette (scroll)</b> pour avancer ou reculer. Au clavier : flèches ou ZQSD. Sur téléphone : le joystick. Le bouton « Vue d’ensemble » montre toute la chambre.</p>
+      <p><b>Pour avancer ou reculer :</b> scroll vers le haut ou vers le bas.<br><b>Pour regarder de gauche à droite :</b> clique, maintiens la souris et glisse vers la gauche ou la droite.<br>Au clavier : flèches ou ZQSD. Sur téléphone : le joystick. Le bouton « Vue d’ensemble » montre toute la chambre. 🔊 coupe la musique, 🎙 coupe la voix off.</p>
     </div>
     <button id="howClose">J’ai compris</button>
   </div>
@@ -524,7 +524,7 @@
 <aside id="panel" aria-live="polite">
   <p class="theme" id="pTheme"></p>
   <p class="tag" id="pTag"></p>
-  <button id="pVoice" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg><span>Couper le son</span></button>
+  <button id="pVoice" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/><path class="x" d="M4 4l16 16"/></svg><span>Couper le son</span></button>
   <h3 id="pTitle"></h3>
   <div class="body" id="pBody"></div>
   <div class="links" id="pLinks"></div>
@@ -549,7 +549,7 @@
 <a id="vidHit" hidden target="_blank" rel="noopener" aria-label="Ouvrir la vidéo sur YouTube" title="Ouvrir la vidéo sur YouTube"></a>
 <div id="toast" role="status"></div>
 <div id="hint" class="gone">Clique sur le rideau · Molette : zoomer · Glisser : se déplacer · ＋ : entrer dans la chambre</div>
-<div id="help" hidden><b>Clique et maintiens</b> la souris puis glisse vers la <b>gauche ou la droite</b> pour regarder autour de toi<br><b>Molette (scroll)</b> pour avancer ou reculer<br><span>Clavier : flèches ou ZQSD pour marcher · Sur téléphone : joystick · Échap : vue d’ensemble</span></div>
+<div id="help" hidden><b>Pour avancer ou reculer :</b> scroll vers le haut ou vers le bas<br><b>Pour regarder de gauche à droite :</b> clique, maintiens la souris et glisse vers la gauche ou la droite<br><span>Clavier : flèches ou ZQSD · Sur téléphone : joystick · Échap : vue d’ensemble</span></div>
 <div id="yt" hidden role="dialog" aria-label="Vidéo">
   <p>Vidéo ouverte sur l'ordinateur</p>
   <a id="ytLink" href="https://www.youtube.com/watch?v=Ff1Rq6mi3Lg" target="_blank" rel="noopener">▶ Ouvrir sur YouTube</a>
@@ -662,8 +662,8 @@ document.getElementById('sndBtn').onclick = toggleVoice;
 // ---------- Musique d'ambiance (très bas, en boucle ; baisse encore quand la voix off parle) ----------
 // fichier : audio/ambiance.mp4, extrait bouclable fabriqué par tools/make_ambience.py
 window.MUSIC = (() => {
-  const VOL = 0.13, DUCK = 0.04;
-  const a = new Audio(); a.loop = true; a.preload = 'none'; a.volume = 0;
+  const VOL = 0.17, DUCK = 0.05;
+  const a = new Audio(); a.loop = true; a.preload = 'auto'; a.volume = 0; a.src = window.MUSIC_URL || 'audio/ambiance.mp4';   // chargée dès l'accueil : elle démarre tout de suite en entrant
   let muted = false, started = false, ducked = false, raf = 0;
   try { muted = localStorage.getItem('psn-music-off') === '1'; } catch (e) {}
   function fadeTo(v, ms = 1500) {
@@ -673,7 +673,7 @@ window.MUSIC = (() => {
   }
   let held = false;
   const target = () => held ? 0 : ducked ? DUCK : VOL;
-  function resume() { if (muted || !started) return; if (!a.src) a.src = window.MUSIC_URL || 'audio/ambiance.mp4'; a.play().then(() => fadeTo(target(), 4000)).catch(() => {}); }
+  function resume() { if (muted || !started) return; if (!a.src) { a.src = window.MUSIC_URL || 'audio/ambiance.mp4'; a.preload = 'auto'; } a.play().then(() => fadeTo(target(), 500)).catch(() => {}); }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); a.pause(); } else resume(); });
   return {
     get muted() { return muted; },
