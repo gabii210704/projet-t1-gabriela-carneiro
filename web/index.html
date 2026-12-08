@@ -174,7 +174,8 @@
   @media (prefers-reduced-motion: reduce) { #objLinks a.must { animation:none; box-shadow:0 0 22px #f3c98b99; } }
   #panel button:disabled { opacity:.4; cursor:not-allowed; }
   #objLinks .help { font-size:12px; font-weight:500; color:#fff4f7b3; letter-spacing:.02em; }
-  #objLinks .pg { width:42px; height:42px; border-radius:50%; border:1px solid #f3c98b; background:#f3c98b; color:#1a0d14; font:700 22px var(--text); cursor:pointer; box-shadow:0 0 16px #f3c98b99; }
+  #objLinks .pg { width:42px; height:42px; border-radius:50%; border:1px solid #f3c98b; background:#f3c98b; color:#1a0d14; font:700 24px/1 var(--text); cursor:pointer; box-shadow:0 0 16px #f3c98b99; display:inline-grid; place-items:center; padding:0 0 3px; }
+  #objLinks .row { display:flex; align-items:center; gap:10px; }
   #objLinks #pageLab { font:600 13px var(--text); color:#f6e9ef; background:#140d1c8c; padding:6px 10px; border-radius:999px; }
   #objLinks .src { font-size:11px; line-height:1.4; color:#eadde4; background:#140d1c8c; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); padding:6px 12px; border-radius:10px; }
   #objLinks a { background:#ffffff26; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:#fff4f7; text-decoration:none; font-weight:600; font-size:14px; padding:10px 16px; border-radius:999px; white-space:nowrap; }
@@ -589,7 +590,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const { lerp, smoothstep, clamp, degToRad } = THREE.MathUtils;
+const { lerp, smoothstep, clamp, degToRad, radToDeg } = THREE.MathUtils;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 RectAreaLightUniformsLib.init();
 
@@ -1127,20 +1128,34 @@ const STEPS = [
     screen: true, videos: [{ yt: 'Ff1Rq6mi3Lg', title: 'Histoire : le 8 mars, la journée internationale des droits des femmes' }] },
   { item: 'cidff', theme: 0,
     title: '3. Comment les droits des femmes ont-ils évolué en France ?',
-    body: ['L’affiche du CIDFF (Centre d’information sur les droits des femmes et des familles) montre les grandes dates des droits des femmes en France, de 1791 à 2025 :',
-           '• 1791 : Olympe de Gouges écrit la Déclaration des droits de la femme et de la citoyenne ;',
+    body: ['L’affiche du CIDFF (Centre d’information sur les droits des femmes et des familles) montre toutes les grandes dates des droits des femmes en France, de 1791 à 2025 :',
+           '• 1791 : Olympe de Gouges écrit la Déclaration des droits de la femme et de la citoyenne : « La femme naît libre et demeure égale à l’homme en droits » ;',
            '• 1850 : les communes de 800 habitants doivent ouvrir une école de filles ;',
-           '• 1924 : les programmes scolaires des filles et des garçons deviennent les mêmes ;',
+           '• 1924 : les programmes scolaires des filles et des garçons deviennent les mêmes, avec un baccalauréat unique ;',
            '• 1938 : les femmes mariées peuvent s’inscrire à l’université sans l’autorisation de leur mari ;',
-           '• 1944 : droit de vote et d’éligibilité ;',
+           '• 1944 : droit de vote et d’éligibilité pour les femmes ;',
            '• 1946 : fin du « salaire féminin », qui pouvait être jusqu’à 50 % plus bas que celui des hommes ;',
-           '• 1965 : les femmes peuvent travailler sans l’accord de leur mari ;',
-           '• 1967 : la pilule contraceptive est autorisée ;',
-           '• 1970 : l’« autorité parentale » remplace la « puissance paternelle » ;',
-           '• 1975 : l’IVG est légalisée ;',
-           '• 2006 : la loi reconnaît le viol conjugal ;',
-           '• 2024 : l’IVG est inscrite dans la Constitution.',
-           'On remarque que les dates se rapprochent avec le temps, mais aussi que la plupart des dates récentes parlent des violences : délit de violence conjugale en 1992, violence psychologique dans le couple et ordonnance de protection en 2010, outrage sexiste en 2018, bracelet anti-rapprochement en 2020, aide universelle d’urgence en 2021, et en 2025 la notion de non-consentement entre dans la définition du viol. Cela montre que la protection des femmes contre les violences est encore en train de se construire.'],
+           '• 1965 : les femmes peuvent travailler sans le consentement de leur mari ;',
+           '• 1967 : la pilule contraceptive est légalisée ;',
+           '• 1970 : l’« autorité parentale » remplace la « puissance paternelle » dans le Code civil ;',
+           '• 1975 : l’IVG est légalisée, et le divorce par consentement mutuel revient dans la loi ;',
+           '• 1976 : la mixité devient obligatoire dans tous les établissements scolaires publics ;',
+           '• 1980 : la loi donne une définition du viol ;',
+           '• 1982 : l’IVG est remboursée par la Sécurité sociale ;',
+           '• 1992 : création du délit de violence conjugale, et définition du harcèlement sexuel au travail ;',
+           '• 2000 : obligation de parité dans les élections avec des listes ;',
+           '• 2002 : les mères peuvent transmettre leur nom de famille à leurs enfants, et le congé paternité est créé ;',
+           '• 2006 : la loi reconnaît le viol conjugal, et l’âge légal du mariage passe à 18 ans pour les filles comme pour les garçons ;',
+           '• 2010 : reconnaissance des violences psychologiques dans le couple et création de l’ordonnance de protection ;',
+           '• 2011 : obligation d’une représentation équilibrée des femmes et des hommes dans les conseils d’administration ;',
+           '• 2013 : ouverture du mariage aux couples de même sexe ;',
+           '• 2016 : loi pour lutter contre le système prostitutionnel et accompagner les personnes prostituées ;',
+           '• 2018 : création de l’outrage sexiste, notamment pour sanctionner le harcèlement de rue ;',
+           '• 2020 : création du bracelet anti-rapprochement ;',
+           '• 2021 : la PMA est ouverte aux couples de femmes et aux femmes seules, une aide universelle d’urgence est créée pour les victimes de violences conjugales, et le congé paternité passe de 14 à 28 jours ;',
+           '• 2024 : l’IVG est inscrite dans la Constitution, et des pôles spécialisés dans les violences intrafamiliales sont créés dans les tribunaux ;',
+           '• 2025 : la notion de non-consentement entre dans la définition pénale du viol et des agressions sexuelles.',
+           'Plus on avance dans le temps, plus les dates se rapprochent : les droits progressent de plus en plus vite. Mais beaucoup des dates récentes parlent des violences, ce qui montre que la protection des femmes est encore en train de se construire.'],
     source: 'Affiche « L’évolution des droits des femmes en France », FNCIDFF (Centre d’information sur les droits des femmes et des familles), 2025.' },
   { item: 'hdf', theme: 1,
     title: '1. Comment le féminisme est-il né et comment a-t-il évolué au fil de l’histoire ?',
@@ -1913,7 +1928,7 @@ function makeLetter() {
   };
   setOpen(0);
   return freeze({ id: 'lettre', group, meshes: [env, top, letter, flap], mats: [body, flapM, letterM], setOpen, glowAmt: 0.38, href: '#', pages: { turn, reset: () => turn(-page), n: PAGES.length },
-                  size: { w: W, h: LD }, basis: 'flat', offset: t => V3(0, 0, -SL * 0.5 * smoothstep(t, 0.35, 0.7) * (1 - smoothstep(t, 0.7, 1))) });
+                  size: { w: W, h: LD * 1.22 }, basis: 'flat', offset: t => V3(0, 0, -SL * 0.5 * smoothstep(t, 0.35, 0.7) * (1 - smoothstep(t, 0.7, 1))) });
 }
 // 15. dossier sur le bureau : guide officiel sur les violences
 function makeFolder() {
@@ -2408,8 +2423,8 @@ function stepDone(i) {
     placeSparkles(); applyRestGlow();
     // fin : on recule pour voir toute la chambre (rideau ouvert), avec la phrase de sortie en dessous
     hideHint(); document.getElementById('walk').classList.add('blink'); story.ended = true;
-    if (fp.on && story.seated) {   // encore assis : on quitte le tableau des yeux et on regarde la chambre (le bureau)…
-      const d = V3(-1.6, 1.0, 0.9).sub(fp.pos).normalize(), ty = Math.atan2(d.x, d.z);
+    if (fp.on && story.seated) {   // encore assis : on quitte le tableau des yeux et on regarde vers la porte…
+      const d = V3(1.25, 1.25, 2.15).sub(fp.pos).normalize(), ty = Math.atan2(d.x, d.z);   // vers la porte
       fp.tyaw = fp.yaw + Math.atan2(Math.sin(ty - fp.yaw), Math.cos(ty - fp.yaw)); fp.tpitch = Math.asin(d.y); fp.slowTurn = true;   // comme si on tournait la tête
       setTimeout(() => { if (fp.on && !fp.back) { fp.standUp = true; fp.goal.y = WALK_START.pos.y; fp.goal.x -= 0.3; clampGoal(); setTimeout(() => { fp.standUp = false; }, 900); } }, 2600);   // … puis on se relève, vite
     }
@@ -2490,7 +2505,7 @@ function updateStory(dt) {
     const up = V3(0, 1, 0).applyQuaternion(cam.quaternion);
     const p = f.target.center.clone().addScaledVector(up, -(it.size.h / 2 + 0.02)).project(cam);
     ol.style.left = clamp((p.x + 1) / 2 * innerWidth, ol.offsetWidth / 2 + 16, innerWidth - ol.offsetWidth / 2 - 16) + 'px';
-    ol.style.top = 'auto'; ol.style.bottom = (innerWidth < 640 ? 18 : 78) + 'px';
+    ol.style.top = 'auto'; ol.style.bottom = (innerWidth < 640 ? 14 : (it.pages ? 46 : 78)) + 'px';
     ol.classList.add('on');
   }
   if (f.dir === 1 && f.t >= 1 && !f.focused) { f.focused = true; document.getElementById('pNext').focus({ focusVisible: false, preventScroll: true }); }
@@ -2592,7 +2607,7 @@ let dazeT0 = -1;
 function sitDown() {   // on s'assoit dans le fauteuil, face au tableau des violences
   if (story.focus) return;
   const go = () => { const d = SEAT.look.clone().sub(SEAT.pos).normalize();
-    fp.pos.copy(SEAT.pos); fp.goal.copy(SEAT.pos); fp.yaw = fp.tyaw = Math.atan2(d.x, d.z); fp.pitch = fp.tpitch = Math.asin(d.y);
+    fp.pos.copy(SEAT.pos).setY(WALK_START.pos.y); fp.goal.copy(SEAT.pos); fp.sitting = true; setTimeout(() => { fp.sitting = false; }, 1600);   // on descend doucement dans le fauteuil fp.yaw = fp.tyaw = Math.atan2(d.x, d.z); fp.pitch = fp.tpitch = Math.asin(d.y);
     cam.fov = innerWidth < innerHeight ? 72 : 62; cam.updateProjectionMatrix(); story.seated = true; placeSparkles();
     const dz = document.getElementById('daze'); dz.classList.remove('on'); void dz.offsetWidth; dz.classList.add('on'); dazeT0 = performance.now(); };
   if (!fp.on) {
@@ -2605,6 +2620,7 @@ function sitDown() {   // on s'assoit dans le fauteuil, face au tableau des viol
 function exitInside() {
   if (fp.on && fp.walk && !fp.back) {   // on recule doucement jusqu'à la vue d'ensemble (dézoom), sans fondu au noir
     fp.back = true; fp.goal.copy(fp.entry); fp.backD0 = Math.max(0.01, fp.pos.distanceTo(fp.entry)); fp.backFov0 = cam.fov;
+    fp.backH0 = 2 * fp.pos.distanceTo(fp.entryT) * Math.tan(degToRad(cam.fov) / 2);   // hauteur vue au niveau de la chambre au départ
     document.getElementById('help').hidden = true; document.body.classList.remove('walking'); document.getElementById('walk').textContent = 'Se promener';
     return;
   }
@@ -2615,7 +2631,7 @@ function showEndMsg() {   // la phrase s'écrit petit à petit, lettre par lettr
   p.replaceChildren(...[...txt].map((ch, k) => { const sp = document.createElement('span'); sp.textContent = ch; sp.style.animationDelay = (0.3 + k * 0.042) + 's'; return sp; }));
   p.setAttribute('aria-label', txt); box.hidden = false;
 }
-document.getElementById('walk').onclick = e => { e.currentTarget.classList.remove('blink'); if (fp.on) { exitInside(); if (story.ended) setTimeout(showEndMsg, 1200); } else walkIn(); };
+document.getElementById('walk').onclick = e => { e.currentTarget.classList.remove('blink'); if (fp.on) { exitInside(); } else walkIn(); };
 function clampGoal() {
   const g = fp.goal;
   g.x = clamp(g.x, -1.95, 1.95); g.y = clamp(g.y, 0.3, 2.6);
@@ -2750,8 +2766,10 @@ renderer.setAnimationLoop(() => {
       moveBy(f.multiplyScalar(-joy.v.y * 2 * dt).add(r.multiplyScalar(joy.v.x * 2 * dt))); fp.travel += dt;
     }
     if (fp.back && fp.walk && fp.backD0) {   // dézoom : le champ de vision suit la distance parcourue vers la vue d'ensemble
+      // le cadrage s'élargit régulièrement (jamais plus loin que la vue finale) : vrai dézoom, sans effet d'aller-retour
       const k = clamp(1 - fp.pos.distanceTo(fp.entry) / fp.backD0, 0, 1), fv = view(fp.entryDive ?? 0).fov;
-      cam.fov = fp.backFov0 + (fv - fp.backFov0) * k * k; cam.updateProjectionMatrix();
+      const H1 = 2 * fp.entry.distanceTo(fp.entryT) * Math.tan(degToRad(fv) / 2), H = fp.backH0 + (H1 - fp.backH0) * k;
+      cam.fov = clamp(radToDeg(2 * Math.atan(H / (2 * Math.max(0.05, fp.pos.distanceTo(fp.entryT))))), fv, 75); cam.updateProjectionMatrix();
     } else { const fv = fp.back ? view(fp.entryDive ?? 1).fov : (innerWidth < innerHeight ? 72 : 62);   // champ de vision « jeu »
       if (Math.abs(cam.fov - fv) > 0.05) { cam.fov += (fv - cam.fov) * Math.min(1, dt * 6); cam.updateProjectionMatrix(); } }
     if (fp.back) {
@@ -2759,7 +2777,7 @@ renderer.setAnimationLoop(() => {
       fp.tyaw = fp.yaw + Math.atan2(Math.sin(ty - fp.yaw), Math.cos(ty - fp.yaw));
       fp.tpitch = Math.asin(d0.y);
     }
-    fp.pos.lerp(fp.goal, reduceMotion ? 1 : Math.min(1, dt * (fp.back ? 2.6 : fp.standUp ? 11 : 7)));
+    fp.pos.lerp(fp.goal, reduceMotion ? 1 : Math.min(1, dt * (fp.back ? 2.6 : fp.standUp ? 11 : fp.sitting ? 2.4 : 7)));
     const kl = reduceMotion ? 1 : Math.min(1, dt * (fp.slowTurn ? 1.6 : 12));
     if (fp.slowTurn && Math.abs(fp.tyaw - fp.yaw) < 0.02) fp.slowTurn = false;
     fp.yaw += (fp.tyaw - fp.yaw) * kl; fp.pitch += (fp.tpitch - fp.pitch) * kl;
@@ -2771,6 +2789,7 @@ renderer.setAnimationLoop(() => {
     if (fp.back && fp.pos.distanceTo(fp.entry) < 0.05 && Math.abs(fp.tyaw - fp.yaw) < 0.01 && Math.abs(fp.tpitch - fp.pitch) < 0.01) {
       fp.on = false; controls.enabled = true; cam.position.copy(fp.entry); controls.target.copy(fp.entryT); controls.update();
       if (fp.walk) { dive = diveTarget = fp.entryDive || 0; fp.walk = false; fp.backD0 = 0; cam.fov = view(dive).fov; cam.updateProjectionMatrix(); } else diveTarget = 0.66;
+      if (story.ended) { if (!story.endFramed) { story.endFramed = true; ovReset(); ov.zT = 1.16; setTimeout(() => ovPanBy(0, -Math.min(70, innerHeight * 0.08)), 50); } setTimeout(showEndMsg, 200); }   // fin : la chambre remplit l'écran, au-dessus de la phrase
     }
   } else {
     // plongée continue : vue iso → dans la chambre
