@@ -8,7 +8,7 @@
 <!-- AUTO:START — section générée automatiquement, ne pas éditer à la main -->
 ## Aperçu auto du projet
 
-_Mis à jour : 2026-12-08 18:42_
+_Mis à jour : 2026-12-08 23:28_
 
 **Stack détectée :** HTML/CSS/JS statique
 
@@ -17,6 +17,7 @@ _Mis à jour : 2026-12-08 18:42_
 **Arborescence (2 niveaux) :**
 ```
 README.md
+_ts.html
 audio
 audio/ambiance.mp4
 audio/voix_01.mp4
@@ -40,10 +41,14 @@ docs/rapport_hce_2026.pdf
 img
 img/affiche.jpg
 img/cidff.jpg
+img/depliant.jpg
 img/egalite_cover.jpg
 img/egalite_p1.jpg
 img/egalite_p2.jpg
 img/favicon_orange.png
+img/guide_cover.jpg
+img/hce
+img/hce_cover.jpg
 img/hdf.jpg
 img/hdf_page.jpg
 img/logo_fem.png
@@ -56,6 +61,14 @@ img/sexisme_recto.jpg
 img/sexisme_verso.jpg
 img/spicspan.jpg
 img/tiktok.png
+img/v_25novembre.jpg
+img/v_aide_urgence.jpg
+img/v_fnvf.jpg
+img/v_manif.jpg
+img/v_mirabal.jpg
+img/v_numeros.jpg
+img/v_orangez.jpg
+img/v_temoins.jpg
 img/vanheusen.jpg
 img/video.png
 index.html
