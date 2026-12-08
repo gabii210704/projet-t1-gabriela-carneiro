@@ -84,6 +84,8 @@
   #howBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(16px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); font:600 18px var(--text); cursor:pointer; display:grid; place-items:center; padding:0; }
   #howBtn:hover { background:#ffffff26; } #howBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   body.focus #howBtn { display:none; }
+  #skipBtn { position:fixed; z-index:21; top:calc(66px + env(safe-area-inset-top, 0px)); right:calc(16px + env(safe-area-inset-right, 0px)); padding:8px 14px; border-radius:999px; border:1px solid #f3c98b88; background:#140d1ccc; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); font:600 13px var(--text); cursor:pointer; }
+  #skipBtn:hover { background:#2a1a30; } #skipBtn[hidden], body.focus #skipBtn { display:none; }
   #sndBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(112px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); cursor:pointer; display:grid; place-items:center; padding:0; }
   #sndBtn:hover { background:#ffffff26; } #sndBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   #sndBtn .x { display:none; } #sndBtn.off .x { display:inline; } #sndBtn.off .w1, #sndBtn.off .w2 { display:none; }
@@ -516,6 +518,7 @@
     </ul>
   </div>
 </div>
+<button id="skipBtn" type="button" hidden>Passer le parcours ⏭</button>
 <button id="howBtn" aria-label="Comment ça marche (réglages et aide)" title="Comment ça marche" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <div id="howDlg" role="dialog" aria-modal="true" aria-labelledby="howTitle" hidden>
   <div class="box">
@@ -2184,7 +2187,7 @@ function updateProgress() {
 function setHint(text) { return;   // bandeau du haut supprimé (demande 2026-12-07)
  const h = document.getElementById('hint'); h.textContent = text; h.classList.remove('gone'); }
 function startStory() {
-  MUSIC.start();
+  MUSIC.start(); document.getElementById('skipBtn').hidden = !story.guided;
   if (!/libre|ovzoom|demo/.test(location.hash)) {   // fondu au noir immédiat : on passe de l'accueil directement à l'intérieur de la chambre
     const f = document.getElementById('fade'); f.style.transition = 'none'; f.classList.add('on'); void f.offsetWidth; f.style.transition = '';
   }
@@ -2194,6 +2197,13 @@ function startStory() {
   if (story.guided) stepHint(); else setHint('Clique sur le rideau · Molette : zoomer · Glisser : se déplacer · ＋ : entrer dans la chambre');
 }
 document.getElementById('start').onclick = startStory;
+document.getElementById('skipBtn').onclick = () => {   // passer le parcours : tout est débloqué, navigation libre
+  if (!story.guided || story.focus) return;
+  story.guided = false; document.body.classList.remove('guided'); story.step = STEPS.length; story.ended = true;
+  updateProgress(); placeSparkles(); applyRestGlow(); hideHint();
+  document.getElementById('skipBtn').hidden = true; document.getElementById('walk').classList.add('blink');
+  toast('Parcours passé : tous les objets sont ouverts, promène-toi librement.');
+};
 { const who = document.getElementById('qui');
   if ('IntersectionObserver' in window) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { who.classList.add('seen'); o.disconnect(); } }, { root: document.getElementById('intro'), threshold: 0.45 }).observe(who);
   else who.classList.add('seen'); }
@@ -2440,7 +2450,7 @@ function stepDone(i) {
   const prevTheme = STEPS[story.step].theme;
   story.step++; updateProgress();
   if (story.step >= STEPS.length) {
-    story.guided = false; document.body.classList.remove('guided');
+    story.guided = false; document.body.classList.remove('guided'); document.getElementById('skipBtn').hidden = true;
     placeSparkles(); applyRestGlow();
     // fin : on recule pour voir toute la chambre (rideau ouvert), avec la phrase de sortie en dessous
     hideHint(); document.getElementById('walk').classList.add('blink'); story.ended = true;
@@ -2666,6 +2676,8 @@ function sitDown() {   // on s'assoit dans le fauteuil, face au tableau des viol
 function exitInside() {
   if (fp.on && fp.walk && !fp.back) {   // on recule doucement jusqu'à la vue d'ensemble (dézoom), sans fondu au noir
     fp.back = true; fp.goal.copy(fp.entry); fp.backD0 = Math.max(0.01, fp.pos.distanceTo(fp.entry)); fp.backFov0 = cam.fov;
+    { ovReset(); ov.z = 1; ov.pan.set(0, 0, 0); const v0 = view(0), tg = new THREE.Vector3().lerpVectors(T.isoC, T.isoO, ease(curtain.target));
+      fp.entryT.copy(tg); fp.entry.setFromSpherical(new THREE.Spherical(v0.dist, v0.polar, controls.getAzimuthalAngle())).add(tg); fp.entryDive = 0; }
     fp.fly = { t0: performance.now(), dur: reduceMotion ? 1 : 1700, p0: fp.pos.clone(), l0: fp.pos.clone().add(dirOf(fp.yaw, fp.pitch).multiplyScalar(fp.pos.distanceTo(fp.entryT))), f0: cam.fov };
     fp.backH0 = 2 * fp.pos.distanceTo(fp.entryT) * Math.tan(degToRad(cam.fov) / 2);   // hauteur vue au niveau de la chambre au départ
     document.getElementById('help').hidden = true; document.body.classList.remove('walking'); document.getElementById('walk').textContent = 'Se promener';
@@ -2801,7 +2813,7 @@ renderer.setAnimationLoop(() => {
     cam.position.copy(p); cam.lookAt(l); cam.fov = radToDeg(2 * Math.atan((H0 + (H1 - H0) * e) / (2 * Math.max(0.05, p.distanceTo(l))))); cam.updateProjectionMatrix();
     fp.pos.copy(p);
     if (t >= 1) {
-      fp.fly = null; fp.on = false; fp.back = false; controls.enabled = true; cam.position.copy(fp.entry); controls.target.copy(fp.entryT);
+      fp.fly = null; fp.on = false; fp.back = false; controls.enabled = true; cam.position.copy(fp.entry); controls.target.copy(fp.entryT); curtain.v = curtain.target; applyCurtain(curtain.v);
       dive = diveTarget = fp.entryDive || 0; fp.walk = false; fp.backD0 = 0; cam.fov = view(dive).fov; cam.updateProjectionMatrix(); controls.update();
       if (story.ended) showEndMsg();
     }
