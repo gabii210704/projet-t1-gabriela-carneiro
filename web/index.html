@@ -62,7 +62,7 @@
   #intro .steps p + p::before { content:""; display:block; width:24px; height:1px; margin:0 auto 18px; background:#f3c98b55; }
   #intro .who { min-height:100%; box-sizing:border-box; padding-block:12vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:34px; }
   #intro .me { font-family:var(--text); font-weight:350; font-size:clamp(16px, 1.6vw, 19px); line-height:1.75; color:#b9a3b1; margin:0; max-width:60ch; text-wrap:pretty; }
-  #intro h1.reveal { font-size:clamp(44px, 8vw, 104px); font-weight:500; letter-spacing:-.02em; line-height:1.05; color:#e9d6df;
+  #intro h1.reveal { font-size:clamp(44px, 8vw, 104px); font-weight:500; letter-spacing:-.02em; line-height:1.05; color:#f27a24;
                      opacity:0; transform:translateY(18px) scale(.98); filter:blur(6px); transition:opacity 1.4s ease .5s, transform 1.4s ease .5s, filter 1.4s ease .5s; }
   #intro .who.seen h1.reveal { opacity:1; transform:none; filter:none; }
   #intro .who .cue { opacity:0; transition:opacity .8s ease 1.9s; } #intro .who.seen .cue { opacity:1; }
@@ -171,6 +171,8 @@
   @media (prefers-reduced-motion: reduce) { #objLinks a.must { animation:none; box-shadow:0 0 22px #f3c98b99; } }
   #panel button:disabled { opacity:.4; cursor:not-allowed; }
   #objLinks .help { font-size:12px; font-weight:500; color:#fff4f7b3; letter-spacing:.02em; }
+  #objLinks .pg { width:42px; height:42px; border-radius:50%; border:1px solid #f3c98b; background:#f3c98b; color:#1a0d14; font:700 22px var(--text); cursor:pointer; box-shadow:0 0 16px #f3c98b99; }
+  #objLinks #pageLab { font:600 13px var(--text); color:#f6e9ef; background:#140d1c8c; padding:6px 10px; border-radius:999px; }
   #objLinks .src { font-size:11px; line-height:1.4; color:#eadde4; background:#140d1c8c; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); padding:6px 12px; border-radius:10px; }
   #objLinks a { background:#ffffff26; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:#fff4f7; text-decoration:none; font-weight:600; font-size:14px; padding:10px 16px; border-radius:999px; white-space:nowrap; }
   #objLinks a:hover, #objLinks button:hover { background:#ffffff3d; }
@@ -197,7 +199,9 @@
   #endMsg[hidden] { display:none; }
   #endMsg p { margin:0; white-space:nowrap; font-family:var(--display, var(--text)); font-weight:500; font-size:clamp(15px, 2.1vw, 28px); line-height:1.3; color:#f6e9ef; text-shadow:0 2px 18px #000, 0 0 2px #000; }
   @keyframes endIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
-  body.focus #endMsg { display:none; }
+  body.focus #endMsg, body.walking #endMsg { display:none; }
+  #endMsg p span { opacity:0; animation:letterIn .5s ease forwards; } @keyframes letterIn { to { opacity:1; } }
+  @media (prefers-reduced-motion: reduce) { #endMsg p span { animation:none; opacity:1; } }
   @media (max-width: 640px) { #endMsg p { white-space:normal; } }
   #scrPlayer { position:fixed; left:0; top:0; z-index:12; transform-origin:0 0; background:transparent; display:none; font-family:var(--text); }
   #scrPlayer.on { display:block; }
@@ -270,7 +274,7 @@
     <p class="cue"><span>↓</span> Comment ça marche&nbsp;?</p>
   </div>
   <div class="wrap who" id="qui">
-    <p class="me">Je m'appelle Gabriela Carneiro, je suis étudiante en troisième année de Bachelor Web Design en alternance et française d'origine portugaise. Pour des raisons à la fois personnelles et professionnelles, j'ai choisi de m'intéresser à ce sujet, car il me touche particulièrement et soulève des questions qui méritent d'être davantage mises en lumière. Un sujet qui, finalement, n'est peut-être…</p>
+    <p class="me">Je m'appelle Gabriela Carneiro, je suis étudiante en troisième année de Bachelor Web Design en alternance. D'origine portugaise et de nationalité française, je vis actuellement en France. Pour des raisons à la fois personnelles et professionnelles, j'ai choisi de m'intéresser à ce sujet, car il me touche particulièrement et soulève des questions qui méritent d'être davantage mises en lumière. Un sujet qui, finalement, n'est peut-être…</p>
     <h1 class="reveal">pas si normal.</h1>
     <p class="cue" aria-hidden="true"><span>↓</span></p>
   </div>
@@ -954,6 +958,12 @@ function onLoad(gltf) {
       emissive.push({ m, base: m.emissiveIntensity });
     }
   });
+  { // lampadaire (Cube.009) : le haut de l'abat-jour devient opaque, la lumière ne sort plus que par le bas (SpotLight)
+    room.traverse(o => { if (!o.isMesh) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material])) {
+      if (m.name === 'свет2') { m.emissive.set(0x000000); m.emissiveIntensity = 0; m.color.set(0x2b2623); m.roughness = 0.6; const e = emissive.findIndex(x => x.m === m); if (e >= 0) emissive.splice(e, 1); }
+      if (m.name === 'lamp_shade_top') { m.transparent = false; m.opacity = 1; m.side = THREE.DoubleSide; m.emissive?.set(0x000000); m.color.set(0x2b2623); }
+    } });
+  }
   { // guirlande au-dessus du lit : orange naturel ; coussin carré du lit + pouf du pied de lit : violet
     const fm = room.getObjectByName('fairy_0')?.material;
     if (fm) { fm.color.set(0xffd2a8); fm.emissive.set(0xff8f3a); }
@@ -997,9 +1007,9 @@ function onLoad(gltf) {
         c.fillStyle = '#8a6440'; c.fillRect(0, 0, w, h);
         for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(${Math.random() < 0.5 ? '90,55,25' : '235,200,150'},${0.18 + Math.random() * 0.25})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
       }), roughness: 0.95 });
-      const bd = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.92, 1.24), cork); bd.position.set(2.195, 1.6, -0.2); bd.receiveShadow = true; g.add(bd);
+      const bd = new THREE.Mesh(new THREE.BoxGeometry(0.02, 1.32, 1.28), cork); bd.position.set(2.195, 1.6, -0.2); bd.receiveShadow = true; g.add(bd);
       const frm = new THREE.MeshStandardMaterial({ color: 0x3a2a22, roughness: 0.6 });
-      B(2.18, 1.13, -0.84, 2.21, 1.15, 0.44, frm); B(2.18, 2.05, -0.84, 2.21, 2.07, 0.44, frm); B(2.18, 1.13, -0.84, 2.21, 2.07, -0.82, frm); B(2.18, 1.13, 0.42, 2.21, 2.07, 0.44, frm);
+      B(2.18, 0.93, -0.86, 2.21, 0.95, 0.46, frm); B(2.18, 2.25, -0.86, 2.21, 2.27, 0.46, frm); B(2.18, 0.93, -0.86, 2.21, 2.27, -0.84, frm); B(2.18, 0.93, 0.44, 2.21, 2.27, 0.46, frm);
     }
     g.visible = false; scene.add(g); walkWalls = g;
   }
@@ -1056,15 +1066,17 @@ const THEMES = ['Le 8 mars et les droits des femmes en France', 'Le féminisme',
 const STEPS = [
   { item: 'affiche', theme: 0,
     title: '1. Qu’est-ce que la Journée internationale des droits des femmes ?',
-    body: ['Le 8 mars, c’est la Journée internationale des droits des femmes. On entend souvent dire « la journée de la femme », mais ce n’est pas le bon nom : ce n’est pas une fête des femmes, c’est une journée pour parler de leurs droits, de ceux qu’elles ont obtenus et de ceux qui ne sont toujours pas respectés.',
-           'Cette affiche date de l’époque où les Françaises n’avaient pas encore le droit de vote. Elle a été publiée à Paris par la Société pour l’amélioration du sort de la femme et la revendication de ses droits. On peut y lire que « la femme doit voter » pour « éviter la guerre », « protéger l’enfance », « supprimer les taudis » ou encore « réformer le Code civil ».',
-           'En bas, l’affiche demande à chacun de « s’affilier à un groupement féministe pour réclamer le vote des femmes », avec une cotisation minimum de 5 francs par an. Il a fallu attendre 1944 pour que les femmes obtiennent le droit de vote en France.'],
+    body: ['Le 8 mars, c’est la Journée internationale des droits des femmes. On entend souvent dire « la journée de la femme », mais ce n’est pas le bon nom : ce n’est pas une fête où l’on offre des fleurs, c’est une journée pour parler des droits des femmes, de ceux qu’elles ont obtenus et de ceux qui ne sont toujours pas respectés.',
+           'Cette affiche date de l’époque où les Françaises n’avaient pas encore le droit de vote. Elle a été publiée à Paris par la Société pour l’amélioration du sort de la femme et la revendication de ses droits. On peut y lire que « la femme doit voter » pour « éviter la guerre », « protéger l’enfance », « améliorer l’hygiène », « supprimer les taudis », « réformer le Code civil » ou encore « combattre l’alcoolisme ».',
+           'En bas, elle demande à chacun de « s’affilier à un groupement féministe pour réclamer le vote des femmes », pour une cotisation de 5 francs par an. Les femmes devaient donc s’organiser elles-mêmes et convaincre pour être entendues.',
+           'Il a fallu attendre 1944 pour que les femmes obtiennent enfin le droit de vote et d’éligibilité en France, alors que les hommes votaient déjà depuis 1848.'],
     source: 'Affiche « À temps nouveaux, suffrage nouveau – La femme doit voter », signée Barbey, Société pour l’amélioration du sort de la femme et la revendication de ses droits, Paris.' },
   { item: 'video', theme: 0, thumbPlay: true,
     title: '2. Pourquoi cette journée a-t-elle lieu le 8 mars ?',
-    body: ['L’idée d’une journée internationale des femmes apparaît en 1910, à Copenhague, pendant une conférence de femmes socialistes. C’est l’Allemande Clara Zetkin qui la propose. À ce moment-là, il n’y a pas encore de date fixe.',
-           'Le 8 mars 1917, à Petrograd en Russie, des ouvrières se mettent en grève et descendent dans la rue. Cette date devient ensuite le symbole de la journée.',
-           'Au départ, c’est donc une journée de lutte : les ouvrières réclament de meilleures conditions de travail, des salaires plus justes et le droit de vote. L’ONU la reconnaît officiellement en 1977, et la France en 1982.'],
+    body: ['L’idée d’une journée internationale des femmes apparaît en 1910, à Copenhague, pendant une conférence internationale de femmes socialistes. C’est l’Allemande Clara Zetkin qui la propose. À ce moment-là, il n’y a pas encore de date fixe : chaque pays choisit son jour.',
+           'Le 8 mars 1917, à Petrograd en Russie, des ouvrières se mettent en grève et descendent dans la rue pour réclamer « du pain et la paix ». Leur mouvement entraîne d’autres travailleurs et marque le début de la révolution russe. Cette date devient ensuite le symbole de la journée.',
+           'Au départ, c’est donc une journée de lutte, née dans le monde ouvrier : les femmes réclament de meilleures conditions de travail, des salaires plus justes et le droit de vote. L’ONU la reconnaît officiellement en 1977, et la France en 1982.',
+           'C’est pour cela que le 8 mars n’est pas une fête : c’est un jour de mobilisation, avec des manifestations et des grèves partout dans le monde.'],
     source: 'Vidéo YouTube : youtube.com/watch?v=Ff1Rq6mi3Lg',
     screen: true, videos: [{ yt: 'Ff1Rq6mi3Lg', title: 'Histoire : le 8 mars, la journée internationale des droits des femmes' }] },
   { item: 'cidff', theme: 0,
@@ -1072,79 +1084,84 @@ const STEPS = [
     body: ['L’affiche du CIDFF (Centre d’information sur les droits des femmes et des familles) montre les grandes dates des droits des femmes en France, de 1791 à 2025 :',
            '• 1791 : Olympe de Gouges écrit la Déclaration des droits de la femme et de la citoyenne ;',
            '• 1850 : les communes de 800 habitants doivent ouvrir une école de filles ;',
-           '• 1944 : les femmes obtiennent le droit de vote et d’éligibilité ;',
+           '• 1924 : les programmes scolaires des filles et des garçons deviennent les mêmes ;',
+           '• 1938 : les femmes mariées peuvent s’inscrire à l’université sans l’autorisation de leur mari ;',
+           '• 1944 : droit de vote et d’éligibilité ;',
            '• 1946 : fin du « salaire féminin », qui pouvait être jusqu’à 50 % plus bas que celui des hommes ;',
            '• 1965 : les femmes peuvent travailler sans l’accord de leur mari ;',
            '• 1967 : la pilule contraceptive est autorisée ;',
+           '• 1970 : l’« autorité parentale » remplace la « puissance paternelle » ;',
            '• 1975 : l’IVG est légalisée ;',
            '• 2006 : la loi reconnaît le viol conjugal ;',
            '• 2024 : l’IVG est inscrite dans la Constitution.',
-           'Plus on avance dans le temps, plus les dates se rapprochent. Mais beaucoup des dates récentes parlent des violences : délit de violence conjugale en 1992, ordonnance de protection en 2010, outrage sexiste en 2018, bracelet anti-rapprochement en 2020, et en 2025 la notion de non-consentement entre dans la définition du viol. Cela montre que la protection contre les violences est encore en train de se construire.'],
+           'On remarque que les dates se rapprochent avec le temps, mais aussi que la plupart des dates récentes parlent des violences : délit de violence conjugale en 1992, violence psychologique dans le couple et ordonnance de protection en 2010, outrage sexiste en 2018, bracelet anti-rapprochement en 2020, aide universelle d’urgence en 2021, et en 2025 la notion de non-consentement entre dans la définition du viol. Cela montre que la protection des femmes contre les violences est encore en train de se construire.'],
     source: 'Affiche « L’évolution des droits des femmes en France », FNCIDFF (Centre d’information sur les droits des femmes et des familles), 2025.' },
   { item: 'hdf', theme: 1,
     title: '1. Comment le féminisme est-il né et comment a-t-il évolué au fil de l’histoire ?',
-    body: ['La BD Histoire de France au féminin raconte l’histoire des femmes en France, du Moyen Âge à aujourd’hui. C’est une grand-mère qui l’explique à deux jeunes filles.',
-           'Quand on lui demande si la situation des femmes s’est améliorée au fil des siècles, elle répond : « Pas vraiment. Dans certains domaines, elle s’est même dégradée. »',
-           'Par exemple, en 1215, au concile de Latran IV, l’Église fait du mariage un sacrement et impose le consentement des deux époux. En théorie, les femmes peuvent donc choisir. Mais en pratique, beaucoup de jeunes filles continuent de subir des mariages arrangés par leur famille. Celles qui refusent subissent la pression, les menaces, les injures et même les coups.',
-           'Le féminisme vient de là : de toutes ces injustices, et des femmes qui, à chaque époque, se sont battues pour avoir les mêmes droits que les hommes.'],
+    body: ['La BD Histoire de France au féminin raconte l’histoire des femmes en France, du Moyen Âge à aujourd’hui. C’est une grand-mère qui l’explique à deux jeunes filles, ce qui rend l’histoire facile à suivre.',
+           'Quand on lui demande si la situation des femmes s’est améliorée au fil des siècles, elle répond : « Pas vraiment. Dans certains domaines, elle s’est même dégradée. » L’histoire des femmes n’est donc pas un progrès régulier : il y a eu des avancées, mais aussi des retours en arrière.',
+           'Par exemple, en 1215, au concile de Latran IV, l’Église fait du mariage un sacrement et impose le consentement des deux époux. En théorie, les femmes peuvent donc choisir avec qui elles se marient. Mais en pratique, beaucoup de jeunes filles continuent de subir des mariages arrangés par leur famille, surtout dans les familles riches. Celles qui refusent subissent la pression, les menaces, les injures et même les coups.',
+           'Le féminisme vient de là : de toutes ces injustices, et des femmes qui, à chaque époque, se sont battues pour décider de leur vie et avoir les mêmes droits que les hommes.'],
     source: 'Sandrine Mirza et Blanche Sabbah, Histoire de France au féminin (bande dessinée).' },
   { item: 'olympe', theme: 1,
     title: '2. Quelles sont les grandes figures qui ont marqué le féminisme et quels combats ont-elles menés ?',
-    body: ['Olympe de Gouges est une écrivaine et militante née en 1748. En 1791, pendant la Révolution, elle répond à la Déclaration des droits de l’homme, qui ne concerne que les hommes, en écrivant la Déclaration des droits de la femme et de la citoyenne. L’article 1 dit : « La femme naît libre et demeure égale à l’homme en droits. » Son engagement lui coûte la vie : elle est guillotinée en 1793.',
+    body: ['Olympe de Gouges est une écrivaine et militante née en 1748. En 1791, pendant la Révolution française, elle remarque que la Déclaration des droits de l’homme ne concerne en fait que les hommes. Elle écrit alors la Déclaration des droits de la femme et de la citoyenne. L’article 1 dit : « La femme naît libre et demeure égale à l’homme en droits. » Son engagement lui coûte la vie : elle est guillotinée en 1793.',
            'D’autres femmes ont ensuite fait bouger les lignes :',
-           '• George Sand, née en 1804, dont les romans Indiana et Lélia dénoncent l’oppression des femmes ;',
-           '• Hubertine Auclert, née en 1848, qui se bat pour le droit de vote dès les années 1870 et crée le journal La Citoyenne ;',
-           '• Simone de Beauvoir, qui écrit Le Deuxième Sexe en 1949 : « On ne naît pas femme, on le devient » ;',
-           '• Gisèle Halimi, avocate, qui défend le droit à l’avortement et lutte contre les violences sexuelles ;',
-           '• Simone Veil, ministre de la Santé, qui fait voter en 1974 la loi qui légalise l’avortement.'],
+           '• George Sand, née en 1804, dont les romans Indiana et Lélia dénoncent l’oppression des femmes dans le mariage ;',
+           '• Hubertine Auclert, née en 1848, qui se bat pour le droit de vote dès les années 1870, organise des manifestations et des pétitions, et crée le journal La Citoyenne ;',
+           '• Simone de Beauvoir, qui écrit Le Deuxième Sexe en 1949 et explique que les rôles des femmes sont construits par la société : « On ne naît pas femme, on le devient » ;',
+           '• Gisèle Halimi, avocate, qui défend le droit à l’avortement et lutte contre les violences sexuelles et les mutilations génitales ;',
+           '• Simone Veil, ministre de la Santé, qui fait voter en 1974 la loi qui légalise l’avortement.',
+           'Toutes ces femmes montrent que les droits d’aujourd’hui ont été gagnés par des combats, souvent difficiles et parfois dangereux.'],
     source: 'Catel & Bocquet, Olympe de Gouges, Casterman, 2012 · Les Colleuses, « Les pionnières françaises du féminisme : des femmes qui ont fait bouger les lignes ».',
     mustClick: true,
     objLinks: [{ label: 'Lire la ressource des Colleuses', href: 'https://www.lescolleuses.fr/blogs/carnet-des-colleuses/les-pionnieres-francaises-du-feminisme-des-femmes-qui-ont-fait-bouger-les-lignes' }] },
   { item: 'postits', theme: 1,
     title: '3. Quels groupes et collectifs poursuivent aujourd’hui les luttes féministes ?',
-    body: ['Aujourd’hui, plusieurs collectifs continuent ces combats :',
-           '• Les Colleuses collent depuis 2019 des messages sur les murs des villes, lettre par lettre sur des feuilles blanches, pour dénoncer les féminicides et les violences faites aux femmes.',
-           '• Osez le Féminisme ! est une association créée en 2009, au départ pour défendre le Planning familial. Elle lutte pour l’égalité et contre les violences masculines, avec des campagnes, des actions en justice et des interventions dans les écoles.',
-           '• #NousToutes est un collectif de bénévoles qui veut en finir avec les violences sexistes et sexuelles. Il forme des militantes et militants et organise chaque année des manifestations en novembre.',
-           '• Le mouvement me too a été créé en 2006 aux États-Unis par Tarana Burke, pour soutenir les victimes de violences sexuelles. En 2017, le hashtag #MeToo devient viral et le mouvement devient mondial.',
-           'Il existe bien sûr beaucoup d’autres collectifs et associations féministes en France.'],
-    source: 'Le Monde (2019), « Sur les murs de Paris, des collages pour dénoncer la persistance des féminicides » · Osez le féminisme !, « L’association » · #NousToutes, noustoutes.org · #MeToo, metoomvmt.org.',
-    objLinks: [{ label: 'Les Colleuses (Le Monde)', href: 'https://www.lemonde.fr/societe/article/2019/09/14/sur-les-murs-de-paris-des-collages-pour-denoncer-la-persistance-des-feminicides_5510378_3224.html' },
+    body: ['Aujourd’hui, plusieurs collectifs continuent ces combats, chacun à sa manière :',
+           '• Les Colleuses collent depuis 2019 des messages sur les murs des villes, lettre par lettre sur des feuilles blanches, pour dénoncer les féminicides et rendre visibles les violences faites aux femmes.',
+           '• Osez le Féminisme ! est une association créée en 2009, au départ pour défendre le Planning familial. Elle lutte pour l’égalité réelle et contre les violences masculines, avec des campagnes, des actions en justice, des formations et des interventions dans les écoles. Elle a par exemple obtenu la disparition du « Mademoiselle » dans les formulaires administratifs.',
+           '• #NousToutes est un collectif de bénévoles qui veut en finir avec les violences sexistes et sexuelles, en France et dans les Outre-mer. Il forme des militantes et militants, publie des guides et organise chaque année des manifestations en novembre.',
+           '• Le mouvement me too a été créé en 2006 aux États-Unis par Tarana Burke, pour soutenir les victimes de violences sexuelles. En 2017, le hashtag #MeToo devient viral : de très nombreuses femmes partagent leur histoire et le mouvement devient mondial.',
+           'Ces collectifs montrent que le féminisme n’est pas fini : il continue dans la rue, sur les réseaux et dans les écoles.'],
+    source: 'Les Colleuses, lescolleuses.fr · Osez le féminisme !, « L’association » · #NousToutes, noustoutes.org · #MeToo, metoomvmt.org.',
+    objLinks: [{ label: 'Les Colleuses', href: 'https://www.lescolleuses.fr' },
                { label: 'Osez le féminisme !', href: 'https://osezlefeminisme.fr/lassociation/' },
                { label: '#NousToutes', href: 'https://www.noustoutes.org' },
                { label: '#MeToo', href: 'https://metoomvmt.org' }] },
   { item: 'phone', theme: 2, notif: true,
     title: '1. À quoi sert l’égalité entre les femmes et les hommes ?',
     body: ['Ce livre, fait pour les jeunes, explique que l’égalité entre les filles et les garçons n’a pas toujours existé : les femmes ont dû gagner leurs droits un par un.',
-           'Jusque dans les années 1960, on pensait que le rôle des femmes était de rester à la maison et de s’occuper des enfants. Qu’une femme ait un travail payé à l’extérieur était vu comme « une drôle d’idée ». Pourtant, pendant les deux guerres mondiales, quand les hommes sont partis se battre, ce sont elles qui les ont remplacés à l’usine.',
-           'Et jusqu’à une loi de 1907, quand une femme gagnait de l’argent, c’était son mari qui touchait son salaire. Difficile d’être libre sans argent à soi.',
-           'L’égalité sert donc à ce que chacun et chacune ait les mêmes droits, les mêmes libertés et les mêmes choix, peu importe son genre.'],
+           'Jusque dans les années 1960, on pensait que le rôle des femmes était de rester à la maison et de s’occuper des enfants. Qu’une femme ait un travail payé à l’extérieur était vu comme « une drôle d’idée ». Pourtant, pendant les deux guerres mondiales, quand les hommes sont partis se battre, ce sont elles qui les ont remplacés dans les usines.',
+           'Et jusqu’à une loi de 1907, quand une femme gagnait de l’argent, c’était son mari qui touchait son salaire. Difficile d’être libre et de faire ses propres choix sans argent à soi.',
+           'L’égalité sert donc à ce que chacun et chacune ait les mêmes droits, les mêmes libertés et les mêmes choix, peu importe son genre : pouvoir étudier, travailler, gagner sa vie, décider pour soi. Elle permet aussi de mieux vivre ensemble, filles et garçons.'],
     source: 'Agnès Barber et Mikankey, À quoi ça sert, l’égalité ? Les réponses à toutes tes questions sur les filles et les garçons, Auzou pour l’UNICEF.',
     },
   { item: 'scale', theme: 2,
     title: '2. Quelles inégalités existent encore aujourd’hui entre les femmes et les hommes ?',
-    body: ['D’après l’Insee, l’égalité entre les femmes et les hommes n’est toujours pas atteinte en France :',
+    body: ['D’après l’Insee, l’égalité entre les femmes et les hommes n’est toujours pas atteinte en France, même si les écarts se réduisent :',
            '• en 2024, dans le privé, les femmes gagnent en moyenne 21,8 % de moins que les hommes. Même à temps de travail égal, l’écart est encore de 14 % ;',
            '• les femmes occupent 42 % des postes du privé, mais seulement 24 % des postes les mieux payés ;',
-           '• en 2025, 26,6 % des femmes salariées sont à temps partiel, contre 8,4 % des hommes. Elles représentent 76,4 % des personnes à temps partiel ;',
+           '• en 2025, 26,6 % des femmes salariées sont à temps partiel, contre 8,4 % des hommes. Elles représentent 76,4 % des personnes à temps partiel, souvent pour s’occuper de la famille ;',
            '• en 2022, leur retraite est en moyenne de 1 272 euros, soit 24 % de moins que celle des hommes (1 674 euros) ;',
            '• en 2024, 59 % des femmes disent gérer l’essentiel de la charge mentale du foyer, contre 9 % des hommes.',
-           'Pourtant, les filles réussissent mieux à l’école : en 2025, 88,6 % des filles ont obtenu le brevet, contre 82,5 % des garçons.'],
+           'Pourtant, les filles réussissent mieux à l’école : en 2025, 88,6 % des filles ont obtenu le brevet, contre 82,5 % des garçons, et elles sont plus souvent diplômées du supérieur. Elles réussissent mieux, mais gagnent moins : c’est pour cela que la balance penche.'],
     source: 'Insee, « Inégalités femmes-hommes », octobre 2026 : insee.fr/fr/statistiques/8996936',
     links: [{ label: 'Voir les données de l’Insee', href: 'https://www.insee.fr/fr/statistiques/8996936' }] },
   { item: 'bear', theme: 2,
     title: '3. Pourquoi est-il important de combattre les inégalités dès le plus jeune âge ?',
-    body: ['Les inégalités commencent très tôt. Dans cette vidéo, ce sont des enfants qui parlent des inégalités entre les filles et les garçons.',
+    body: ['Les inégalités commencent très tôt. Dans cette vidéo, ce sont des enfants qui parlent des inégalités entre les filles et les garçons, avec leurs propres mots.',
            'Les chiffres de l’Insee montrent que les stéréotypes ont des effets dès l’école. À l’entrée en CP, les filles ont de meilleurs résultats que les garçons dans la plupart des compétences en mathématiques et dans toutes les compétences en français. Mais dès le CE1, la tendance s’inverse en mathématiques : les garçons passent devant, avec des écarts qui vont jusqu’à 14 points.',
-           'Plus tard, au lycée, les filles s’orientent moins souvent vers les filières scientifiques, sauf dans la santé.',
+           'Plus tard, au lycée, les filles s’orientent moins souvent vers les filières scientifiques, sauf dans la santé. Les idées reçues du type « les maths, c’est pour les garçons » finissent donc par influencer les choix d’études, puis les métiers et les salaires.',
            'C’est pour cela qu’il faut agir dès l’enfance : pour que les filles et les garçons sachent qu’ils ont les mêmes capacités et qu’ils peuvent faire les mêmes choix.'],
     source: 'Vidéo YouTube « Les inégalités filles-garçons vues par les enfants » : youtube.com/watch?v=BX-HDkroLrs · Insee, « Inégalités femmes-hommes », 2026.',
     listen: true, videos: [{ yt: 'BX-HDkroLrs', title: 'Les inégalités filles-garçons vues par les enfants' }] },
   { item: 'crumple', theme: 3,
     title: '1. Qu’est-ce que le patriarcat et quelle place la société donne-t-elle aux femmes dans ce système ?',
-    body: ['Le patriarcat, c’est une organisation de la société où les hommes ont la plus grande partie du pouvoir : dans la famille, au travail et en politique. Les femmes, elles, sont placées dans une position où elles dépendent des hommes.',
+    body: ['Le patriarcat, c’est une organisation de la société où les hommes ont la plus grande partie du pouvoir : dans la famille, au travail et en politique. Les femmes, elles, sont placées dans une position où elles dépendent des hommes, que ce soit pour l’argent, les décisions ou la liberté.',
            'Cette publicité pour le produit ménager Spic & Span, des années 1950, montre bien la place qu’on donnait aux femmes : la maison. On y voit une femme en tablier, souriante, qui lave les murs, la cuisinière et le carrelage. Elle dit : « Ma maison : nettoyée à fond… et moi : fraîche comme une rose ! »',
-           'Le message est clair : le ménage, c’est le travail des femmes, et en plus elles doivent rester jolies en le faisant. La publicité finit même par : « Vous serez émerveillée du résultat. »'],
+           'Le message est clair : le ménage, c’est le travail des femmes, et en plus elles doivent rester jolies en le faisant. La publicité s’adresse uniquement à elles et finit par : « Vous serez émerveillée du résultat. »',
+           'À l’époque, ces images paraissaient normales. Elles montrent comment la publicité a participé à enfermer les femmes dans le rôle de ménagère.'],
     source: 'Publicité Spic & Span, « Grand nettoyage ! », années 1950.' },
   { item: 'tablet', theme: 3,
     title: '2. Comment le patriarcat se manifeste-t-il encore aujourd’hui, et quel lien a-t-il avec les violences faites aux femmes ?',
@@ -1152,22 +1169,22 @@ const STEPS = [
            'Les chiffres montrent qu’il est toujours là :',
            '• en 2010, les femmes faisaient encore les deux tiers des tâches ménagères ;',
            '• en 2016, 73 % des femmes disaient faire plus de 7 heures de ménage par semaine, contre 31 % des hommes ;',
-           '• en 2024, il n’y a que 36 % de femmes à l’Assemblée nationale ;',
+           '• en 2024, il n’y a que 36 % de femmes à l’Assemblée nationale, moins qu’en 2017 (39 %) ;',
            '• 78 % des personnes interrogées pensent que c’est aux hommes d’assurer la responsabilité financière de la famille, et 40 % pensent qu’une femme devrait arrêter de travailler pour s’occuper des enfants.',
            'Le patriarcat est aussi lié aux violences. Les deux archives de l’INA, à voir sur la tablette, le montrent : en 1975, la télévision demande « Battez-vous votre femme ? », et en 1976 elle interroge des hommes sur le viol. Le fait qu’on pose ces questions comme ça, à la télé, montre à quel point ces violences paraissaient normales.',
-           'Quand les hommes ont le pouvoir et que les femmes dépendent d’eux, les violences finissent par être tolérées, et parfois même excusées.'],
+           'Quand les hommes ont le pouvoir et que les femmes dépendent d’eux, les violences finissent par être tolérées, et parfois même excusées. Aujourd’hui encore, d’après le HCE, 15 % des hommes pensent qu’une victime d’agression sexuelle peut être en partie responsable de ce qu’elle a subi.'],
     source: 'Vidéo TikTok du Monde (@lemondefr), 26 janvier 2024 · INA, « 1975 : Battez-vous votre femme ? » et « 1976 : Le regard des hommes sur le viol » (YouTube) · Insee, 2026 · HCE, rapport annuel 2026.',
     screen: true, videos: [{ tt: '7328376632534682912', title: 'C’est quoi le patriarcat ? · Le Monde', vertical: true },
                            { yt: 'q-DjzP0hbVs', title: '1975 : Battez-vous votre femme ? · INA', tw: true },
                            { yt: 'UsfxLX_PuHE', title: '1976 : Le regard des hommes sur le viol · INA', tw: true }] },
   { item: 'sexbook', theme: 4,
     title: '1. Qu’est-ce que le sexisme, et quelle différence avec la misogynie et le machisme ?',
-    body: ['Dans son livre Comprendre le sexisme, Roxane de Pelet explique que le sexisme « ne se résume pas à quelques remarques ou idées reçues ». Il « façonne des habitudes, des comportements et des inégalités qui touchent l’école, la famille, le travail et le quotidien des jeunes ». Il passe par les stéréotypes, par le langage et par les images qu’on voit tous les jours.',
+    body: ['Dans son livre Comprendre le sexisme, Roxane de Pelet explique que le sexisme « ne se résume pas à quelques remarques ou idées reçues ». Il « façonne des habitudes, des comportements et des inégalités qui touchent l’école, la famille, le travail et le quotidien des jeunes ». Il passe par les stéréotypes, par le langage et par les images qu’on voit tous les jours, et le livre donne des outils pour le repérer et y répondre.',
            'Trois mots à ne pas confondre :',
            '• le sexisme désigne les préjugés ou les discriminations fondés sur le sexe ;',
            '• la misogynie correspond au mépris, à l’hostilité ou aux sentiments négatifs envers les femmes ;',
            '• le machisme repose sur l’idée que les hommes seraient supérieurs aux femmes et devraient avoir une place dominante.',
-           'Le Haut Conseil à l’Égalité distingue aussi deux formes de sexisme. Le sexisme hostile rejette et rabaisse ouvertement les femmes : il concerne 17 % des personnes de 15 ans et plus en France, soit près de 10 millions de personnes. Le sexisme paternaliste est plus discret : il se présente comme de la protection, mais il enferme les femmes dans une image de personnes fragiles. Il concerne 23 % de la population.'],
+           'Le Haut Conseil à l’Égalité distingue aussi deux formes de sexisme. Le sexisme hostile rejette et rabaisse ouvertement les femmes : il concerne 17 % des personnes de 15 ans et plus en France, soit près de 10 millions de personnes, 23 % des hommes et 12 % des femmes. Le sexisme paternaliste est plus discret : il se présente comme de la protection, mais il enferme les femmes dans une image de personnes fragiles. Il concerne 23 % de la population.'],
     source: 'Roxane de Pelet, Comprendre le sexisme. Le reconnaître, l’expliquer, le combattre, Nane Éditions · Mes notes personnelles (carnet de recherche) · HCE, Rapport annuel 2026.' },
   { item: 'lettre', theme: 4,
     title: '3. Quelles peuvent être les conséquences du sexisme ?',
@@ -1176,43 +1193,47 @@ const STEPS = [
            '• 54 % ont subi des blagues ou des commentaires sexistes ;',
            '• 45 % ont subi des sifflements ou des interpellations à caractère sexuel ;',
            '• 21 % déclarent avoir été victimes d’un viol.',
-           'Pour le HCE, ces comportements qui paraissent « anodins » font partie d’un continuum : ils créent un climat qui rend possibles des violences plus graves.',
-           'Les jeunes le ressentent fortement : 75 % des femmes de 15 à 24 ans pensent qu’il est désavantageux d’être une femme. Et les violences restent souvent impunies : les condamnations représentent seulement 3,3 % des plaintes pour viol.'],
+           'Pour le HCE, ces comportements qui paraissent « anodins » font partie d’un continuum : les blagues, les remarques et le harcèlement de rue créent un climat qui rend possibles des violences plus graves.',
+           'Le sexisme touche aussi la confiance des jeunes : 75 % des femmes de 15 à 24 ans pensent qu’il est désavantageux d’être une femme. Il se retrouve au travail, où 49 % des femmes disent avoir été discriminées, et dans la rue et les transports, où 91 % des victimes de violences sexuelles sont des femmes.',
+           'Et les violences restent souvent impunies : les condamnations représentent seulement 3,3 % des plaintes pour viol, et seulement 0,4 % des viols.'],
     source: 'Haut Conseil à l’Égalité entre les femmes et les hommes, Rapport annuel 2026 sur l’état des lieux du sexisme en France.',
     links: [{ label: 'Lire le rapport du HCE (PDF)', href: 'docs/rapport_hce_2026.pdf' }] },
   { item: 'card_formes', theme: 5,
     title: '1. Quelles sont les différentes formes de violences sexistes et sexuelles faites aux femmes ?',
     body: ['Le guide du ministère chargé de l’Égalité explique que les violences faites aux femmes ont plusieurs formes, qui peuvent se mélanger :',
            '• verbales : injures, cris, menaces ;',
-           '• physiques : coups, morsures, brûlures, strangulations ;',
+           '• physiques : bousculades, coups, morsures, brûlures, strangulations, séquestration ;',
            '• psychologiques : humiliations, chantage, interdiction de voir ses amis ou sa famille ;',
-           '• sexuelles : agressions sexuelles, viols ;',
+           '• sexuelles : agressions sexuelles, viols, pratiques imposées ;',
            '• économiques : contrôle de l’argent, interdiction de travailler ;',
-           '• administratives : confiscation des papiers d’identité ou de la carte vitale ;',
-           '• cyberviolences : surveiller, contrôler ou humilier avec le téléphone et les réseaux sociaux.',
-           'Quelques chiffres du guide pour l’année 2023 :',
-           '• 271 263 victimes de violences dans le couple ont été enregistrées par la police et la gendarmerie, dont 85 % de femmes ;',
-           '• 96 femmes ont été tuées par leur conjoint ou ex-conjoint, et 319 ont été victimes d’une tentative de féminicide ;',
+           '• administratives : confiscation des papiers d’identité, de la carte vitale ou des diplômes ;',
+           '• cyberviolences : surveiller, contrôler ou humilier avec le téléphone et les réseaux sociaux ;',
+           '• mutilations sexuelles féminines : l’ablation de tout ou partie des organes génitaux, punie de 10 ans de prison ;',
+           '• mariage forcé : en France, il n’y a pas de mariage sans consentement.',
+           'Les chiffres du guide pour l’année 2023 :',
+           '• 271 263 victimes de violences dans le couple ont été enregistrées par la police et la gendarmerie, dont 85 % de femmes, soit 10 % de plus qu’en 2022 ;',
+           '• 96 femmes ont été tuées par leur conjoint ou ex-conjoint, soit une tous les 4 jours environ, et 319 ont été victimes d’une tentative de féminicide ;',
            '• chaque jour, 3 femmes sont victimes d’un féminicide ou d’une tentative de féminicide dans le couple ;',
-           '• 114 100 victimes de violences sexuelles ont été recensées : dans 85 % des cas ce sont des femmes, et 57 % d’entre elles sont mineures.'],
+           '• 114 100 victimes de violences sexuelles ont été recensées, dont 43 000 victimes de viol : 85 % sont des femmes et 57 % sont mineures ;',
+           '• 96 % des personnes mises en cause pour violences sexuelles sont des hommes.'],
     source: 'Guide « Lutter contre les violences faites aux femmes », ministère chargé de l’Égalité entre les femmes et les hommes, février 2025.',
     links: [{ label: 'Ouvrir le guide (PDF)', href: 'https://arretonslesviolences.gouv.fr/sites/default/files/2025-03/Guide-Acteurs-Violences-Femmes-FEV25-accessible.pdf' }] },
   { item: 'card_25nov', theme: 5,
     title: '2. Pourquoi le 25 novembre est-il une journée importante dans la lutte contre ces violences ?',
     body: ['Le 25 novembre, c’est la Journée internationale pour l’élimination de la violence à l’égard des femmes. Elle a été créée par l’ONU en 1999.',
-           'Cette date a été choisie en hommage aux sœurs Mirabal, trois militantes politiques de République dominicaine. Elles ont été assassinées le 25 novembre 1960 sur ordre du dictateur Rafael Trujillo.',
-           'Chaque année, cette journée lance « 16 jours d’activisme » contre les violences faites aux femmes, jusqu’au 10 décembre, la Journée des droits de l’homme. La couleur de la campagne est l’orange, comme ce ruban.',
-           'Selon l’ONU, dans le monde, près d’une femme sur trois a déjà subi des violences physiques ou sexuelles au cours de sa vie.'],
+           'Cette date a été choisie en hommage aux sœurs Mirabal, Patria, Minerva et María Teresa, trois militantes politiques de République dominicaine. Elles s’opposaient au dictateur Rafael Trujillo et ont été assassinées sur son ordre le 25 novembre 1960. Elles sont devenues un symbole de la lutte contre les violences faites aux femmes.',
+           'Chaque année, cette journée lance « 16 jours d’activisme » contre les violences faites aux femmes, jusqu’au 10 décembre, la Journée des droits de l’homme. La couleur de la campagne est l’orange : avec « Orangez le monde », ONU Femmes appelle à financer, intervenir, prévenir et collecter des données.',
+           'En France, des marches sont organisées partout, notamment par #NousToutes, avec des slogans comme « On ne naît pas femme, mais on en meurt ». Selon l’ONU, dans le monde, près d’une femme sur trois a déjà subi des violences physiques ou sexuelles au cours de sa vie.'],
     source: 'Nations unies, « Journée internationale pour l’élimination de la violence à l’égard des femmes », un.org.',
     links: [{ label: 'Voir la page de l’ONU', href: 'https://www.un.org/fr/observances/ending-violence-against-women-day' }] },
   { item: 'card_aide', theme: 5,
     title: '3. Que faire lorsqu’on est victime ou témoin de violences ?',
-    body: ['Le dépliant « Victime, témoin : quelques clés pour faire changer les choses » donne des réflexes simples.',
+    body: ['Il existe des solutions, et tout le monde peut agir.',
            'Si on est victime : on peut s’éloigner de la personne, lui dire clairement « NON » et ce qui nous gêne. On n’est pas coupable : « aucune tenue, aucune attitude ne justifie le harcèlement », et on n’est pas la seule à vivre ça. On peut porter plainte, et demander à un témoin de nous accompagner.',
-           'Si on est témoin : on peut alerter les gens autour, faire diversion en parlant au harceleur ou à la victime, ou simplement aller demander à la personne si elle a besoin d’aide. Ensuite, on peut lui proposer de l’accompagner pour porter plainte.',
-           'La loi punit ces actes : une agression sexuelle, comme un baiser forcé ou une main aux fesses, peut coûter 5 ans de prison et 75 000 euros d’amende, et un viol 15 ans de réclusion criminelle.',
-           'En cas d’urgence : le 17, le 112, ou un SMS au 114. Pour en parler et être aidée, gratuitement et anonymement, 24 h/24 : le 3919.'],
-    source: 'Dépliant « Victime, témoin : quelques clés pour faire changer les choses », arretonslesviolences.gouv.fr, 2024 · Guide « Lutter contre les violences faites aux femmes », 2025.',
+           'Si on est témoin : on peut alerter les gens autour, faire diversion en parlant au harceleur ou à la victime, ou simplement aller demander à la personne si elle a besoin d’aide. Comme le dit la campagne « Osons intervenir » : « Je me suis assise à côté d’elle. Je lui ai parlé comme à une amie. Il est descendu à l’arrêt suivant. »',
+           'La loi punit ces actes : une agression sexuelle, comme un baiser forcé ou une main aux fesses, peut coûter 5 ans de prison et 75 000 euros d’amende, et un viol 15 ans de réclusion criminelle. Les victimes de violences conjugales peuvent aussi demander l’aide universelle d’urgence pour se mettre à l’abri.',
+           'Les numéros à retenir : le 3919, gratuit et anonyme, 24 h/24 et 7 j/7 ; le 17 en cas d’urgence ; le 114 par SMS ; et la plateforme en ligne arretonslesviolences.gouv.fr.'],
+    source: 'Dépliant « Victime, témoin : quelques clés pour faire changer les choses », 2024 · campagne « Osons intervenir », Région Nouvelle-Aquitaine, 2022 · campagne « Aide universelle d’urgence », Caf · arretonslesviolences.gouv.fr.',
     links: [{ label: 'Ouvrir le dépliant (PDF)', href: 'https://arretonslesviolences.gouv.fr/sites/default/files/2024-02/harcelement-depliant-A5-accessible.pdf' }] },
 ];
 const story = { started: false, guided: !location.hash.includes('libre'), step: 0, items: [], focus: null, sparkles: null, glow: null };
@@ -1610,46 +1631,83 @@ function makeHeadphones() {
                   size: { w: 0.28, h: 0.28 }, basis: 'auto', offset: () => V3(0, 0, 0), anchor: V3(0, 0, 0), glowAmt: 0.6 });
 }
 // ---------- thématique 6 : tableau de recherche (3 fiches punaisées sur le liège, à côté du fauteuil) ----------
-function drawPiece(g, w, h, img, n, caption) {   // tirage photo avec bord blanc, scotch et étiquette « PIÈCE N° »
-  g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, w, h);
-  const m = Math.round(w * 0.04), capH = Math.round(h * 0.13);
-  g.fillStyle = '#222'; g.fillRect(m, m, w - 2 * m, h - 2 * m - capH);
-  if (img) { const bw = w - 2 * m, bh = h - 2 * m - capH, k = Math.min(bw / img.width, bh / img.height), iw = img.width * k, ih = img.height * k; g.drawImage(img, m + (bw - iw) / 2, m + (bh - ih) / 2, iw, ih); }
-  g.fillStyle = '#1b1b1b'; g.textAlign = 'left'; g.font = `700 ${Math.round(capH * 0.36)}px "Courier New", monospace`; g.fillText(`PIÈCE N°${n}`, m, h - capH * 0.52);
-  g.font = `400 ${Math.round(capH * 0.27)}px "Courier New", monospace`; g.fillText(caption, m, h - capH * 0.16);
-  g.fillStyle = '#e8d9a6cc'; g.save(); g.translate(w / 2, m * 0.6); g.rotate(-0.04); g.fillRect(-w * 0.14, -m * 0.7, w * 0.28, m * 1.6); g.restore();   // scotch
+// ---------- thématique 6 : tableau d'enquête (3 zones = 3 éléments du parcours), dessinées sur canvas ----------
+const loadImg = src => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
+function tapePhoto(g, im, x, y, w, rot, caption) {   // photo avec bord blanc et scotch, centrée en (x, y)
+  if (!im) return { x, y };
+  const h = w * im.height / im.width, b = w * 0.04;
+  g.save(); g.translate(x, y); g.rotate(rot);
+  g.fillStyle = '#00000055'; g.fillRect(-w / 2 - b + 6, -h / 2 - b + 8, w + 2 * b, h + 2 * b + (caption ? w * 0.09 : 0));
+  g.fillStyle = '#f6f3ec'; g.fillRect(-w / 2 - b, -h / 2 - b, w + 2 * b, h + 2 * b + (caption ? w * 0.09 : 0));
+  g.drawImage(im, -w / 2, -h / 2, w, h);
+  if (caption) { g.fillStyle = '#1b1b1b'; g.font = `600 ${w * 0.045}px "Courier New", monospace`; g.textAlign = 'center'; g.fillText(caption, 0, h / 2 + w * 0.065); }
+  g.fillStyle = '#e8d9a6cc'; g.fillRect(-w * 0.13, -h / 2 - b - w * 0.03, w * 0.26, w * 0.07);
+  g.restore(); return { x, y: y - h / 2 };
 }
+function postIt(g, x, y, w, h, lines, col, rot) {   // post-it manuscrit ; chaque ligne est réduite pour tenir dans la largeur
+  g.save(); g.translate(x, y); g.rotate(rot);
+  g.fillStyle = '#00000044'; g.fillRect(-w / 2 + 5, -h / 2 + 7, w, h);
+  g.fillStyle = col; g.fillRect(-w / 2, -h / 2, w, h);
+  g.fillStyle = '#1d1a2e'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const sizes = lines.map(([t, big]) => { let f = big ? h * 0.34 : h * 0.19; g.font = `700 ${f}px Caveat, cursive`; const mw = g.measureText(t).width; if (mw > w * 0.9) f *= w * 0.9 / mw; return f; });
+  const total = sizes.reduce((a, f) => a + f * 1.05, 0); let yy = -total / 2;
+  lines.forEach(([t], k) => { g.font = `700 ${sizes[k]}px Caveat, cursive`; g.fillText(t, 0, yy + sizes[k] * 0.55); yy += sizes[k] * 1.05; });
+  g.restore();
+}
+function pinAt(g, x, y) { g.fillStyle = '#b3261e'; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); g.fillStyle = '#ffffff88'; g.beginPath(); g.arc(x - 3, y - 3, 4, 0, 7); g.fill(); }
+function string(g, a, b, col) { g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo((a[0] + b[0]) / 2, Math.max(a[1], b[1]) + 30, b[0], b[1]); g.stroke(); }
+const ZONES = {
+  // 1/3 : la photo des portraits de victimes au centre, toutes les violences et les chiffres autour, reliés en rouge
+  card_formes: { w: 0.6, h: 1.02, y: 1.5, z: -0.5, cw: 1200, ch: 2040, imgs: ['img/v_fnvf.jpg'], draw(g, w, h, [ph]) {
+    const c = [w / 2, h * 0.5]; tapePhoto(g, ph, c[0], c[1], w * 0.62, -0.015, 'Marche des familles de victimes de féminicides');
+    const types = ['Violences physiques', 'Violences psychologiques', 'Violences sexuelles', 'Violences verbales', 'Violences économiques', 'Violences administratives', 'Cyberviolences', 'Mutilations sexuelles', 'Mariage forcé'];
+    const stats = [[['96', 1], ['féminicides', 0], ['dans le couple en 2023', 0]], [['1 tous les 4 jours', 1], ['une femme tuée par', 0], ['son conjoint ou ex', 0]], [['3 par jour', 1], ['féminicides ou', 0], ['tentatives', 0]],
+                   [['319', 1], ['tentatives de', 0], ['féminicide en 2023', 0]], [['271 263', 1], ['victimes dans le couple', 0], ['85 % de femmes', 0]], [['114 100', 1], ['victimes de violences', 0], ['sexuelles en 2023', 0]],
+                   [['43 000', 1], ['victimes de viol', 0], ['en 2023', 0]], [['57 %', 1], ['des victimes de', 0], ['violences sexuelles', 0], ['sont mineures', 0]], [['96 %', 1], ['des mis en cause', 0], ['sont des hommes', 0]]];
+    const spots = [];   // 9 violences en haut, 9 chiffres en bas (grilles 3 × 3)
+    for (let k = 0; k < 9; k++) spots.push([w * (0.18 + (k % 3) * 0.32), h * (0.075 + Math.floor(k / 3) * 0.12)]);
+    for (let k = 0; k < 9; k++) spots.push([w * (0.18 + (k % 3) * 0.32), h * (0.665 + Math.floor(k / 3) * 0.122)]);
+    spots.forEach(([x, y]) => string(g, [x, y], c, '#c0392b'));
+    types.forEach((t, k) => { const [x, y] = spots[k]; postIt(g, x, y, w * 0.29, h * 0.085, [[t, 1]], '#ffd6e0', ((k * 37) % 7 - 3) * 0.012); pinAt(g, x, y - h * 0.035); });
+    stats.forEach((lines, k) => { const [x, y] = spots[k + 9]; postIt(g, x, y, w * 0.29, h * 0.11, lines, '#fff2a8', ((k * 53) % 7 - 3) * 0.012); pinAt(g, x, y - h * 0.048); });
+    pinAt(g, c[0], c[1] - w * 0.2);
+  } },
+  // 2/3 : 25 novembre, les photos reliées en orange
+  card_25nov: { w: 0.56, h: 0.5, y: 1.8, z: 0.13, cw: 1120, ch: 1000, imgs: ['img/v_mirabal.jpg', 'img/v_orangez.jpg', 'img/v_manif.jpg', 'img/v_25novembre.jpg'], draw(g, w, h, [mi, or, ma, nv]) {
+    const P = [[w * 0.27, h * 0.27, mi, 0.03, 'Les sœurs Mirabal'], [w * 0.74, h * 0.25, or, -0.025, 'ONU Femmes · Orangez le monde'], [w * 0.27, h * 0.74, ma, -0.02, 'Manifestation #NousToutes'], [w * 0.75, h * 0.73, nv, 0.02, '#25novembre 2025']];
+    const pins = P.map(([x, y, im, r, cap]) => tapePhoto(g, im, x, y, im && im.height > im.width * 0.9 ? w * 0.3 : w * 0.42, r, cap));
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) string(g, [pins[i].x, pins[i].y], [pins[j].x, pins[j].y], '#e67e22');
+    pins.forEach(p => pinAt(g, p.x, p.y));
+  } },
+  // 3/3 : que faire, les affiches reliées en rose (photos 7, 8, 9 : à ajouter dans img/v_temoins.jpg, v_aide_urgence.jpg, v_numeros.jpg)
+  card_aide: { w: 0.56, h: 0.5, y: 1.25, z: 0.13, cw: 1120, ch: 1000, imgs: ['img/v_temoins.jpg', 'img/v_aide_urgence.jpg', 'img/v_numeros.jpg', 'img/depliant.jpg'], draw(g, w, h, [te, au, nu, de]) {
+    const list = [te, au, nu].filter(Boolean).length ? [[w * 0.2, h * 0.36, te, 0.02, w * 0.27], [w * 0.52, h * 0.33, au, -0.02, w * 0.3], [w * 0.8, h * 0.4, nu, 0.025, w * 0.34]] : [[w * 0.5, h * 0.42, de, 0.01, w * 0.7]];
+    const pins = list.map(([x, y, im, r, ww]) => tapePhoto(g, im, x, y, ww, r, ''));
+    for (let i = 0; i < pins.length; i++) for (let j = i + 1; j < pins.length; j++) string(g, [pins[i].x, pins[i].y], [pins[j].x, pins[j].y], '#ff5fa2');
+    postIt(g, w * 0.5, h * 0.86, w * 0.5, h * 0.17, [['3919 · 17 · SMS 114', 1]], '#ffd6e0', -0.01);
+    pins.forEach(p => pinAt(g, p.x, p.y));
+  } },
+};
 function makeBoardCards() {
   const out = [], X = 2.181;
-  const pinM = new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.4, metalness: 0.2 });
-  const pins = [];
-  const piece = (id, n, src, caption, cw, ch, y, z, rz) => {
-    const tex = canvasTex(Math.round(cw * 2400), Math.round(ch * 2400), (g, w, h, t) => {
-      drawPiece(g, w, h, null, n, caption);
-      const im = new Image(); im.onload = () => { drawPiece(g, w, h, im, n, caption); t.needsUpdate = true; }; im.src = src;
+  for (const [id, Z] of Object.entries(ZONES)) {
+    const tex = canvasTex(Z.cw, Z.ch, (g, w, h, t) => {
+      const paint = imgs => { g.clearRect(0, 0, w, h); Z.draw(g, w, h, imgs); t.needsUpdate = true; };
+      Promise.all(Z.imgs.map(loadImg)).then(imgs => { paint(imgs); document.fonts?.ready.then(() => paint(imgs)); });
     });
-    const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.12, envMapIntensity: ENV });
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(cw, ch), mat);
-    const pin = new THREE.Mesh(new THREE.SphereGeometry(0.011, 12, 8), pinM); pin.position.set(0, ch / 2 - 0.025, 0.012);
-    const group = new THREE.Group(); group.add(plane, pin);
-    group.position.set(X, y, z); group.rotation.set(0, -Math.PI / 2, rz);
-    walkWalls.add(group); group.updateMatrixWorld(true); pins.push(pin.getWorldPosition(V3()));
-    out.push(freeze({ id, group, meshes: [plane, pin], mats: [mat], setOpen: () => {}, board: true, size: { w: cw, h: ch }, basis: 'up', offset: () => V3(0, 0, 0), anchor: V3(0, 0, 0.02) }));
-  };
-  piece('card_formes', 1, 'img/guide_cover.jpg', 'Guide du ministère, 2025', 0.27, 0.42, 1.55, -0.6, 0.03);
-  piece('card_25nov', 2, 'img/ruban.jpg', 'ONU · 25 novembre', 0.25, 0.31, 1.5, -0.24, -0.025);
-  piece('card_aide', 3, 'img/depliant.jpg', 'Dépliant harcèlement, 2024', 0.38, 0.31, 1.58, 0.17, 0.02);
-  // en-tête tapé à la machine + notes manuscrites (chiffres du guide)
-  const note = (w, h, draw, y, z, rz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: canvasTex(Math.round(w * 2000), Math.round(h * 2000), draw), roughness: 0.95 }));
-    m.position.set(X, y, z); m.rotation.set(0, -Math.PI / 2, rz); walkWalls.add(m); return m; };
-  note(0.46, 0.06, (g, w, h) => { g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, w, h); g.fillStyle = '#111'; g.font = `700 ${h * 0.5}px "Courier New", monospace`; g.textAlign = 'center'; g.fillText('VIOLENCES FAITES AUX FEMMES', w / 2, h * 0.66); }, 1.97, -0.2, 0);
-  const hand = (lines, col) => (g, w, h) => { g.fillStyle = col; g.fillRect(0, 0, w, h); g.fillStyle = '#1d1a2e'; g.textAlign = 'center'; lines.forEach(([t, big], k) => { g.font = `700 ${h * (big ? 0.3 : 0.17)}px Caveat, cursive`; g.fillText(t, w / 2, h * (0.34 + k * 0.3)); }); };
-  note(0.17, 0.12, hand([['96', 1], ['féminicides en 2023', 0]], '#fff2a8'), 1.24, -0.62, -0.06);
-  note(0.17, 0.12, hand([['271 263', 1], ['victimes dans le couple', 0]], '#ffd6e0'), 1.25, -0.25, 0.05);
-  note(0.17, 0.12, hand([['3 / jour', 1], ['féminicides ou tentatives', 0]], '#fff2a8'), 1.23, 0.16, -0.03);
-  // fils rouges : chaque pièce reliée à l'en-tête
-  const head = V3(X - 0.006, 1.97, -0.2);
-  for (const p of pins) walkWalls.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([head, p.clone().add(V3(-0.006, 0, 0))]), new THREE.LineBasicMaterial({ color: 0xb3261e })));
+    const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.9, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.14, envMapIntensity: ENV });
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(Z.w, Z.h), mat);
+    const group = new THREE.Group(); group.add(plane);
+    group.position.set(X, Z.y, Z.z); group.rotation.set(0, -Math.PI / 2, 0);
+    walkWalls.add(group);
+    out.push(freeze({ id, group, meshes: [plane], mats: [mat], setOpen: () => {}, board: true, size: { w: Z.w, h: Z.h }, basis: 'up', offset: () => V3(0, 0, 0), anchor: V3(0, 0, 0.02) }));
+  }
+  // titre bien lisible en haut du tableau
+  const tm = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.1), new THREE.MeshStandardMaterial({ map: canvasTex(1960, 200, (g, w, h) => {
+    g.fillStyle = '#f6f3ec'; g.fillRect(0, 0, w, h); g.fillStyle = '#b3261e'; g.fillRect(0, h - 14, w, 14);
+    g.fillStyle = '#111'; g.font = `800 ${h * 0.5}px "Courier New", monospace`; g.textAlign = 'center'; g.fillText('LES VIOLENCES FAITES AUX FEMMES', w / 2, h * 0.64);
+  }), roughness: 0.9, emissive: 0xffffff, emissiveIntensity: 0.12 }));
+  tm.material.emissiveMap = tm.material.map; tm.position.set(X, 2.13, -0.2); tm.rotation.y = -Math.PI / 2; walkWalls.add(tm);
   return out;
 }
 // ---------- outils pour les thématiques 5 et 6
@@ -1760,15 +1818,19 @@ function makeLetter() {
     g.fillStyle = '#9a7149'; g.fillRect(0, 0, 916, 520);
     g.fillStyle = '#8a1c2b'; g.beginPath(); g.arc(458, 430, 34, 0, 7); g.fill();   // cachet
   });
-  const letterTex = canvasTex(706, 1000, (g, w, h, t) => {   // couverture réelle du rapport (1re page du PDF)
-    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
-    const im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, w, h); t.needsUpdate = true; }; im.src = 'img/hce_cover.jpg';
+  const PAGES = Array.from({ length: 16 }, (_, k) => `img/hce/p${String(k + 1).padStart(2, '0')}.jpg`); let page = 0, drawPage = () => {};
+  const letterTex = canvasTex(706, 1000, (g, w, h, t) => {   // pages réelles du rapport (PDF)
+    const cache = {};
+    drawPage = k => { page = (k + PAGES.length) % PAGES.length; const show = im => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h); t.needsUpdate = true; };
+      if (cache[page]) show(cache[page]); else { const im = new Image(), want = page; im.onload = () => { cache[want] = im; if (page === want) show(im); }; im.src = PAGES[want]; } };
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); drawPage(0);
   });
+  const turn = d => { drawPage(page + d); const lab = document.getElementById('pageLab'); if (lab) lab.textContent = `Page ${page + 1} / ${PAGES.length}`; };
   const body = texMat(backTex), flapM = texMat(flapTex, { side: THREE.DoubleSide }), letterM = texMat(letterTex);
   const group = new THREE.Group();
   const env = new THREE.Mesh(new THREE.BoxGeometry(W, 0.004, H), MAT(0x8f6844)); env.position.y = 0.002;
   const top = new THREE.Mesh(new THREE.PlaneGeometry(W, H).rotateX(-Math.PI / 2), body); top.position.y = 0.0042;
-  const LW = 0.14, LD = LW * 1400 / 989, SL = H / 2 + LD / 2 - 0.03;   // rapport (portrait) et longueur de sortie
+  const LD = W * 0.95, LW = LD * 989 / 1400, SL = H / 2 + LD / 2 - 0.03;   // rapport de la taille de la lettre   // rapport (portrait) et longueur de sortie
   const letter = new THREE.Mesh(new THREE.PlaneGeometry(LW, LD).rotateX(-Math.PI / 2), letterM); letter.position.y = 0.0048;
   const fg = new THREE.BufferGeometry();   // rabat triangulaire, charnière sur le bord haut
   fg.setAttribute('position', new THREE.Float32BufferAttribute([-W / 2, 0, 0, W / 2, 0, 0, 0, 0, H * 0.58], 3));
@@ -1784,7 +1846,7 @@ function makeLetter() {
     letter.visible = t > 0.4; letter.position.z = -SL * ease(s); letter.position.y = 0.0048 + 0.012 * s;   // le rapport sort au-dessus du rabat
   };
   setOpen(0);
-  return freeze({ id: 'lettre', group, meshes: [env, top, letter, flap], mats: [body, flapM, letterM], setOpen, glowAmt: 0.38, href: 'docs/rapport_hce_2026.pdf',
+  return freeze({ id: 'lettre', group, meshes: [env, top, letter, flap], mats: [body, flapM, letterM], setOpen, glowAmt: 0.38, href: '#', pages: { turn, reset: () => turn(-page), n: PAGES.length },
                   size: { w: W, h: H + SL }, basis: 'flat', offset: t => V3(0, 0, -SL * 0.5 * smoothstep(t, 0.45, 1)) });
 }
 // 15. dossier sur le bureau : guide officiel sur les violences
@@ -1966,7 +2028,7 @@ function buildStory() {
   // aperçu direct (vérification) : #demo = parcours lancé, #demo-ouvreN = élément N ouvert
   const m = location.hash.match(/demo(?:-ouvre(\d+))?/);
   if (location.hash.includes('assis')) setTimeout(sitDown, 500);
-  if (location.hash.includes('-fin')) setTimeout(() => { story.step = STEPS.length - 1; stepDone(story.step); }, 600);   // test : fin du parcours
+  if (location.hash.includes('-fin')) setTimeout(() => { story.step = STEPS.length - 1; stepDone(story.step); if (location.hash.includes('-finvue')) document.getElementById('walk').click(); }, 900);   // test : fin du parcours
   if (location.hash.includes('balade')) setTimeout(() => { walkIn(); if (location.hash.includes('tourne')) setTimeout(() => { const y = location.hash.match(/yaw(-?\d+)/); if (y) fp.yaw = fp.tyaw = +y[1] / 100; else fp.tyaw += +(location.hash.match(/tourne(\d+)/)?.[1] || 24) / 10; }, 700); }, 400);
   { const oz = location.hash.match(/ovzoom(\d)/); if (oz) setTimeout(() => { ov.zT = +oz[1]; if (location.hash.includes('gauche')) ov.panT.set(-1.2, 0, 0.6); }, 300); }
   const et = location.hash.match(/etape(\d+)/); if (et) { startStory(); story.step = +et[1] - 1; updateProgress(); placeSparkles(); applyRestGlow(); stepHint(); }
@@ -1985,7 +2047,7 @@ function storyClickable() {
 }
 function anchorOf(it) { return it.rest.pos.clone().add((it.anchor || V3(0, 0, 0)).clone().applyQuaternion(it.rest.quat)); }
 const CURTAIN_SPOT = V3(0.15, 0.85, -2.05);   // devant le rideau, à hauteur de main
-const SEAT = { pos: V3(0.8, 1.42, -0.32), look: V3(2.19, 1.56, -0.2), spot: V3(1.42, 0.75, -1.08) };   // assis dans le fauteuil, face au tableau
+const SEAT = { pos: V3(0.55, 1.5, -0.2), look: V3(2.19, 1.6, -0.2), spot: V3(1.42, 0.75, -1.08) };   // assis dans le fauteuil, face au tableau
 const needSeat = () => { const it = story.guided ? story.items[story.step] : null; return !!(it && it.board && !(fp.on && story.seated)); };
 const needCurtain = () => { const it = story.guided ? story.items[story.step] : null; return !!(it && it.alcove && !curtain.target); };
 function placeSparkles() {
@@ -2080,13 +2142,19 @@ function openStep(i) {
   const locked = false;
   nextBtn.disabled = false; nextBtn.title = '';
   const under = [];   // tous les liens vont dans le panneau, sous le texte
+  if (it.pages) {   // rapport : feuilleter les pages
+    it.pages.reset();
+    const mk = (txt, d, lbl) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pg'; b.textContent = txt; b.setAttribute('aria-label', lbl); b.onclick = () => it.pages.turn(d); return b; };
+    const lab = document.createElement('span'); lab.id = 'pageLab'; lab.textContent = `Page 1 / ${it.pages.n}`;
+    under.push(mk('‹', -1, 'Page précédente'), lab, mk('›', 1, 'Page suivante'));
+  }
   if (it.manualOpen) {   // livre : bouton pour l'ouvrir / le refermer en gros plan
     const b = document.createElement('button'); b.type = 'button'; b.id = 'bookToggle'; const TL = it.toggleLabels || ['Ouvrir le livre', 'Fermer le livre']; b.textContent = it.defaultOpen ? TL[1] : TL[0];
     story.focus.moT = story.focus.mo = it.defaultOpen ? 1 : 0;
     b.onclick = () => toggleBook(); under.push(b);
   }
   const help = document.createElement('span'); help.className = 'help';
-  help.textContent = st.notif ? 'Clique sur la notification pour l’ouvrir' : st.listen ? 'Appuie sur la peluche pour écouter les enfants' : st.videos ? (st.screen ? 'Cliquer sur l’écran pour lancer la vidéo' : 'Cliquer sur l’objet pour regarder la vidéo') : it.href ? 'Cliquer sur l’objet pour l’ouvrir' : '';
+  help.textContent = it.pages ? 'Clique sur le rapport ou sur › pour tourner les pages' : st.notif ? 'Clique sur la notification pour l’ouvrir' : st.listen ? 'Appuie sur la peluche pour écouter les enfants' : st.videos ? (st.screen ? 'Cliquer sur l’écran pour lancer la vidéo' : 'Cliquer sur l’objet pour regarder la vidéo') : it.href ? 'Cliquer sur l’objet pour l’ouvrir' : '';
   PLAYER.setup(i); it.setChat?.(0);
   const src = document.createElement('span'); src.className = 'src'; src.textContent = 'Source : ' + st.source;
   const row = document.createElement('div'); row.className = 'row'; row.append(...under);
@@ -2228,7 +2296,7 @@ document.getElementById('zReset').onclick = () => { const f = story.focus; if (f
   vh.addEventListener('pointerdown', e => { st = [e.clientX, e.clientY]; moved = false; vh.setPointerCapture(e.pointerId); });
   vh.addEventListener('pointermove', e => { if (!st) return; const dx = e.clientX - st[0], dy = e.clientY - st[1]; if (Math.hypot(dx, dy) > 4) moved = true; if (moved) { spinFocus(dx, dy); st = [e.clientX, e.clientY]; } });
   vh.addEventListener('pointerup', () => { st = null; });
-  vh.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; return; } const f = story.focus; if (f && STEPS[f.i].notif) { e.preventDefault(); story.items[f.i].setChat(1); document.getElementById('objLinks').querySelector('.help')?.remove(); } else if (f && STEPS[f.i].listen) { e.preventDefault(); PLAYER.listen(); } else if (f && STEPS[f.i].videos) { e.preventDefault(); PLAYER.play(0); } });
+  vh.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; return; } const f = story.focus; if (f && story.items[f.i].pages) { e.preventDefault(); story.items[f.i].pages.turn(1); } else if (f && STEPS[f.i].notif) { e.preventDefault(); story.items[f.i].setChat(1); document.getElementById('objLinks').querySelector('.help')?.remove(); } else if (f && STEPS[f.i].listen) { e.preventDefault(); PLAYER.listen(); } else if (f && STEPS[f.i].videos) { e.preventDefault(); PLAYER.play(0); } });
   vh.addEventListener('dragstart', e => e.preventDefault());
 }
 document.getElementById('vidHit').addEventListener('wheel', e => { e.preventDefault(); zoomFocus(Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
@@ -2259,8 +2327,8 @@ function stepDone(i) {
     story.guided = false; document.body.classList.remove('guided');
     placeSparkles(); applyRestGlow();
     // fin : on recule pour voir toute la chambre (rideau ouvert), avec la phrase de sortie en dessous
-    hideHint(); document.getElementById('walk').classList.add('blink');
-    setTimeout(() => { document.getElementById('endMsg').hidden = false; }, 400);
+    hideHint(); document.getElementById('walk').classList.add('blink'); story.ended = true;
+    if (!fp.on) showEndMsg();
     return;
   }
   placeSparkles(); applyRestGlow(); stepHint();
@@ -2331,7 +2399,7 @@ function updateStory(dt) {
       xs.push((p.x + 1) / 2 * innerWidth); ys.push((1 - p.y) / 2 * innerHeight);
     }
     Object.assign(vh.style, { left: Math.min(...xs) + 'px', top: Math.min(...ys) + 'px', width: (Math.max(...xs) - Math.min(...xs)) + 'px', height: (Math.max(...ys) - Math.min(...ys)) + 'px' });
-    if (STEPS[f.i].videos || STEPS[f.i].notif) vh.removeAttribute('href'); else vh.href = it.href; vh.hidden = false;
+    if (STEPS[f.i].videos || STEPS[f.i].notif || it.pages) vh.removeAttribute('href'); else vh.href = it.href; vh.hidden = false;
   } else vh.hidden = true;
   if (f.dir === 1 && f.t > 0.75) {
     const up = V3(0, 1, 0).applyQuaternion(cam.quaternion);
@@ -2457,7 +2525,13 @@ function exitInside() {
     return;
   }
   if (fp.on) { fp.back = true; fp.goal.copy(fp.entry); document.getElementById('help').hidden = true; document.body.classList.remove('walking'); document.getElementById('walk').textContent = 'Se promener'; } }
-document.getElementById('walk').onclick = e => { e.currentTarget.classList.remove('blink'); if (fp.on) exitInside(); else walkIn(); };
+function showEndMsg() {   // la phrase s'écrit petit à petit, lettre par lettre
+  const box = document.getElementById('endMsg'), p = box.querySelector('p'), txt = 'S’informer, c’est le début pour s’émanciper et agir.';
+  if (!box.hidden) return;
+  p.replaceChildren(...[...txt].map((ch, k) => { const sp = document.createElement('span'); sp.textContent = ch; sp.style.animationDelay = (0.6 + k * 0.06) + 's'; return sp; }));
+  p.setAttribute('aria-label', txt); box.hidden = false;
+}
+document.getElementById('walk').onclick = e => { e.currentTarget.classList.remove('blink'); if (fp.on) { exitInside(); if (story.ended) setTimeout(showEndMsg, 500); } else walkIn(); };
 function clampGoal() {
   const g = fp.goal;
   g.x = clamp(g.x, -1.95, 1.95); g.y = clamp(g.y, 0.3, 2.6);
