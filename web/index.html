@@ -207,8 +207,10 @@
   @keyframes playPulse { 0% { box-shadow:0 0 0 0 #f3c98b99; } 100% { box-shadow:0 0 0 22px #f3c98b00; } }
   @keyframes swGlow { 50% { box-shadow:0 0 30px 6px #f3c98bee; transform:scale(1.08); } }
   @media (prefers-reduced-motion: reduce) { #scrPlayer .poster b, #scrPlayer .sw { animation:none; } }
-  #listenBtn { position:fixed; z-index:13; transform:translate(-50%, -50%); border:1px solid #f3c98b; border-radius:999px; padding:11px 18px; font:700 15px var(--text); background:#f3c98bf0; color:#1a0d14; cursor:pointer; box-shadow:0 0 22px #f3c98bcc; animation:swGlow 1.6s ease-in-out infinite; white-space:nowrap; }
-  #listenBtn[hidden] { display:none; } #listenBtn.on { animation:none; background:#1a0d14e6; color:#f3c98b; }
+  #listenBtn { position:fixed; z-index:13; transform:translate(-50%, -50%); border:1px solid #f3c98b; border-radius:999px; padding:8px 18px; font:700 14px var(--text); letter-spacing:.02em; background:#2a1a12; color:#f3c98b; cursor:pointer; animation:lightUp 2.4s ease-in-out infinite; white-space:nowrap; }
+  #listenBtn[hidden] { display:none; } #listenBtn.on { animation:none; background:#f3c98b; color:#1a0d14; box-shadow:0 0 18px #f3c98b99; }
+  @keyframes lightUp { 0%, 100% { background:#2a1a12; color:#f3c98b; box-shadow:0 0 0 #f3c98b00; } 50% { background:#f3c98b; color:#1a0d14; box-shadow:0 0 20px #f3c98bb3; } }
+  @media (prefers-reduced-motion: reduce) { #listenBtn { animation:none; background:#f3c98b; color:#1a0d14; } }
   #listenBox { position:fixed; left:0; top:0; width:4px; height:4px; opacity:0; pointer-events:none; overflow:hidden; }
   #listenBox iframe { width:320px; height:180px; border:0; }
   /* lecteur vidéo en fenêtre (objets sans écran : peluche, écouteurs) */
@@ -474,7 +476,7 @@
 </div>
 <div id="phoneGal" hidden aria-label="Pages du livre sur le téléphone"></div>
 <div id="scrPlayer" aria-label="Lecteur vidéo"></div>
-<button id="listenBtn" type="button" hidden>🔊 Écouter les enfants</button>
+<button id="listenBtn" type="button" hidden aria-label="Écouter les enfants">Appuie</button>
 <div id="listenBox" aria-hidden="true"></div>
 <div id="vModal" role="dialog" aria-modal="true" aria-label="Vidéo"><div class="box"><div class="bar"><span id="vmTitle"></span><button type="button" class="close" id="vmClose">Fermer ✕</button></div><div class="frame" id="vmFrame"></div><div class="nav" id="vmNav"></div></div></div>
 <a id="vidHit" hidden target="_blank" rel="noopener" aria-label="Ouvrir la vidéo sur YouTube" title="Ouvrir la vidéo sur YouTube"></a>
@@ -966,11 +968,20 @@ function onLoad(gltf) {
       c.fillStyle = '#0a0a14'; for (let x = 0; x < w; x += 18) { const bh = 30 + Math.random() * 70; c.fillRect(x, h - bh, 16, bh); }
       c.fillStyle = '#ffd88a'; for (let i = 0; i < 25; i++) c.fillRect(Math.random() * w, h - Math.random() * 60, 3, 3);
     }), toneMapped: false });
-    const win = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.5), sky); win.rotation.y = -Math.PI / 2; win.position.set(2.205, 1.65, 0.2); g.add(win);
-    B(2.15, 0.88, -0.4, 2.21, 0.92, 0.8, frameM); B(2.15, 2.38, -0.4, 2.21, 2.42, 0.8, frameM);
-    B(2.15, 0.9, -0.4, 2.21, 2.4, -0.36, frameM); B(2.15, 0.9, 0.76, 2.21, 2.4, 0.8, frameM); B(2.17, 0.9, 0.18, 2.21, 2.4, 0.22, frameM);
-    B(2.05, 0.86, -0.45, 2.21, 0.9, 0.85, frameM);   // rebord
-    const moon = new THREE.PointLight(0x9fb4ff, 0.6, 3.5, 2); moon.position.set(1.9, 1.9, 0.2); g.add(moon);
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.5), sky); win.rotation.y = -Math.PI / 2; win.position.set(2.205, 1.65, 1.1); g.add(win);
+    B(2.15, 0.88, 0.5, 2.21, 0.92, 1.7, frameM); B(2.15, 2.38, 0.5, 2.21, 2.42, 1.7, frameM);
+    B(2.15, 0.9, 0.5, 2.21, 2.4, 0.54, frameM); B(2.15, 0.9, 1.66, 2.21, 2.4, 1.7, frameM); B(2.17, 0.9, 1.08, 2.21, 2.4, 1.12, frameM);
+    B(2.05, 0.86, 0.45, 2.21, 0.9, 1.75, frameM);   // rebord
+    const moon = new THREE.PointLight(0x9fb4ff, 0.6, 3.5, 2); moon.position.set(1.9, 1.9, 1.1); g.add(moon);
+    { // tableau de liège (thématique « Les violences faites aux femmes ») ; les fiches sont ajoutées par makeBoardCards()
+      const cork = new THREE.MeshStandardMaterial({ map: canvasTex(512, 320, (c, w, h) => {
+        c.fillStyle = '#b98a5a'; c.fillRect(0, 0, w, h);
+        for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(${Math.random() < 0.5 ? '90,55,25' : '235,200,150'},${0.18 + Math.random() * 0.25})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+      }), roughness: 0.95 });
+      const bd = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.92, 1.24), cork); bd.position.set(2.195, 1.6, -0.2); bd.receiveShadow = true; g.add(bd);
+      const frm = new THREE.MeshStandardMaterial({ color: 0x3a2a22, roughness: 0.6 });
+      B(2.18, 1.13, -0.84, 2.21, 1.15, 0.44, frm); B(2.18, 2.05, -0.84, 2.21, 2.07, 0.44, frm); B(2.18, 1.13, -0.84, 2.21, 2.07, -0.82, frm); B(2.18, 1.13, 0.42, 2.21, 2.07, 0.44, frm);
+    }
     g.visible = false; scene.add(g); walkWalls = g;
   }
   alcove = room.getObjectByName('ALCOVE'); closedBack = room.getObjectByName('CLOSED_BACK');
@@ -1131,18 +1142,14 @@ const STEPS = [
                            { yt: 'q-DjzP0hbVs', title: '1975 : Battez-vous votre femme ? · INA', tw: true },
                            { yt: 'UsfxLX_PuHE', title: '1976 : Le regard des hommes sur le viol · INA', tw: true }] },
   { item: 'sexbook', theme: 4,
-    title: '1. Qu’est-ce que le sexisme ?',
-    body: ['Dans son livre Comprendre le sexisme, Roxane de Pelet explique que le sexisme « ne se résume pas à quelques remarques ou idées reçues ». Il « façonne des habitudes, des comportements et des inégalités qui touchent l’école, la famille, le travail et le quotidien des jeunes ».',
-           'Le sexisme, ce sont les préjugés et les discriminations liés au sexe. Il passe par les stéréotypes, par le langage et par les images qu’on voit tous les jours.',
-           'Le livre donne des exemples et des outils pour apprendre à le repérer, à y répondre, et à connaître les droits qui protègent chacun et chacune.'],
-    source: 'Roxane de Pelet, Comprendre le sexisme. Le reconnaître, l’expliquer, le combattre, Nane Éditions, coll. « Les collections du citoyen ».' },
-  { item: 'carnet', theme: 4,
-    title: '2. Quelles sont les définitions du sexisme, de la misogynie et du machisme ?',
-    body: ['• Le sexisme désigne les préjugés ou les discriminations fondés sur le sexe.',
-           '• La misogynie correspond au mépris, à l’hostilité ou aux sentiments négatifs envers les femmes.',
-           '• Le machisme repose sur l’idée que les hommes seraient supérieurs aux femmes et devraient avoir une place dominante.',
+    title: '1. Qu’est-ce que le sexisme, et quelle différence avec la misogynie et le machisme ?',
+    body: ['Dans son livre Comprendre le sexisme, Roxane de Pelet explique que le sexisme « ne se résume pas à quelques remarques ou idées reçues ». Il « façonne des habitudes, des comportements et des inégalités qui touchent l’école, la famille, le travail et le quotidien des jeunes ». Il passe par les stéréotypes, par le langage et par les images qu’on voit tous les jours.',
+           'Trois mots à ne pas confondre :',
+           '• le sexisme désigne les préjugés ou les discriminations fondés sur le sexe ;',
+           '• la misogynie correspond au mépris, à l’hostilité ou aux sentiments négatifs envers les femmes ;',
+           '• le machisme repose sur l’idée que les hommes seraient supérieurs aux femmes et devraient avoir une place dominante.',
            'Le Haut Conseil à l’Égalité distingue aussi deux formes de sexisme. Le sexisme hostile rejette et rabaisse ouvertement les femmes : il concerne 17 % des personnes de 15 ans et plus en France, soit près de 10 millions de personnes. Le sexisme paternaliste est plus discret : il se présente comme de la protection, mais il enferme les femmes dans une image de personnes fragiles. Il concerne 23 % de la population.'],
-    source: 'Mes notes personnelles (carnet de recherche) · HCE, Rapport annuel 2026 sur l’état des lieux du sexisme en France.' },
+    source: 'Roxane de Pelet, Comprendre le sexisme. Le reconnaître, l’expliquer, le combattre, Nane Éditions · Mes notes personnelles (carnet de recherche) · HCE, Rapport annuel 2026.' },
   { item: 'lettre', theme: 4,
     title: '3. Quelles peuvent être les conséquences du sexisme ?',
     body: ['Le rapport 2026 du Haut Conseil à l’Égalité montre que le sexisme a des conséquences bien réelles. 84 % des femmes ont déjà vécu au moins une situation sexiste :',
@@ -1154,7 +1161,7 @@ const STEPS = [
            'Les jeunes le ressentent fortement : 75 % des femmes de 15 à 24 ans pensent qu’il est désavantageux d’être une femme. Et les violences restent souvent impunies : les condamnations représentent seulement 3,3 % des plaintes pour viol.'],
     source: 'Haut Conseil à l’Égalité entre les femmes et les hommes, Rapport annuel 2026 sur l’état des lieux du sexisme en France.',
     links: [{ label: 'Lire le rapport du HCE (PDF)', href: 'docs/rapport_hce_2026.pdf' }] },
-  { item: 'dossier', theme: 5,
+  { item: 'card_formes', theme: 5,
     title: '1. Quelles sont les différentes formes de violences sexistes et sexuelles faites aux femmes ?',
     body: ['Le guide du ministère chargé de l’Égalité explique que les violences faites aux femmes ont plusieurs formes, qui peuvent se mélanger :',
            '• verbales : injures, cris, menaces ;',
@@ -1171,7 +1178,7 @@ const STEPS = [
            '• 114 100 victimes de violences sexuelles ont été recensées : dans 85 % des cas ce sont des femmes, et 57 % d’entre elles sont mineures.'],
     source: 'Guide « Lutter contre les violences faites aux femmes », ministère chargé de l’Égalité entre les femmes et les hommes, février 2025.',
     links: [{ label: 'Ouvrir le guide (PDF)', href: 'https://arretonslesviolences.gouv.fr/sites/default/files/2025-03/Guide-Acteurs-Violences-Femmes-FEV25-accessible.pdf' }] },
-  { item: 'ruban', theme: 5,
+  { item: 'card_25nov', theme: 5,
     title: '2. Pourquoi le 25 novembre est-il une journée importante dans la lutte contre ces violences ?',
     body: ['Le 25 novembre, c’est la Journée internationale pour l’élimination de la violence à l’égard des femmes. Elle a été créée par l’ONU en 1999.',
            'Cette date a été choisie en hommage aux sœurs Mirabal, trois militantes politiques de République dominicaine. Elles ont été assassinées le 25 novembre 1960 sur ordre du dictateur Rafael Trujillo.',
@@ -1179,7 +1186,7 @@ const STEPS = [
            'Selon l’ONU, dans le monde, près d’une femme sur trois a déjà subi des violences physiques ou sexuelles au cours de sa vie.'],
     source: 'Nations unies, « Journée internationale pour l’élimination de la violence à l’égard des femmes », un.org.',
     links: [{ label: 'Voir la page de l’ONU', href: 'https://www.un.org/fr/observances/ending-violence-against-women-day' }] },
-  { item: 'sifflet', theme: 5,
+  { item: 'card_aide', theme: 5,
     title: '3. Que faire lorsqu’on est victime ou témoin de violences ?',
     body: ['Le dépliant « Victime, témoin : quelques clés pour faire changer les choses » donne des réflexes simples.',
            'Si on est victime : on peut s’éloigner de la personne, lui dire clairement « NON » et ce qui nous gêne. On n’est pas coupable : « aucune tenue, aucune attitude ne justifie le harcèlement », et on n’est pas la seule à vivre ça. On peut porter plainte, et demander à un témoin de nous accompagner.',
@@ -1583,6 +1590,57 @@ function makeHeadphones() {
   return freeze({ id: 'headphones', autoAxes, autoCenter: ctr, group: node, meshes, mats, setOpen: () => {}, href: 'https://www.youtube.com/watch?v=q-DjzP0hbVs',
                   size: { w: 0.28, h: 0.28 }, basis: 'auto', offset: () => V3(0, 0, 0), anchor: V3(0, 0, 0), glowAmt: 0.6 });
 }
+// ---------- thématique 6 : tableau de recherche (3 fiches punaisées sur le liège, à côté du fauteuil) ----------
+function drawCard(kind, g, w, h, img) {
+  g.fillStyle = '#fbf8f2'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#00000010'; g.fillRect(0, h - 10, w, 10);
+  const T = (t, x, y, f, col = '#241a1a', al = 'left') => { g.fillStyle = col; g.font = f; g.textAlign = al; g.fillText(t, x, y); };
+  const B = `700 34px ${FONT}`, R = `400 25px ${FONT}`, S = `600 22px ${FONT}`;
+  g.fillStyle = '#c0392b'; g.fillRect(40, 70, 90, 6);
+  if (kind === 0) {
+    T('LES FORMES', 40, 130, `800 44px ${FONT}`); T('DE VIOLENCES', 40, 180, `800 44px ${FONT}`);
+    ['verbales', 'physiques', 'psychologiques', 'sexuelles', 'économiques', 'administratives', 'cyberviolences'].forEach((t, k) => { g.fillStyle = '#c0392b'; g.beginPath(); g.arc(52, 238 + k * 44, 7, 0, 7); g.fill(); T(t, 72, 247 + k * 44, R); });
+    T('En 2023 :', 40, 590, B); T('271 263 victimes de violences', 40, 632, R); T('dans le couple, dont 85 % de femmes', 40, 664, R);
+    T('96 féminicides', 40, 712, `800 40px ${FONT}`, '#c0392b'); T('3 femmes par jour victimes d’un', 40, 752, R); T('féminicide ou d’une tentative', 40, 784, R);
+    T('Guide du ministère, 2025', 40, h - 40, S, '#8a7f78');
+  } else if (kind === 1) {
+    T('25 NOVEMBRE', 40, 140, `800 54px ${FONT}`);
+    if (img) { const iw = w - 80, ih = Math.min(380, iw * img.height / img.width); g.drawImage(img, 40, 175, iw, ih); }
+    else { g.fillStyle = '#e67e22'; g.fillRect(40, 175, w - 80, 380); }
+    T('Journée internationale pour', 40, 610, R); T('l’élimination de la violence', 40, 642, R); T('à l’égard des femmes (ONU, 1999)', 40, 674, R);
+    T('16 jours d’activisme', 40, 730, B, '#d35400'); T('jusqu’au 10 décembre', 40, 768, R);
+    T('Nations unies', 40, h - 40, S, '#8a7f78');
+  } else {
+    T('VICTIME', 40, 130, `800 44px ${FONT}`); T('OU TÉMOIN ?', 40, 180, `800 44px ${FONT}`);
+    T('Urgence', 40, 250, B); T('17 · 112 · SMS 114', 40, 300, `800 40px ${FONT}`, '#c0392b');
+    T('En parler', 40, 370, B); T('3919', 40, 428, `800 58px ${FONT}`, '#c0392b'); T('gratuit · anonyme · 24 h/24', 40, 466, R);
+    ['Dire NON, s’éloigner', 'Alerter les gens autour', 'Demander si ça va', 'Accompagner porter plainte'].forEach((t, k) => { T('✓', 40, 540 + k * 46, B, '#27ae60'); T(t, 82, 540 + k * 46, R); });
+    T('Dépliant arretonslesviolences.gouv.fr', 40, h - 40, S, '#8a7f78');
+  }
+}
+function makeBoardCards() {
+  const out = [], X = 2.181, Y = 1.58, CW = 0.34, CH = 0.453;
+  const pinM = new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.4, metalness: 0.2 });
+  const zs = [-0.6, -0.2, 0.2], pins = [];
+  [['card_formes', 0], ['card_25nov', 1], ['card_aide', 2]].forEach(([id, kind], k) => {
+    const tex = canvasTex(768, 1024, (g, w, h, t) => {
+      drawCard(kind, g, w, h, null);
+      if (kind === 1) { const im = new Image(); im.onload = () => { drawCard(kind, g, w, h, im); t.needsUpdate = true; }; im.src = 'img/ruban.jpg'; }
+    });
+    const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.12, envMapIntensity: ENV });
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), mat);
+    const pin = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 8), pinM); pin.position.set(0, CH / 2 - 0.03, 0.012);
+    const group = new THREE.Group(); group.add(plane, pin);
+    group.position.set(X, Y + (k === 1 ? 0.03 : -0.01), zs[k]); group.rotation.set(0, -Math.PI / 2, (k - 1) * -0.03);
+    walkWalls.add(group); group.updateMatrixWorld(true); pins.push(pin.getWorldPosition(V3()));
+    out.push(freeze({ id, group, meshes: [plane, pin], mats: [mat], setOpen: () => {}, board: true, size: { w: CW, h: CH }, basis: 'up', offset: () => V3(0, 0, 0), anchor: V3(0, 0, 0.02) }));
+  });
+  // fil rouge entre les punaises
+  const pts = []; pins.forEach(p => pts.push(p.clone().add(V3(-0.006, 0, 0))));
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([pts[0], pts[1].clone().add(V3(0, -0.02, 0)), pts[2]]), new THREE.LineBasicMaterial({ color: 0xb3261e }));
+  walkWalls.add(line);
+  return out;
+}
 // ---------- outils pour les thématiques 5 et 6
 function surfaceY(x, z, fallback = 0, fromY = 3.5) {   // hauteur de la surface sous un point (meuble, lit, bureau…)
   const rc = new THREE.Raycaster(V3(x, fromY, z), V3(0, -1, 0));
@@ -1890,6 +1948,7 @@ function removeExtras() {
 function buildStory() {
   removeExtras();
   const byId = {};
+  for (const it of makeBoardCards()) byId[it.id] = it;
   for (const f of [makePoster, makeVideo, makeRoll, makeBook, makeOlympe, makePhone, makeScale, makeBear, makeCrumple, makeTablet, makeSexBook, makeCarnet, makeLetter, makeFolder, makeRibbon, makeWhistle, makePostits]) { const it = f(); if (it) byId[it.id] = it; }
   story.items = STEPS.map((st, i) => { const it = byId[st.item]; if (it) (it.click || it.meshes).forEach(m => { m.userData.step = i; }); return it; });
   const sp = makeSparkles(); story.sparkles = sp.pts; story.glow = sp.glow; scene.add(sp.pts, sp.glow);
@@ -1898,6 +1957,7 @@ function buildStory() {
   btn.disabled = false; btn.textContent = 'Explore ta chambre →';
   // aperçu direct (vérification) : #demo = parcours lancé, #demo-ouvreN = élément N ouvert
   const m = location.hash.match(/demo(?:-ouvre(\d+))?/);
+  if (location.hash.includes('assis')) setTimeout(sitDown, 500);
   if (location.hash.includes('balade')) setTimeout(() => { walkIn(); if (location.hash.includes('tourne')) setTimeout(() => { const y = location.hash.match(/yaw(-?\d+)/); if (y) fp.yaw = fp.tyaw = +y[1] / 100; else fp.tyaw += +(location.hash.match(/tourne(\d+)/)?.[1] || 24) / 10; }, 700); }, 400);
   { const oz = location.hash.match(/ovzoom(\d)/); if (oz) setTimeout(() => { ov.zT = +oz[1]; if (location.hash.includes('gauche')) ov.panT.set(-1.2, 0, 0.6); }, 300); }
   const et = location.hash.match(/etape(\d+)/); if (et) { startStory(); story.step = +et[1] - 1; updateProgress(); placeSparkles(); applyRestGlow(); stepHint(); }
@@ -1909,18 +1969,21 @@ function storyClickable() {
   const out = [];
   story.items.forEach((it, i) => {
     if (!it || (story.guided && i > story.step)) return;
+    if (it.board && !(fp.on && walkWalls && walkWalls.visible)) return;   // fiches du tableau : seulement dans la chambre (murs visibles)
     if (it.click) out.push(...it.click); else if (it.group.visible) out.push(...it.meshes);
   });
   return out;
 }
 function anchorOf(it) { return it.rest.pos.clone().add((it.anchor || V3(0, 0, 0)).clone().applyQuaternion(it.rest.quat)); }
 const CURTAIN_SPOT = V3(0.15, 0.85, -2.05);   // devant le rideau, à hauteur de main
+const SEAT = { pos: V3(0.8, 1.42, -0.32), look: V3(2.19, 1.56, -0.2), spot: V3(1.42, 0.75, -1.08) };   // assis dans le fauteuil, face au tableau
+const needSeat = () => { const it = story.guided ? story.items[story.step] : null; return !!(it && it.board && !(fp.on && story.seated)); };
 const needCurtain = () => { const it = story.guided ? story.items[story.step] : null; return !!(it && it.alcove && !curtain.target); };
 function placeSparkles() {
   const it = story.guided ? story.items[story.step] : null;
   story.sparkles.visible = story.glow.visible = !!it;
   if (!it) return;
-  const p = needCurtain() ? CURTAIN_SPOT : anchorOf(it);
+  const p = needSeat() ? SEAT.spot : needCurtain() ? CURTAIN_SPOT : anchorOf(it);
   story.sparkles.position.copy(p); story.glow.position.copy(p).add(V3(0, 0.12, 0));
   story.atCurtain = needCurtain();
 }
@@ -2014,7 +2077,7 @@ function openStep(i) {
     b.onclick = () => toggleBook(); under.push(b);
   }
   const help = document.createElement('span'); help.className = 'help';
-  help.textContent = st.notif ? 'Clique sur la notification pour l’ouvrir' : st.listen ? 'Clique sur le bouton pour écouter les enfants' : st.videos ? (st.screen ? 'Cliquer sur l’écran pour lancer la vidéo' : 'Cliquer sur l’objet pour regarder la vidéo') : it.href ? 'Cliquer sur l’objet pour l’ouvrir' : '';
+  help.textContent = st.notif ? 'Clique sur la notification pour l’ouvrir' : st.listen ? 'Appuie sur la peluche pour écouter les enfants' : st.videos ? (st.screen ? 'Cliquer sur l’écran pour lancer la vidéo' : 'Cliquer sur l’objet pour regarder la vidéo') : it.href ? 'Cliquer sur l’objet pour l’ouvrir' : '';
   PLAYER.setup(i); it.setChat?.(0);
   const src = document.createElement('span'); src.className = 'src'; src.textContent = 'Source : ' + st.source;
   const row = document.createElement('div'); row.className = 'row'; row.append(...under);
@@ -2078,12 +2141,12 @@ const PLAYER = (() => {
   function go(k) { idx = (k + st.videos.length) % st.videos.length; playing = true; renderScreen(); }
   // peluche : on n'entend que le son de la vidéo (lecteur YouTube invisible), comme si la peluche parlait
   const lBtn = document.getElementById('listenBtn'), lBox = document.getElementById('listenBox');
-  function listenStop() { lBox.replaceChildren(); lBtn.classList.remove('on'); lBtn.textContent = '🔊 Écouter les enfants'; }
+  function listenStop() { lBox.replaceChildren(); lBtn.classList.remove('on'); lBtn.textContent = 'Appuie'; }
   function listen() {
     if (!st || !st.listen) return;
     if (lBtn.classList.contains('on')) { listenStop(); MUSIC.hold(false); return; }
     lBox.replaceChildren(iframe(st.videos[0])); started();
-    lBtn.classList.add('on'); lBtn.textContent = '⏸ Arrêter l’écoute';
+    lBtn.classList.add('on'); lBtn.textContent = 'Arrêter';
   }
   lBtn.onclick = listen;
   function play(k) {
@@ -2300,8 +2363,9 @@ function pick(e) {   // renvoie 'curtain', 'laptop', 'story' ou null (objet le p
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, cam);
   const storyMeshes = storyClickable();
-  const hit = ray.intersectObjects([...storyMeshes, ...curtains, ...laptopParts], false)[0];
+  const hit = ray.intersectObjects([...storyMeshes, ...curtains, ...laptopParts, ...(story.guided && needSeat() ? [seatHit] : [])], false)[0];
   if (!hit) return null;
+  if (hit.object === seatHit) return 'seat';
   if (storyMeshes.includes(hit.object)) return 'story:' + hit.object.userData.step;
   if (laptopParts.includes(hit.object)) return story.guided ? null : 'laptop';
   return story.guided ? (needCurtain() ? 'curtain' : null) : 'curtain';
@@ -2355,6 +2419,19 @@ function walkIn() {
   showHelp(); document.body.classList.add('walking');
   document.getElementById('walk').textContent = 'Vue d’ensemble';
   if (!story.guided) hideHint();
+}
+const seatHit = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.9, 0.75), new THREE.MeshBasicMaterial({ visible: false })); seatHit.position.set(1.42, 0.45, -1.08); seatHit.visible = false; scene.add(seatHit);   // invisible : ignoré par surfaceY, mais touché par pick()
+function sitDown() {   // on s'assoit dans le fauteuil, face au tableau des violences
+  if (story.focus) return;
+  const go = () => { const d = SEAT.look.clone().sub(SEAT.pos).normalize();
+    fp.pos.copy(SEAT.pos); fp.goal.copy(SEAT.pos); fp.yaw = fp.tyaw = Math.atan2(d.x, d.z); fp.pitch = fp.tpitch = Math.asin(d.y);
+    cam.fov = innerWidth < innerHeight ? 72 : 62; cam.updateProjectionMatrix(); story.seated = true; placeSparkles(); };
+  if (!fp.on) {
+    fp.on = true; fp.back = false; fp.walk = true; controls.enabled = false; fp.travel = 0; azAnim = null;
+    fp.entry.copy(cam.position); fp.entryT.copy(controls.target); fp.entryDive = dive; fp.pos.copy(cam.position); fp.goal.copy(cam.position);
+    document.body.classList.add('walking'); document.getElementById('walk').textContent = 'Vue d’ensemble';
+  }
+  fade(go);
 }
 function exitInside() {
   if (fp.on && fp.walk && !fp.back) {
@@ -2425,7 +2502,7 @@ el.addEventListener('pointermove', e => {
 const up = e => {
   if (down && pointers.size === 1 && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6) {
     const what = pick(e);
-    if (what === 'curtain') toggleCurtain(); else if (what === 'laptop') showVideo(true);
+    if (what === 'curtain') toggleCurtain(); else if (what === 'laptop') showVideo(true); else if (what === 'seat') sitDown();
     else if (what && what.startsWith('story:')) openStep(+what.slice(6));
   }
   pointers.delete(e.pointerId); if (pointers.size < 2) { pinch = 0; mid = null; } down = null;
@@ -2552,6 +2629,7 @@ renderer.setAnimationLoop(() => {
   const f = emissive.find(x => x.m.name === 'fairy');
   if (f && !reduceMotion) f.m.emissiveIntensity = f.base * (0.9 + 0.1 * Math.sin(clock.elapsedTime * 2.3));
   if (walkWalls) walkWalls.visible = fp.on && !fp.back;
+  if (story.seated && !fp.on) { story.seated = false; if (story.sparkles) placeSparkles(); }
   updateStory(dt);
   { const tt = document.getElementById('toTarget');
     let show = false;
