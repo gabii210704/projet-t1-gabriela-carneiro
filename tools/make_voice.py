@@ -6,7 +6,7 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 html = open(os.path.join(root, 'web/index.html'), encoding='utf-8').read()
 block = html[html.index('const STEPS = ['):]; block = block[:block.index('\n];')]
 steps = re.split(r"\n  \{ item: '", block)[1:]
-def strs(s): return [m.replace("\\'", "'") for m in re.findall(r"'((?:[^'\\]|\\.)*)'", s)]
+def strs(s): return [m.replace("\\'", "'").removeprefix('• ') for m in re.findall(r"'((?:[^'\\]|\\.)*)'", s)]
 out = os.path.join(root, 'web/audio'); os.makedirs(out, exist_ok=True)
 only = set(int(a) for a in sys.argv[1:])
 for n, st in enumerate(steps, 1):
