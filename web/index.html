@@ -623,17 +623,17 @@ function rect(color, intensity, w, h, pos, look) {
   r.position.copy(pos); r.lookAt(look); scene.add(r); return r;
 }
 const L = {
-  floor: point(0xffa860, 0.5, 3, false),          // petite lueur sous l'abat-jour
+  floor: point(0xff8a3a, 0.38, 3, false),          // petite lueur sous l'abat-jour
   desk:  point(0xd2d8ff, 0, 1.8, false),          // (éteinte)
   shelf: point(0xffc9a0, 0, 2.4, false),          // (éteinte)
-  bedL:  point(0xffb877, 0.38, 2.6, true, true),
-  bedR:  point(0xffb877, 0.38, 2.6, false, true),
+  bedL:  point(0xffb877, 0.26, 2.6, true, true),
+  bedR:  point(0xffb877, 0.26, 2.6, false, true),
   fairy: point(0xff9a4a, 0.45, 3.6, false, true),
   under: point(0xff3d8e, 0.8, 1.6, false, true),
 };
 rect(0xff4f9a, 1.7, 2.64, 0.25, new THREE.Vector3(-2.08, 0.93, 0.13), new THREE.Vector3(-2.6, 1.6, 0.13));
 // lampadaire : la lumière part vers le bas, sur le fauteuil
-const spot = new THREE.SpotLight(0xffa860, 7, 5, 0.75, 0.7, 2);
+const spot = new THREE.SpotLight(0xff8a3a, 5, 5, 0.75, 0.7, 2);   // plus doux et plus orange (retour prof 2026-12-08)
 spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.002;
 spot.target.position.set(1.4, 0.35, -1.15); scene.add(spot, spot.target);
 
@@ -843,7 +843,7 @@ function onLoad(gltf) {
     }
     m = o.material;
     if (m.emissive && m.emissive.getHex() !== 0 && m !== closedBackMat && !emissive.some(e => e.m === m)) {
-      const boost = m.name === 'fairy' ? 1.6 : m.name === 'lamp_warm' ? 0.7 : m.name === 'led_pink' ? 1.3 : 2.2;
+      const boost = m.name === 'fairy' ? 1.6 : m.name === 'lamp_warm' ? 0.48 : m.name === 'led_pink' ? 1.3 : 2.2;
       m.emissiveIntensity *= boost;
       emissive.push({ m, base: m.emissiveIntensity });
     }
