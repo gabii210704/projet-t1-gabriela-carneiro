@@ -187,6 +187,42 @@
   #zoomBox button:focus-visible { outline:2px solid #ffffffaa; outline-offset:2px; }
   #zoomBox span { font-size:12px; color:var(--muted); margin-left:4px; }
   @media (max-width: 640px) { #zoomBox span { display:none; } #zoomBox { bottom:auto; top:calc(16px + env(safe-area-inset-top, 0px)); } }
+  /* lecteur vidéo calé sur l'écran 3D (PC, tablette) */
+  #scrPlayer { position:fixed; left:0; top:0; z-index:12; transform-origin:0 0; background:transparent; display:none; font-family:var(--text); }
+  #scrPlayer.on { display:block; }
+  #scrPlayer iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; background:#000; }
+  #scrPlayer .poster, #scrPlayer .tw { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; padding:18px; box-sizing:border-box; color:#fff; }
+  #scrPlayer .poster { cursor:pointer; background:linear-gradient(#0000 40%, #000c); }
+  #scrPlayer .poster b { width:72px; height:72px; border-radius:50%; display:grid; place-items:center; background:#f3c98bee; color:#1a0d14; font-size:30px; box-shadow:0 0 0 0 #f3c98b88; animation:playPulse 1.8s ease-out infinite; padding-left:5px; box-sizing:border-box; }
+  #scrPlayer .poster span { font-weight:600; font-size:15px; line-height:1.35; text-shadow:0 1px 6px #000; max-width:90%; }
+  #scrPlayer .tw { background:#140d18f2; }
+  #scrPlayer .tw strong { color:#f3c98b; font-size:15px; letter-spacing:.04em; text-transform:uppercase; }
+  #scrPlayer .tw p { margin:0; font-size:14px; line-height:1.5; color:#ecd7e1; max-width:30ch; }
+  #scrPlayer .tw div { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  #scrPlayer button, #vModal button { font:600 14px var(--text); border:0; border-radius:999px; padding:10px 16px; cursor:pointer; }
+  #scrPlayer .tw .go { background:#f3c98b; color:#1a0d14; } #scrPlayer .tw .skip { background:#ffffff22; color:#fff; }
+  #scrPlayer .sw { position:absolute; top:50%; width:46px; height:46px; margin-top:-23px; padding:0; border-radius:50%; font-size:24px; line-height:46px; background:#f3c98b; color:#1a0d14; box-shadow:0 0 18px #f3c98bcc; animation:swGlow 1.6s ease-in-out infinite; z-index:2; }
+  #scrPlayer .sw.next { right:8px; } #scrPlayer .sw.prev { left:8px; animation:none; box-shadow:none; background:#ffffffcc; }
+  #scrPlayer .dots { position:absolute; left:0; right:0; bottom:8px; display:flex; justify-content:center; gap:6px; z-index:2; pointer-events:none; }
+  #scrPlayer .dots i { width:7px; height:7px; border-radius:50%; background:#ffffff66; } #scrPlayer .dots i.on { background:#f3c98b; }
+  @keyframes playPulse { 0% { box-shadow:0 0 0 0 #f3c98b99; } 100% { box-shadow:0 0 0 22px #f3c98b00; } }
+  @keyframes swGlow { 50% { box-shadow:0 0 30px 6px #f3c98bee; transform:scale(1.08); } }
+  @media (prefers-reduced-motion: reduce) { #scrPlayer .poster b, #scrPlayer .sw { animation:none; } }
+  /* lecteur vidéo en fenêtre (objets sans écran : peluche, écouteurs) */
+  #vModal { position:fixed; inset:0; z-index:40; background:#07050acc; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:16px; font-family:var(--text); }
+  #vModal.on { display:flex; }
+  #vModal .box { width:min(920px, 100%); display:flex; flex-direction:column; gap:12px; }
+  #vModal .bar { display:flex; align-items:center; gap:10px; color:#ecd7e1; font-weight:600; font-size:15px; }
+  #vModal .bar span { flex:1; min-width:0; }
+  #vModal .close { background:#ffffff22; color:#fff; }
+  #vModal .frame { position:relative; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; }
+  #vModal iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  #vModal .nav { display:flex; gap:8px; justify-content:center; }
+  #vModal .nav button { background:#ffffff1f; color:#fff; } #vModal .nav button.on { background:#f3c98b; color:#1a0d14; }
+  #vModal .tw { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; padding:20px; background:#140d18; color:#fff; }
+  #vModal .tw strong { color:#f3c98b; text-transform:uppercase; letter-spacing:.04em; }
+  #vModal .tw p { margin:0; color:#ecd7e1; max-width:42ch; line-height:1.5; }
+  #vModal .tw .go { background:#f3c98b; color:#1a0d14; }
   #vidHit { position:fixed; z-index:11; touch-action:none; user-select:none; -webkit-user-drag:none; border-radius:8px; cursor:pointer; transition:box-shadow .2s; }
   #vidHit[hidden] { display:none; }
   #vidHit:focus-visible { outline:2px solid #ffffff88; outline-offset:4px; }
@@ -434,6 +470,8 @@
   <span>Glisser : tourner l’objet · Molette ou pincement : zoomer · Clic droit : déplacer</span>
 </div>
 <div id="phoneGal" hidden aria-label="Pages du livre sur le téléphone"></div>
+<div id="scrPlayer" aria-label="Lecteur vidéo"></div>
+<div id="vModal" role="dialog" aria-modal="true" aria-label="Vidéo"><div class="box"><div class="bar"><span id="vmTitle"></span><button type="button" class="close" id="vmClose">Fermer ✕</button></div><div class="frame" id="vmFrame"></div><div class="nav" id="vmNav"></div></div></div>
 <a id="vidHit" hidden target="_blank" rel="noopener" aria-label="Ouvrir la vidéo sur YouTube" title="Ouvrir la vidéo sur YouTube"></a>
 <div id="toast" role="status"></div>
 <div id="hint" class="gone">Clique sur le rideau · Molette : zoomer · Glisser : se déplacer · ＋ : entrer dans la chambre</div>
@@ -559,13 +597,15 @@ window.MUSIC = (() => {
     const step = t => { const k = Math.min(1, (t - t0) / ms); a.volume = v0 + (v - v0) * k; if (k < 1) raf = requestAnimationFrame(step); else if (v === 0 && (muted || document.hidden)) a.pause(); };
     raf = requestAnimationFrame(step);
   }
-  const target = () => ducked ? DUCK : VOL;
+  let held = false;
+  const target = () => held ? 0 : ducked ? DUCK : VOL;
   function resume() { if (muted || !started) return; if (!a.src) a.src = window.MUSIC_URL || 'audio/ambiance.mp4'; a.play().then(() => fadeTo(target(), 4000)).catch(() => {}); }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); a.pause(); } else resume(); });
   return {
     get muted() { return muted; },
     start() { started = true; resume(); },   // appelé au clic « Explore ta chambre » (geste utilisateur : le navigateur autorise le son)
     duck(on) { ducked = on; if (!a.paused) fadeTo(target(), on ? 600 : 2000); },
+    hold(on) { if (held === on) return; held = on; if (!a.paused) fadeTo(target(), on ? 500 : 2500); },   // silence pendant une vidéo
     setMuted(m) { muted = m; try { localStorage.setItem('psn-music-off', m ? '1' : '0'); } catch (e) {} if (m) fadeTo(0, 500); else { started = true; resume(); } },
   };
 })();
@@ -989,7 +1029,7 @@ const STEPS = [
     body: ['L’idée d’une journée internationale des femmes naît en 1910, à Copenhague, lors d’une conférence de femmes socialistes, sur proposition de l’Allemande Clara Zetkin. La date du 8 mars s’impose après la grève des ouvrières de Petrograd, le 8 mars 1917.',
            'Cette journée est donc née des luttes des ouvrières pour de meilleures conditions de travail, des salaires plus justes et le droit de vote. L’ONU l’officialise en 1977, et la France en 1982.'],
     source: 'Vidéo YouTube : youtube.com/watch?v=Ff1Rq6mi3Lg',
-    links: [{ label: '▶ Voir la vidéo sur YouTube', href: 'https://www.youtube.com/watch?v=Ff1Rq6mi3Lg' }] },
+    screen: true, videos: [{ yt: 'Ff1Rq6mi3Lg', title: 'Histoire : le 8 mars, la journée internationale des droits des femmes' }] },
   { item: 'cidff', theme: 0,
     title: '3. Comment les droits des femmes ont-ils évolué en France ?',
     body: ['L’affiche du CIDFF retrace plus de deux siècles de conquêtes :',
@@ -1055,7 +1095,7 @@ const STEPS = [
            'Ces stéréotypes ont des effets mesurables. Selon l’Insee, à l’entrée en CP, les filles réussissent mieux que les garçons dans la plupart des compétences évaluées en mathématiques. Dès le CE1, la tendance s’inverse.',
            'Sensibiliser les enfants tôt, c’est leur apprendre qu’ils ont les mêmes capacités et peuvent faire les mêmes choix, sans être enfermés dans des rôles imposés.'],
     source: 'Vidéo YouTube « Les inégalités filles-garçons vues par les enfants » : youtube.com/watch?v=BX-HDkroLrs · Insee, « Inégalités femmes-hommes », 2026.',
-    links: [{ label: '▶ Voir la vidéo sur YouTube', href: 'https://www.youtube.com/watch?v=BX-HDkroLrs' }] },
+    videos: [{ yt: 'BX-HDkroLrs', title: 'Les inégalités filles-garçons vues par les enfants' }] },
   { item: 'crumple', theme: 3,
     title: '1. Qu’est-ce que le patriarcat et quelle place la société donne-t-elle aux femmes dans ce système ?',
     body: ['Le patriarcat est une organisation de la société dans laquelle les hommes détiennent l’essentiel du pouvoir, dans la famille, l’économie et la politique, tandis que les femmes sont placées en position de dépendance.',
@@ -1070,15 +1110,17 @@ const STEPS = [
            '• en 2024, l’Assemblée nationale ne compte que 36 % de femmes ;',
            '• 78 % des Français pensent que c’est aux hommes d’assurer la responsabilité financière de la famille.'],
     source: 'Vidéo TikTok du Monde (@lemondefr), 26 janvier 2024 : tiktok.com/@lemondefr/video/7328376632534682912 · Insee, 2026 · HCE, rapport annuel 2026.',
-    links: [{ label: '▶ Voir la vidéo sur TikTok', href: 'https://www.tiktok.com/@lemondefr/video/7328376632534682912' }] },
+    screen: true, videos: [{ tt: '7328376632534682912', title: 'C’est quoi le patriarcat ? · Le Monde', vertical: true },
+                           { yt: 'q-DjzP0hbVs', title: '1975 : Battez-vous votre femme ? · INA', tw: true },
+                           { yt: 'UsfxLX_PuHE', title: '1976 : Le regard des hommes sur le viol · INA', tw: true }] },
   { item: 'headphones', theme: 3,
     title: '3. Quel lien peut-on faire entre le patriarcat et les violences faites aux femmes ?',
     body: ['Contenu sensible : violences conjugales, propos sur le viol.',
            'Ces deux archives de l’INA montrent à quel point les violences faites aux femmes étaient banalisées il y a cinquante ans. En 1975, la télévision pose la question : « Battez-vous votre femme ? ». En 1976, elle recueille le regard des hommes sur le viol. Que ces questions soient posées ainsi, face caméra, montre combien ces violences semblaient ordinaires.',
            'C’est là le lien avec le patriarcat : quand une société place les hommes en position de pouvoir et les femmes en position de dépendance, les violences finissent par être tolérées, voire justifiées.'],
     source: 'INA, « 1975 : Battez-vous votre femme ? » : youtube.com/watch?v=q-DjzP0hbVs · INA, « 1976 : Le regard des hommes sur le viol » : youtube.com/watch?v=UsfxLX_PuHE',
-    links: [{ label: '▶ Vidéo 1 (YouTube)', href: 'https://www.youtube.com/watch?v=q-DjzP0hbVs' },
-            { label: '▶ Vidéo 2 (YouTube)', href: 'https://www.youtube.com/watch?v=UsfxLX_PuHE' }] },
+    videos: [{ yt: 'q-DjzP0hbVs', title: '1975 : Battez-vous votre femme ? · INA', tw: true },
+             { yt: 'UsfxLX_PuHE', title: '1976 : Le regard des hommes sur le viol · INA', tw: true }] },
   { item: 'sexbook', theme: 4,
     title: '1. Qu’est-ce que le sexisme ?',
     body: ['Le sexisme désigne les préjugés et les discriminations fondés sur le sexe. Comme l’explique Roxane de Pelet, il « ne se résume pas à quelques remarques ou idées reçues » : il « façonne des habitudes, des comportements et des inégalités » qui touchent l’école, la famille, le travail et le quotidien des jeunes.',
@@ -1878,7 +1920,8 @@ function openStep(i) {
     b.onclick = () => toggleBook(); under.push(b);
   }
   const help = document.createElement('span'); help.className = 'help';
-  help.textContent = it.href ? 'Cliquer sur l’objet pour l’ouvrir' : '';
+  help.textContent = st.videos ? (st.screen ? 'Cliquer sur l’écran pour lancer la vidéo' : 'Cliquer sur l’objet pour regarder la vidéo') : it.href ? 'Cliquer sur l’objet pour l’ouvrir' : '';
+  PLAYER.setup(i);
   const src = document.createElement('span'); src.className = 'src'; src.textContent = 'Source : ' + st.source;
   const row = document.createElement('div'); row.className = 'row'; row.append(...under);
   document.getElementById('objLinks').replaceChildren(...[help.textContent ? help : null, under.length ? row : null, src].filter(Boolean));
@@ -1893,9 +1936,90 @@ function openStep(i) {
     }
     document.getElementById('pBody').replaceChildren(...out); }
   document.getElementById('pSrc').textContent = '';
-  document.getElementById('pLinks').replaceChildren(...[...(st.links || []), ...(st.objLinks || [])].map(l => { const a = document.createElement('a'); a.href = l.href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = l.label; a.classList.add('invite'); a.addEventListener('click', () => a.classList.remove('invite')); return a; }));
+  document.getElementById('pLinks').replaceChildren(
+    ...(st.videos ? [(() => { const a = document.createElement('a'); a.href = '#'; a.textContent = st.videos.length > 1 ? '▶ Regarder les vidéos' : '▶ Regarder la vidéo'; a.classList.add('invite');
+                              a.addEventListener('click', e => { e.preventDefault(); a.classList.remove('invite'); PLAYER.play(0); }); return a; })()] : []),
+    ...[...(st.links || []), ...(st.objLinks || [])].map(l => { const a = document.createElement('a'); a.href = l.href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = l.label; a.classList.add('invite'); a.addEventListener('click', () => a.classList.remove('invite')); return a; }));
   document.getElementById('pNext').textContent = story.guided && i === STEPS.length - 1 ? 'Terminer le parcours' : 'Continuer';
 }
+// ---------- Vidéos lues dans le site (sans quitter l'expérience) ----------
+// objets à écran (PC, tablette) : le lecteur est calé sur l'écran 3D par une transformation projective (matrix3d) ;
+// sinon (peluche, écouteurs) : fenêtre au-dessus de la chambre. Avertissement avant les vidéos sensibles (tw).
+const PLAYER = (() => {
+  const el = document.getElementById('scrPlayer'), modal = document.getElementById('vModal');
+  let st = null, idx = 0, playing = false, ok = new Set(), W = 360, H = 240;
+  const src = v => v.tt ? `https://www.tiktok.com/player/v1/${v.tt}?autoplay=1&rel=0&music_info=0&description=1`
+                        : `https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=1&rel=0&playsinline=1&modestbranding=1`;
+  const iframe = v => { const f = document.createElement('iframe'); f.src = src(v); f.title = v.title; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; return f; };
+  function twCard(v, onGo, onSkip) {
+    const d = document.createElement('div'); d.className = 'tw';
+    d.innerHTML = '<strong>⚠ Contenu sensible</strong><p>Cette vidéo contient des propos sur les violences conjugales et sur le viol.</p><div></div>';
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'go'; go.textContent = 'Regarder';
+    go.onclick = e => { e.stopPropagation(); ok.add(v.yt || v.tt); onGo(); };
+    d.lastChild.append(go);
+    if (onSkip) { const sk = document.createElement('button'); sk.type = 'button'; sk.className = 'skip'; sk.textContent = 'Passer'; sk.onclick = e => { e.stopPropagation(); onSkip(); }; d.lastChild.append(sk); }
+    return d;
+  }
+  function started() { VOICE.stop(); MUSIC.hold(true); }
+  function renderScreen() {
+    const vs = st.videos, v = vs[idx], kids = [];
+    if (!playing) {
+      const p = document.createElement('div'); p.className = 'poster'; p.innerHTML = '<b>▶</b><span></span>'; p.lastChild.textContent = v.title;
+      p.onclick = () => play(idx); kids.push(p);
+    } else if (v.tw && !ok.has(v.yt || v.tt)) kids.push(twCard(v, renderScreen, vs.length > 1 ? () => go(idx + 1) : null));
+    else { kids.push(iframe(v)); started(); }
+    if (vs.length > 1) {
+      if (idx < vs.length - 1) { const n = document.createElement('button'); n.type = 'button'; n.className = 'sw next'; n.textContent = '›'; n.title = 'Vidéo suivante'; n.setAttribute('aria-label', 'Vidéo suivante'); n.onclick = e => { e.stopPropagation(); go(idx + 1); }; kids.push(n); }
+      if (idx > 0) { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw prev'; b.textContent = '‹'; b.title = 'Vidéo précédente'; b.setAttribute('aria-label', 'Vidéo précédente'); b.onclick = e => { e.stopPropagation(); go(idx - 1); }; kids.push(b); }
+      const d = document.createElement('div'); d.className = 'dots'; d.innerHTML = vs.map((_, k) => `<i class="${k === idx ? 'on' : ''}"></i>`).join(''); kids.push(d);
+    }
+    el.replaceChildren(...kids);
+  }
+  function renderModal() {
+    const vs = st.videos, v = vs[idx], fr = document.getElementById('vmFrame');
+    document.getElementById('vmTitle').textContent = v.title;
+    if (v.tw && !ok.has(v.yt || v.tt)) fr.replaceChildren(twCard(v, renderModal, null)); else { fr.replaceChildren(iframe(v)); started(); }
+    document.getElementById('vmNav').replaceChildren(...(vs.length > 1 ? vs.map((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `Vidéo ${k + 1}`; b.className = k === idx ? 'on' : ''; b.onclick = () => { idx = k; renderModal(); }; return b; }) : []));
+  }
+  function go(k) { idx = (k + st.videos.length) % st.videos.length; playing = true; renderScreen(); }
+  function play(k) {
+    if (!st) return; idx = k; playing = true;
+    if (st.screen) renderScreen(); else { renderModal(); modal.classList.add('on'); document.getElementById('vmClose').focus({ preventScroll: true }); }
+  }
+  function closeModal() { modal.classList.remove('on'); document.getElementById('vmFrame').replaceChildren(); MUSIC.hold(false); }
+  document.getElementById('vmClose').onclick = closeModal;
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('on')) { e.stopPropagation(); closeModal(); } }, true);
+  // transformation projective : rectangle W×H → quadrilatère (coins écran TL, TR, BR, BL)
+  function quad(p) {
+    const [p0, p1, p2, p3] = p, dx1 = p1[0] - p2[0], dx2 = p3[0] - p2[0], dx3 = p0[0] - p1[0] + p2[0] - p3[0], dy1 = p1[1] - p2[1], dy2 = p3[1] - p2[1], dy3 = p0[1] - p1[1] + p2[1] - p3[1];
+    const den = dx1 * dy2 - dx2 * dy1, g = (dx3 * dy2 - dx2 * dy3) / den, h = (dx1 * dy3 - dx3 * dy1) / den;
+    const a = p1[0] - p0[0] + g * p1[0], b = p3[0] - p0[0] + h * p3[0], d = p1[1] - p0[1] + g * p1[1], e = p3[1] - p0[1] + h * p3[1];
+    return `matrix3d(${a / W},${d / W},0,${g / W},${b / H},${e / H},0,${h / H},0,0,1,0,${p0[0]},${p0[1]},0,1)`;
+  }
+  return {
+    setup(i) {
+      st = STEPS[i]; idx = 0; playing = false;
+      if (!st.videos || !st.screen) { el.classList.remove('on'); el.replaceChildren(); return; }
+      const it = story.items[i], pos = it.plane.geometry.attributes.position;
+      const w = V3().fromBufferAttribute(pos, 0).distanceTo(V3().fromBufferAttribute(pos, 1)), h = V3().fromBufferAttribute(pos, 0).distanceTo(V3().fromBufferAttribute(pos, 2));
+      W = 360; H = Math.round(W * h / w); Object.assign(el.style, { width: W + 'px', height: H + 'px' });
+      renderScreen();
+    },
+    play,
+    stop() { st = null; playing = false; el.classList.remove('on'); el.replaceChildren(); if (modal.classList.contains('on')) closeModal(); MUSIC.hold(false); },
+    place(it, f) {
+      if (!st || !st.screen || f.dir !== 1 || f.t < 0.85 || !it.plane) { el.classList.remove('on'); return; }
+      const pos = it.plane.geometry.attributes.position, pts = [0, 1, 3, 2].map(k => {
+        const q = it.plane.localToWorld(V3().fromBufferAttribute(pos, k)).project(cam); return [(q.x + 1) / 2 * innerWidth, (1 - q.y) / 2 * innerHeight];
+      });
+      const area = (pts[1][0] - pts[0][0]) * (pts[3][1] - pts[0][1]) - (pts[1][1] - pts[0][1]) * (pts[3][0] - pts[0][0]);
+      if (area <= 40) { el.classList.remove('on'); return; }   // écran vu de dos ou de profil
+      el.style.transform = quad(pts); el.classList.add('on');
+    },
+  };
+})();
+
 // zoom et déplacement pour lire les détails (molette / pincement / boutons ; glisser pour déplacer)
 function zoomFocus(k) {
   const f = story.focus; if (!f || f.dir !== 1) return;
@@ -1920,11 +2044,11 @@ document.getElementById('zReset').onclick = () => { const f = story.focus; if (f
   vh.addEventListener('pointerdown', e => { st = [e.clientX, e.clientY]; moved = false; vh.setPointerCapture(e.pointerId); });
   vh.addEventListener('pointermove', e => { if (!st) return; const dx = e.clientX - st[0], dy = e.clientY - st[1]; if (Math.hypot(dx, dy) > 4) moved = true; if (moved) { spinFocus(dx, dy); st = [e.clientX, e.clientY]; } });
   vh.addEventListener('pointerup', () => { st = null; });
-  vh.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } });
+  vh.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; return; } const f = story.focus; if (f && STEPS[f.i].videos) { e.preventDefault(); PLAYER.play(0); } });
   vh.addEventListener('dragstart', e => e.preventDefault());
 }
 document.getElementById('vidHit').addEventListener('wheel', e => { e.preventDefault(); zoomFocus(Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
-function closeStep() { if (document.getElementById('pNext').disabled) return; if (story.focus && story.focus.dir === 1) { story.focus.dir = -1; VOICE.stop(); document.getElementById('panel').classList.remove('on'); document.getElementById('objLinks').classList.remove('on'); document.getElementById('vidHit').hidden = true; document.getElementById('phoneGal').hidden = true; } }
+function closeStep() { if (document.getElementById('pNext').disabled) return; if (story.focus && story.focus.dir === 1) { story.focus.dir = -1; VOICE.stop(); document.getElementById('panel').classList.remove('on'); document.getElementById('objLinks').classList.remove('on'); document.getElementById('vidHit').hidden = true; document.getElementById('phoneGal').hidden = true; PLAYER.stop(); } }
 function toggleBook() {
   const f = story.focus; if (!f || f.dir !== 1 || !story.items[f.i].manualOpen) return;
   f.moT = f.moT ? 0 : 1;
@@ -2014,15 +2138,16 @@ function updateStory(dt) {
     pg.hidden = false;
   } else if (!pg.hidden && (f.dir === -1 || !STEPS[f.i].gallery)) pg.hidden = true;
   // zone cliquable par-dessus la vidéo : un vrai lien qui ouvre YouTube
+  PLAYER.place(it, f);
   const vh = document.getElementById('vidHit');
-  if (it.href && f.dir === 1 && f.t > 0.7) {
+  if (it.href && !STEPS[f.i].screen && f.dir === 1 && f.t > 0.7) {
     const box = new THREE.Box3().setFromObject(it.plane || it.group), xs = [], ys = [];
     for (let k = 0; k < 8; k++) {
       const p = V3(k & 1 ? box.max.x : box.min.x, k & 2 ? box.max.y : box.min.y, k & 4 ? box.max.z : box.min.z).project(cam);
       xs.push((p.x + 1) / 2 * innerWidth); ys.push((1 - p.y) / 2 * innerHeight);
     }
     Object.assign(vh.style, { left: Math.min(...xs) + 'px', top: Math.min(...ys) + 'px', width: (Math.max(...xs) - Math.min(...xs)) + 'px', height: (Math.max(...ys) - Math.min(...ys)) + 'px' });
-    vh.href = it.href; vh.hidden = false;
+    if (STEPS[f.i].videos) vh.removeAttribute('href'); else vh.href = it.href; vh.hidden = false;
   } else vh.hidden = true;
   if (f.dir === 1 && f.t > 0.75) {
     const up = V3(0, 1, 0).applyQuaternion(cam.quaternion);
