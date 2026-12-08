@@ -135,17 +135,20 @@
   @media (prefers-reduced-motion: reduce) { #ui button.walk.blink { animation:none; box-shadow:0 0 22px #f3c98b; } }
   /* --- panneau d'un élément de recherche --- */
   #panel { position:fixed; z-index:10; top:0; right:0; bottom:0; width:min(440px, 42vw); box-sizing:border-box; padding:max(28px, env(safe-area-inset-top, 0px)) max(28px, env(safe-area-inset-right, 0px)) 28px 32px;
-           display:flex; flex-direction:column; justify-content:flex-start; gap:16px; background:linear-gradient(90deg, #140d1c00, #140d1ce6 18%, #140d1cf5); font-family:var(--text);
+           display:flex; flex-direction:column; justify-content:flex-start; gap:16px; background:#140d1cf7; box-shadow:-40px 0 60px -10px #140d1ccc; font-family:var(--text);
            opacity:0; transform:translateX(24px); pointer-events:none; transition:opacity .6s, transform .6s; }
   #panel.on { opacity:1; transform:none; pointer-events:auto; }
   #panel .tag { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); font-weight:600; }
   #panel h3 { font-family:var(--display); font-weight:600; font-size:clamp(22px, 2.4vw, 30px); line-height:1.2; margin:0; color:#fff4f7; text-wrap:balance; }
-  #panel .body { display:flex; flex-direction:column; gap:12px; overflow-y:auto; min-height:0; flex:0 1 auto; padding-right:4px; }
+  #panel .body { display:flex; flex-direction:column; gap:12px; overflow-y:scroll; min-height:0; flex:0 1 auto; padding-right:10px; padding-bottom:14px; border-bottom:1px solid #ffffff2e; }   /* barre ::-webkit-scrollbar ci-dessous : toujours visible (pas la barre « flottante » de macOS) */
+  #panel .body::-webkit-scrollbar { width:6px; -webkit-appearance:none; } #panel .body::-webkit-scrollbar-track { background:#ffffff14; border-radius:3px; }
+  #panel .body::-webkit-scrollbar-thumb { background:#f3c98bcc; border-radius:3px; }
   #panel .body:empty { display:none; }
   #panel .body p { margin:0; font-size:16px; line-height:1.65; color:#ecd7e1; max-width:60ch; }
   #panel .body ul { margin:0; padding-left:1.2em; display:flex; flex-direction:column; gap:6px; max-width:60ch; }
   #panel .body li { font-size:16px; line-height:1.55; color:#ecd7e1; }
   #panel .body b { color:#fff4f7; font-weight:700; }
+  @supports not selector(::-webkit-scrollbar) { #panel .body { scrollbar-width:thin; scrollbar-color:#f3c98b #ffffff1a; } }
   #panel .body li::marker { color:var(--gold, #f3c98b); }
   #panel .theme { position:absolute; top:max(22px, env(safe-area-inset-top, 0px)); right:max(24px, env(safe-area-inset-right, 0px)); margin:0; max-width:75%; text-align:right; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:600; }
   #panel .links { display:flex; flex-wrap:wrap; gap:8px; }
@@ -1168,8 +1171,9 @@ const STEPS = [
            '• 2021 : la PMA est ouverte aux couples de femmes et aux femmes seules, une aide universelle d’urgence est créée pour les victimes de violences conjugales, et le congé paternité passe de 14 à 28 jours ;',
            '• 2024 : l’IVG est inscrite dans la Constitution, et des pôles spécialisés dans les violences intrafamiliales sont créés dans les tribunaux ;',
            '• 2025 : la notion de non-consentement entre dans la définition pénale du viol et des agressions sexuelles.',
-           'Plus on avance dans le temps, plus les dates se rapprochent : les droits progressent de plus en plus vite. Mais beaucoup des dates récentes parlent des violences, ce qui montre que la protection des femmes est encore en train de se construire.'],
-    source: 'Affiche « L’évolution des droits des femmes en France », FNCIDFF (Centre d’information sur les droits des femmes et des familles), 2025.' },
+           'Plus on avance dans le temps, plus les dates se rapprochent : les droits progressent de plus en plus vite. Mais beaucoup des dates récentes parlent des violences, ce qui montre que la protection des femmes est encore en train de se construire.',
+           'Et aujourd’hui encore, certains droits acquis sont bafoués. Par exemple, le Code civil impose aux époux une « communauté de vie » (article 215), que des juges ont longtemps interprétée comme une obligation pour la femme de partager le lit de son mari : le « devoir conjugal ». En janvier 2025, la Cour européenne des droits de l’homme a condamné la France pour avoir reproché à une femme d’avoir refusé des relations sexuelles à son mari. Une femme ne doit rien à son mari : sans consentement, c’est un viol.'],
+    source: 'Affiche « L’évolution des droits des femmes en France », FNCIDFF (Centre d’information sur les droits des femmes et des familles), 2025 · Cour européenne des droits de l’homme, arrêt H.W. c. France, 23 janvier 2025 · Code civil, article 215.' },
   { item: 'hdf', theme: 1,
     title: '1. Comment le féminisme est-il né et comment a-t-il évolué au fil de l’histoire ?',
     body: ['La BD Histoire de France au féminin raconte l’histoire des femmes en France, du Moyen Âge à aujourd’hui. C’est une grand-mère qui l’explique à deux jeunes filles, ce qui rend l’histoire facile à suivre.',
