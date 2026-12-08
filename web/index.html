@@ -2004,7 +2004,7 @@ function fade(mid) {
   if (reduceMotion) { mid(); return; }
   f.classList.add('on'); setTimeout(() => { mid(); setTimeout(() => f.classList.remove('on'), 60); }, 230);
 }
-const WALK_START = { pos: new THREE.Vector3(0.75, 1.95, 0.9), look: new THREE.Vector3(-0.8, 1.15, -0.9) };   // yeux d'une femme de 1,65 m (maquette ≈ ×1,28)
+const WALK_START = { pos: new THREE.Vector3(1.2, 1.95, 1.75), look: new THREE.Vector3(-0.9, 1.1, -0.9) };   // yeux d'une femme de 1,65 m (maquette ≈ ×1,28)
 // aide des commandes : visible au plus 15 s au début, ensuite seulement dans le « ? »
 let helpDeadline = 0;
 function showHelp() {
