@@ -1230,7 +1230,7 @@ const STEPS = [
            '• la misogynie correspond au mépris, à l’hostilité ou aux sentiments négatifs envers les femmes ;',
            '• le machisme repose sur l’idée que les hommes seraient supérieurs aux femmes et devraient avoir une place dominante.',
            'Le Haut Conseil à l’Égalité distingue aussi deux formes de sexisme. Le sexisme hostile rejette et rabaisse ouvertement les femmes : il concerne 17 % des personnes de 15 ans et plus en France, soit près de 10 millions de personnes, 23 % des hommes et 12 % des femmes. Le sexisme paternaliste est plus discret : il se présente comme de la protection, mais il enferme les femmes dans une image de personnes fragiles. Il concerne 23 % de la population.'],
-    source: 'Roxane de Pelet, Comprendre le sexisme. Le reconnaître, l’expliquer, le combattre, Nane Éditions · Mes notes personnelles (carnet de recherche) · HCE, Rapport annuel 2026.' },
+    source: 'Roxane de Pelet, Comprendre le sexisme. Le reconnaître, l’expliquer, le combattre, Nane Éditions · HCE, Rapport annuel 2026.' },
   { item: 'lettre', theme: 4,
     title: '3. Quelles peuvent être les conséquences du sexisme ?',
     body: ['Le rapport 2026 du Haut Conseil à l’Égalité montre que le sexisme a des conséquences bien réelles. 84 % des femmes ont déjà vécu au moins une situation sexiste :',
@@ -1514,7 +1514,7 @@ function makePhone() {
           g.fillStyle = '#1c1c1e'; g.textAlign = 'left'; g.font = `400 15px ${SF}`;
           g.fillText('J’ai pensé à toi pour ton projet 💜', 28, 200); g.fillText('je t’envoie cette référence 📚', 28, 221);
           if (cover) { const iw = 230, ih = iw * cover.height / cover.width, y = 250; g.save(); rr(g, 14, y, iw, ih, 16); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(cover, 14, y, iw, ih); g.restore();
-            if (liked) { g.fillStyle = '#fff'; g.beginPath(); g.arc(14 + iw - 4, y + 4, 19, 0, 7); g.fill(); g.fillStyle = '#e9e9eb'; g.beginPath(); g.arc(14 + iw - 4, y + 4, 16, 0, 7); g.fill(); heart(14 + iw - 4, y + 5, 9); }
+            if (liked) { const hx = 14 + iw - 10, hy = y + ih - 10; g.fillStyle = '#fff'; g.beginPath(); g.arc(hx, hy, 34, 0, 7); g.fill(); g.fillStyle = '#e9e9eb'; g.beginPath(); g.arc(hx, hy, 30, 0, 7); g.fill(); heart(hx, hy + 3, 18); }   // gros like en bas à droite
             g.fillStyle = '#8e8e93'; g.font = `400 12px ${SF}`; g.fillText('Touche la photo pour l’agrandir · double-touche pour liker', 16, y + ih + 22); }
           g.fillStyle = '#f6f6f8'; g.fillRect(0, h - 84, w, 84); g.strokeStyle = '#c7c7cc'; g.lineWidth = 1.5; rr(g, 52, h - 72, w - 70, 34, 17); g.stroke();
           g.fillStyle = '#c7c7cc'; g.font = `400 14px ${SF}`; g.fillText('iMessage', 66, h - 50);
@@ -1522,7 +1522,7 @@ function makePhone() {
         } else {   // photo en plein écran
           g.fillStyle = '#000'; g.fillRect(0, 0, w, h); status(true);
           if (cover) { const k = Math.min(w / cover.width, (h - 140) / cover.height), iw = cover.width * k, ih = cover.height * k; g.imageSmoothingQuality = 'high'; g.drawImage(cover, (w - iw) / 2, (h - ih) / 2, iw, ih);
-            if (liked) heart(w / 2, h / 2 + ih / 2 + 34, 16); }
+            if (liked) { const hx = (w + iw) / 2 - 30, hy = (h + ih) / 2 - 30; g.fillStyle = '#ffffffee'; g.beginPath(); g.arc(hx, hy, 42, 0, 7); g.fill(); heart(hx, hy + 4, 24); } }
           g.fillStyle = '#ffffffcc'; rr(g, w / 2 - 66, h - 18, 132, 5, 3); g.fill();
         }
         g.restore(); t.needsUpdate = true;
@@ -1759,7 +1759,7 @@ function makeBoardCards() {
       const paint = imgs => { g.clearRect(0, 0, w, h); Z.draw(g, w, h, imgs); t.needsUpdate = true; };
       Promise.all(Z.imgs.map(loadImg)).then(imgs => { paint(imgs); document.fonts?.ready.then(() => paint(imgs)); });
     });
-    const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.9, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.32, envMapIntensity: ENV });
+    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, color: 0xe6e1dc });   // mat : ni reflet ni brillance, toujours lisible
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(Z.w, Z.h), mat);
     const group = new THREE.Group(); group.add(plane);
     group.position.set(X, Z.y, Z.z); group.rotation.set(0, -Math.PI / 2, 0);
@@ -2237,11 +2237,16 @@ function openStep(i) {
     }
     document.getElementById('pBody').replaceChildren(...out); }
   { const ps = document.getElementById('pSrc'); ps.replaceChildren(); ps.open = false;
-    const h = document.createElement('summary'); h.textContent = `Sources (${st.source.split(' · ').length + (st.videos || []).length})`; ps.append(h);
+    // une source qui a déjà son bouton (vidéo, données, PDF, site) n'est pas répétée ici
+    const hrefs = [...(st.links || []), ...(st.objLinks || [])].map(l => l.href).join(' ');
+    const covered = [[/insee\.fr/, /Insee/], [/un\.org/, /Nations unies/], [/rapport_hce/, /Haut Conseil|HCE/], [/Guide-Acteurs/, /Guide « Lutter/], [/harcelement-depliant/, /Dépliant/],
+                     [/lescolleuses/, /Les Colleuses/], [/osezlefeminisme/, /Osez le/], [/noustoutes/, /NousToutes/], [/metoo/, /MeToo/]].filter(([h]) => h.test(hrefs)).map(([, r]) => r);
+    if (st.videos) covered.push(/Vidéo YouTube|Vidéo TikTok|^INA/);
+    const parts = st.source.split(' · ').map(x => x.trim()).filter(x => x && !covered.some(r => r.test(x)));
+    const h = document.createElement('summary'); h.textContent = `Sources (${parts.length})`; ps.append(h);
     const ul = document.createElement('ul');
-    for (const part of st.source.split(' · ')) { const li = document.createElement('li'); li.textContent = part; ul.append(li); }
-    for (const v of st.videos || []) { const li = document.createElement('li'); li.textContent = `Vidéo : « ${v.title} » — ${v.tt ? 'tiktok.com/@lemondefr/video/' + v.tt : 'youtube.com/watch?v=' + v.yt}`; ul.append(li); }
-    ps.append(ul); }
+    for (const part of parts) { const li = document.createElement('li'); li.textContent = part; ul.append(li); }
+    ps.append(ul); ps.hidden = !parts.length; }
   document.getElementById('pLinks').replaceChildren(
     ...(st.videos ? [(() => { const a = document.createElement('a'); a.href = '#'; a.textContent = st.listen ? '▶ Voir toute la vidéo' : st.videos.length > 1 ? '▶ Regarder les vidéos' : '▶ Regarder la vidéo'; a.classList.add('invite');
                               a.addEventListener('click', e => { e.preventDefault(); a.classList.remove('invite'); PLAYER.play(0); }); return a; })()] : []),
@@ -2256,7 +2261,8 @@ const PLAYER = (() => {
   let st = null, idx = 0, playing = false, ok = new Set(), W = 360, H = 240, slide = 0;
   const src = v => v.tt ? `https://www.tiktok.com/player/v1/${v.tt}?autoplay=1&muted=0&volume_control=1&rel=0&music_info=0&description=1`
                         : `https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=1&mute=0&rel=0&playsinline=1&modestbranding=1`;
-  const iframe = v => { const f = document.createElement('iframe'); f.src = src(v); f.title = v.title; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; return f; };
+  const iframe = v => { const f = document.createElement('iframe'); f.src = src(v);
+    if (v.tt) f.addEventListener('load', () => { for (const ms of [400, 1200, 2500, 4000]) setTimeout(() => { for (const type of ['unMute', 'play']) f.contentWindow?.postMessage({ type, value: undefined, 'x-tiktok-player': true }, '*'); }, ms); }); f.title = v.title; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; return f; };
   function twCard(v, onGo, onSkip) {
     const d = document.createElement('div'); d.className = 'tw';
     d.innerHTML = '<strong>⚠ Contenu sensible</strong><p>Cette vidéo contient des propos sur les violences conjugales et sur le viol.</p><div></div>';
@@ -2404,8 +2410,8 @@ function stepDone(i) {
     hideHint(); document.getElementById('walk').classList.add('blink'); story.ended = true;
     if (fp.on && story.seated) {   // encore assis : on quitte le tableau des yeux et on regarde la chambre (le bureau)…
       const d = V3(-1.6, 1.0, 0.9).sub(fp.pos).normalize(), ty = Math.atan2(d.x, d.z);
-      fp.tyaw = fp.yaw + Math.atan2(Math.sin(ty - fp.yaw), Math.cos(ty - fp.yaw)); fp.tpitch = Math.asin(d.y);
-      setTimeout(() => { if (fp.on && !fp.back) { fp.goal.y = WALK_START.pos.y; fp.goal.x -= 0.3; clampGoal(); } }, 2200);   // … puis on se relève
+      fp.tyaw = fp.yaw + Math.atan2(Math.sin(ty - fp.yaw), Math.cos(ty - fp.yaw)); fp.tpitch = Math.asin(d.y); fp.slowTurn = true;   // comme si on tournait la tête
+      setTimeout(() => { if (fp.on && !fp.back) { fp.standUp = true; fp.goal.y = WALK_START.pos.y; fp.goal.x -= 0.3; clampGoal(); setTimeout(() => { fp.standUp = false; }, 900); } }, 2600);   // … puis on se relève, vite
     }
     if (!fp.on) showEndMsg();
     return;
@@ -2606,10 +2612,10 @@ function exitInside() {
 function showEndMsg() {   // la phrase s'écrit petit à petit, lettre par lettre
   const box = document.getElementById('endMsg'), p = box.querySelector('p'), txt = 'S’informer, c’est le début pour s’émanciper et agir.';
   if (!box.hidden) return;
-  p.replaceChildren(...[...txt].map((ch, k) => { const sp = document.createElement('span'); sp.textContent = ch; sp.style.animationDelay = (0.6 + k * 0.06) + 's'; return sp; }));
+  p.replaceChildren(...[...txt].map((ch, k) => { const sp = document.createElement('span'); sp.textContent = ch; sp.style.animationDelay = (0.3 + k * 0.042) + 's'; return sp; }));
   p.setAttribute('aria-label', txt); box.hidden = false;
 }
-document.getElementById('walk').onclick = e => { e.currentTarget.classList.remove('blink'); if (fp.on) { exitInside(); if (story.ended) setTimeout(showEndMsg, 1800); } else walkIn(); };
+document.getElementById('walk').onclick = e => { e.currentTarget.classList.remove('blink'); if (fp.on) { exitInside(); if (story.ended) setTimeout(showEndMsg, 1200); } else walkIn(); };
 function clampGoal() {
   const g = fp.goal;
   g.x = clamp(g.x, -1.95, 1.95); g.y = clamp(g.y, 0.3, 2.6);
@@ -2753,8 +2759,9 @@ renderer.setAnimationLoop(() => {
       fp.tyaw = fp.yaw + Math.atan2(Math.sin(ty - fp.yaw), Math.cos(ty - fp.yaw));
       fp.tpitch = Math.asin(d0.y);
     }
-    fp.pos.lerp(fp.goal, reduceMotion ? 1 : Math.min(1, dt * (fp.back ? 2.6 : 7)));
-    const kl = reduceMotion ? 1 : Math.min(1, dt * 12);
+    fp.pos.lerp(fp.goal, reduceMotion ? 1 : Math.min(1, dt * (fp.back ? 2.6 : fp.standUp ? 11 : 7)));
+    const kl = reduceMotion ? 1 : Math.min(1, dt * (fp.slowTurn ? 1.6 : 12));
+    if (fp.slowTurn && Math.abs(fp.tyaw - fp.yaw) < 0.02) fp.slowTurn = false;
     fp.yaw += (fp.tyaw - fp.yaw) * kl; fp.pitch += (fp.tpitch - fp.pitch) * kl;
     cam.position.copy(fp.pos); cam.lookAt(fp.pos.clone().add(dirOf(fp.yaw, fp.pitch)));
     if (dazeT0 > 0 && !reduceMotion) {   // tête qui tourne : roulis qui s'amortit
