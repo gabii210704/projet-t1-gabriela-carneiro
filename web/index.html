@@ -2143,6 +2143,7 @@ function anchorOf(it) { return it.rest.pos.clone().add((it.anchor || V3(0, 0, 0)
 const CURTAIN_SPOT = V3(0.15, 0.85, -2.05);   // devant le rideau, à hauteur de main
 const SEAT = { pos: V3(1.25, 1.32, -0.95), look: V3(1.55, 1.3, 2.15), spot: V3(1.42, 0.75, -1.08) };   // assis dans le fauteuil, face au tableau
 const needSeat = () => { const it = story.guided ? story.items[story.step] : null; return !!(it && it.board && !(fp.on && story.seated)); };
+const seatable = () => { const it = story.guided ? story.items[story.step] : null; return !!(it && it.board); };
 const needCurtain = () => { const it = story.guided ? story.items[story.step] : null; return !!(it && it.alcove && !curtain.target); };
 function placeSparkles() {
   const it = story.guided ? story.items[story.step] : null;
@@ -2558,8 +2559,9 @@ function pick(e) {   // renvoie 'curtain', 'laptop', 'story' ou null (objet le p
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, cam);
   const storyMeshes = storyClickable();
-  const hit = ray.intersectObjects([...storyMeshes, ...curtains, ...laptopParts, ...(story.guided && needSeat() ? [seatHit] : [])], false)[0];
+  const hits = ray.intersectObjects([...storyMeshes, ...curtains, ...laptopParts, ...(seatable() ? [seatHit] : [])], false), hit = hits[0];
   if (!hit) return null;
+  if (needSeat() && hits.some(h => h.object === seatHit) && !hits.some(h => h.object.userData.step >= story.step && storyMeshes.includes(h.object) && h.distance < hit.distance + 0.01 && h.object !== seatHit && story.items[h.object.userData.step]?.board)) return 'seat';
   if (hit.object === seatHit) return 'seat';
   if (storyMeshes.includes(hit.object)) return 'story:' + hit.object.userData.step;
   if (laptopParts.includes(hit.object)) return story.guided ? null : 'laptop';
@@ -2621,7 +2623,8 @@ let dazeT0 = -1;
 function sitDown() {   // on s'assoit dans le fauteuil, face au tableau des violences
   if (story.focus) return;
   const go = () => { fp.entering = false; const d = SEAT.look.clone().sub(SEAT.pos).normalize();
-    fp.pos.copy(SEAT.pos).setY(WALK_START.pos.y); fp.goal.copy(SEAT.pos); fp.sitting = true; setTimeout(() => { fp.sitting = false; }, 1600);   // on descend doucement dans le fauteuil fp.yaw = fp.tyaw = Math.atan2(d.x, d.z); fp.pitch = fp.tpitch = Math.asin(d.y);
+    fp.pos.copy(SEAT.pos).setY(WALK_START.pos.y); fp.goal.copy(SEAT.pos); fp.sitting = true; setTimeout(() => { fp.sitting = false; }, 1600);   // on descend doucement dans le fauteuil
+    fp.yaw = fp.tyaw = Math.atan2(d.x, d.z); fp.pitch = fp.tpitch = Math.asin(d.y); fp.slowTurn = false;   // quelle que soit la vue avant : face à la porte
     cam.fov = innerWidth < innerHeight ? 72 : 62; cam.updateProjectionMatrix(); story.seated = true; placeSparkles();
     const dz = document.getElementById('daze'); dz.classList.remove('on'); void dz.offsetWidth; dz.classList.add('on'); dazeT0 = performance.now(); };
   if (!fp.on) {
