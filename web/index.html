@@ -1412,7 +1412,7 @@ function makePhone() {
           g.fillStyle = '#1c1c1e'; g.textAlign = 'left'; g.font = `400 15px ${SF}`;
           g.fillText('J’ai pensé à toi pour ton projet 💜', 28, 186); g.fillText('je t’envoie cette référence 📚', 28, 207);
           if (cover) { const iw = 220, ih = iw * cover.height / cover.width, y = 236; g.save(); rr(g, 14, y, iw, ih, 16); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(cover, 14, y, iw, ih); g.restore();
-            g.fillStyle = '#e9e9eb'; rr(g, 14, y + ih + 10, 170, 38, 18); g.fill(); g.fillStyle = '#1c1c1e'; g.fillText('Tu vas adorer 😘', 28, y + ih + 34); }
+          }
           g.fillStyle = '#f6f6f8'; g.fillRect(0, h - 74, w, 74); g.strokeStyle = '#c7c7cc'; g.lineWidth = 1.5; rr(g, 52, h - 62, w - 70, 34, 17); g.stroke();
           g.fillStyle = '#c7c7cc'; g.font = `400 14px ${SF}`; g.fillText('iMessage', 66, h - 40);
         }
@@ -1430,28 +1430,63 @@ function makePhone() {
 }
 // 8. petite balance dorée sur l'étagère (données Insee)
 function makeScale() {
+  // la balance PENCHE (côté « Hommes » plus bas) : l'égalité n'est pas atteinte ; en gros plan elle oscille puis retombe (« tonk »)
   const gold = new THREE.MeshStandardMaterial({ color: 0xe0a640, metalness: 0.75, roughness: 0.32, emissive: 0xe0a640, emissiveIntensity: 0, envMapIntensity: 0.5 });
   const group = new THREE.Group(), meshes = [];
-  const add = (geo, x, y, z, rz = 0) => { const m = new THREE.Mesh(geo, gold); m.position.set(x, y, z); m.rotation.z = rz; m.castShadow = m.receiveShadow = true; group.add(m); meshes.push(m); return m; };
-  add(new THREE.BoxGeometry(0.11, 0.012, 0.05), 0, 0.006, 0);                  // socle
-  add(new THREE.BoxGeometry(0.04, 0.03, 0.03), 0, 0.027, 0);                    // pied
-  add(new THREE.CylinderGeometry(0.006, 0.006, 0.16, 12), 0, 0.12, 0);          // colonne
-  add(new THREE.SphereGeometry(0.014, 16, 12), 0, 0.207, 0);                    // pommeau
+  const add = (parent, geo, x, y, z, mat = gold) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); meshes.push(m); return m; };
+  add(group, new THREE.BoxGeometry(0.11, 0.012, 0.05), 0, 0.006, 0);                  // socle
+  add(group, new THREE.BoxGeometry(0.04, 0.03, 0.03), 0, 0.027, 0);                    // pied
+  add(group, new THREE.CylinderGeometry(0.006, 0.006, 0.16, 12), 0, 0.12, 0);          // colonne
+  add(group, new THREE.SphereGeometry(0.014, 16, 12), 0, 0.207, 0);                    // pommeau
+  const arm = new THREE.Group(); arm.position.set(0, 0.183, 0); group.add(arm);       // fléau qui pivote
   const beam = new THREE.TorusGeometry(0.16, 0.004, 8, 40, 0.75); beam.rotateZ(Math.PI / 2 - 0.375);
-  add(beam, 0, 0.035, 0);                                                        // fléau légèrement arqué
-  for (const sx of [-1, 1]) {
-    const hx = sx * 0.059, hy = 0.183;
+  add(arm, beam, 0, 0.035 - 0.183, 0);
+  const label = (txt, num) => {   // étiquette recto/verso sous le plateau
+    const tex = canvasTex(256, 150, g => {
+      g.fillStyle = '#fbf3e4'; rr(g, 4, 4, 248, 142, 18); g.fill(); g.strokeStyle = '#b07a2a'; g.lineWidth = 4; g.stroke();
+      g.fillStyle = '#3a2410'; g.textAlign = 'center'; g.font = `700 40px ${FONT}`; g.fillText(txt, 128, num ? 54 : 88);
+      if (num) { g.fillStyle = '#b3261e'; g.font = `800 40px ${FONT}`; g.fillText(num, 128, 106); g.fillStyle = '#6b4a2a'; g.font = `600 17px ${FONT}`; g.fillText('de revenu salarial', 128, 132); }
+    });
+    const m = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide });
+    const q = new THREE.Group();
+    for (const ry of [0, Math.PI]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.029), m); pl.rotation.y = ry; pl.position.z = ry ? -0.0005 : 0.0005; q.add(pl); meshes.push(pl); }
+    return q;
+  };
+  const sides = [];
+  for (const [sx, txt, num] of [[-1, 'Femmes', '−21,8 %'], [1, 'Hommes', '']]) {
+    const side = new THREE.Group(); side.position.set(sx * 0.059, 0, 0); arm.add(side); sides.push(side);
     for (const dz of [-0.018, 0.018]) {
-      const len = 0.09, cord = new THREE.CylinderGeometry(0.0012, 0.0012, len, 6);
-      const c = add(cord, hx, hy - len / 2, dz / 2); c.rotation.x = -Math.atan2(dz, len);   // cordes réunies au bout du fléau, écartées sur le plateau
+      const len = 0.09, c = add(side, new THREE.CylinderGeometry(0.0012, 0.0012, len, 6), 0, -len / 2, dz / 2); c.rotation.x = -Math.atan2(dz, len);
     }
-    const pan = new THREE.CylinderGeometry(0.03, 0.022, 0.01, 24);
-    add(pan, hx, hy - 0.095, 0);                                                   // plateau
+    add(side, new THREE.CylinderGeometry(0.03, 0.022, 0.01, 24), 0, -0.095, 0);       // plateau
+    const l = label(txt, num); l.position.set(0, -0.122, 0); side.add(l);
   }
+  const TILT = -0.22;   // côté « Hommes » (x > 0) plus lourd, donc plus bas
+  const setTilt = a => { arm.rotation.z = a; for (const sd of sides) sd.rotation.z = -a; };   // les plateaux restent à la verticale
+  setTilt(TILT);
   group.position.set(-2.09, surfaceY(-2.09, 0.25, 1.98, 2.3), 0.25); group.rotation.y = Math.PI / 2;
   scene.add(group);
-  return freeze({ id: 'scale', group, meshes, mats: [gold], setOpen: () => {}, href: 'https://www.insee.fr/fr/statistiques/8996936',
-                  size: { w: 0.16, h: 0.22 }, basis: 'up', offset: () => V3(0, 0.11, 0), anchor: V3(0, 0.02, 0), glowAmt: 0.35 });
+  let t0 = -1, tonked = false;
+  const tonk = () => {   // petit choc de bois/métal (Web Audio)
+    if (VOICE.muted) return;
+    try {
+      const ac = tonk.ac || (tonk.ac = new (window.AudioContext || window.webkitAudioContext)()), now = ac.currentTime;
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(210, now); o.frequency.exponentialRampToValueAtTime(120, now + 0.18);
+      g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.35, now + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+      o.connect(g).connect(ac.destination); o.start(now); o.stop(now + 0.35);
+    } catch (e) {}
+  };
+  const tick = f => {
+    if (f.dir !== 1 || f.t < 0.8) { t0 = -1; tonked = false; setTilt(TILT); return; }
+    if (t0 < 0) t0 = performance.now();
+    const s = (performance.now() - t0) / 1000;
+    // part de l'équilibre, oscille, puis retombe du côté « Hommes »
+    const a = s < 0.6 ? 0 : TILT + (0 - TILT) * Math.exp(-(s - 0.6) * 2.2) * Math.cos((s - 0.6) * 9);
+    setTilt(a);
+    if (!tonked && s > 0.6 + 0.35) { tonked = true; tonk(); }
+  };
+  return freeze({ id: 'scale', group, meshes, mats: [gold], setOpen: () => {}, tick, href: 'https://www.insee.fr/fr/statistiques/8996936',
+                  size: { w: 0.16, h: 0.26 }, basis: 'up', offset: () => V3(0, 0.1, 0), anchor: V3(0, 0.02, 0), glowAmt: 0.35 });
 }
 // 9. publicité de 1951 froissée en boulette par terre : elle se défroisse au clic
 function makeCrumple() {
@@ -2211,7 +2246,7 @@ function updateStory(dt) {
     pg.hidden = false;
   } else if (!pg.hidden && (f.dir === -1 || !STEPS[f.i].gallery)) pg.hidden = true;
   // zone cliquable par-dessus la vidéo : un vrai lien qui ouvre YouTube
-  PLAYER.place(it, f);
+  PLAYER.place(it, f); it.tick?.(f);
   const vh = document.getElementById('vidHit');
   if (it.href && !STEPS[f.i].screen && f.dir === 1 && f.t > 0.7) {
     const box = new THREE.Box3().setFromObject(it.plane || it.group), xs = [], ys = [];
