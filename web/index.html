@@ -276,11 +276,11 @@
   <div class="mark" aria-hidden="true"></div>
   <div class="wrap hero">
     <p class="eyebrow">Projet de fin d'études · Web-documentaire</p>
-    <p class="lead">Ce web-documentaire a été réalisé dans le cadre de mon <b>projet de fin d'études</b>. Il suit le fil de mes recherches sur les différentes formes de <b>violences faites aux femmes en France</b> à travers les <b>grandes thématiques</b> que j'ai abordées.</p>
+    <p class="lead">Ce web-documentaire a été réalisé dans le cadre de mon projet de fin d'études. Il suit le fil de mes recherches sur les différentes formes de <b>violences faites aux femmes en France</b> à travers les grandes thématiques que j'ai abordées.</p>
     <p class="cue"><span>↓</span> Comment ça marche&nbsp;?</p>
   </div>
   <div class="wrap who" id="qui">
-    <p class="me">Je m'appelle <b>Gabriela Carneiro</b>, je suis étudiante en <b>troisième année de Bachelor Web Design en alternance</b>. <b>D'origine portugaise et de nationalité française</b>, je vis actuellement en France. Pour des raisons <b>à la fois personnelles et professionnelles</b>, j'ai choisi de m'intéresser à ce sujet, car <b>il me touche particulièrement</b> et soulève des questions qui méritent d'être davantage <b>mises en lumière</b>. Un sujet qui, finalement, n'est peut-être…</p>
+    <p class="me">Je m'appelle <b>Gabriela Carneiro</b>, je suis étudiante en troisième année de Bachelor Web Design en alternance. D'origine portugaise et de nationalité française, je vis actuellement en France. Pour des raisons à la fois personnelles et professionnelles, j'ai choisi de m'intéresser à ce sujet, car <b>il me touche particulièrement</b> et soulève des questions qui méritent d'être davantage mises en lumière. Un sujet qui, finalement, n'est peut-être…</p>
     <h1 class="reveal">pas si normal.</h1>
     <p class="cue" aria-hidden="true"><span>↓</span></p>
   </div>
@@ -653,15 +653,14 @@ const VOICE = (() => {
 })();
 // mots importants en gras dans les textes des objets
 const KEY_WORDS = ['Journée internationale des droits des femmes', 'Journée internationale pour l’élimination de la violence à l’égard des femmes', 'Déclaration des droits de la femme et de la citoyenne',
-  'aide universelle d’urgence', '16 jours d’activisme', 'Orangez le monde', 'droit de vote', 'droits des femmes', 'sexisme hostile', 'sexisme paternaliste', 'violences conjugales', 'violences sexuelles', 'violences sexistes',
-  'viol conjugal', 'non-consentement', 'charge mentale', 'temps partiel', 'outrage sexiste', 'Olympe de Gouges', 'Simone de Beauvoir', 'Simone Veil', 'Gisèle Halimi', 'Hubertine Auclert', 'George Sand', 'Clara Zetkin',
-  'sœurs Mirabal', 'Tarana Burke', 'Les Colleuses', 'Osez le Féminisme !', '#NousToutes', '#MeToo', 'patriarcat', 'sexisme', 'misogynie', 'machisme', 'féminisme', 'féminicides', 'féminicide', 'égalité', 'stéréotypes',
-  'harcèlement', 'consentement', 'continuum', 'IVG', '3919', '8 mars', '25 novembre'];
-const KEY_RE = new RegExp('(' + [String.raw`\b(?:1[789]\d\d|20[0-2]\d)\b`, String.raw`\d+(?:[  ]\d{3})*(?:,\d+)?[  ]?%`, String.raw`\b\d{1,3}(?:[  ]\d{3})+\b`,
-  '(?<!\\p{L})(?:' + KEY_WORDS.sort((a, b) => b.length - a.length).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?!\\p{L})'].join('|') + ')', 'giu');
-function boldKey(t) {
+  'aide universelle d’urgence', '16 jours d’activisme', 'droit de vote', 'sexisme hostile', 'sexisme paternaliste', 'viol conjugal', 'charge mentale', 'continuum', 'patriarcat', 'misogynie', 'machisme', 'féminicides', '3919'];
+const KW_RE = new RegExp('(?<!\\p{L})(?:' + KEY_WORDS.sort((a, b) => b.length - a.length).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?!\\p{L})', 'iu');
+const NUM_RE = /\d+(?:[  ]\d{3})*(?:,\d+)?[  ]?%|\b\d{1,3}(?:[  ]\d{3})+\b/u;
+// gras avec parcimonie : un seul mot ou chiffre vraiment important par paragraphe (une notion clé, sinon le chiffre principal)
+function boldKey(t, bullet = false) {
   const esc = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return esc.replace(KEY_RE, '<b>$1</b>');
+  const m = (!bullet && esc.match(KW_RE)) || esc.match(NUM_RE);
+  return m ? esc.slice(0, m.index) + '<b>' + m[0] + '</b>' + esc.slice(m.index + m[0].length) : esc;
 }
 function voiceParts(i) { const st = STEPS[i]; return [st.title.replace(/^\d+\.\s*/, ''), ...st.body.map(t => t.replace(/^• /, ''))]; }
 function syncVoiceBtns() {
@@ -2261,7 +2260,7 @@ function openStep(i) {
   document.getElementById('pTitle').textContent = st.title.replace(/^\d+\.\s*/, numInTheme(i).split(' ')[0] + '. ');
   { const out = []; let ul = null;   // les lignes qui commencent par « • » forment une liste
     for (const t of st.body) {
-      if (t.startsWith('• ')) { if (!ul) { ul = document.createElement('ul'); out.push(ul); } const li = document.createElement('li'); li.innerHTML = boldKey(t.slice(2)); ul.appendChild(li); }
+      if (t.startsWith('• ')) { if (!ul) { ul = document.createElement('ul'); out.push(ul); } const li = document.createElement('li'); li.innerHTML = boldKey(t.slice(2), true); ul.appendChild(li); }
       else { ul = null; const p = document.createElement('p'); p.innerHTML = boldKey(t); out.push(p); }
     }
     document.getElementById('pBody').replaceChildren(...out); }
