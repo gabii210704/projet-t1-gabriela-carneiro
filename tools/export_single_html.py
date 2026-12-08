@@ -20,6 +20,7 @@ s, n_img = re.subn(r'img/([A-Za-z0-9_.-]+\.(?:jpg|jpeg|png))', sub_img, s)
 room = (root / 'room.txt').read_text().replace('\n', '')
 pdf = base64.b64encode((root / 'docs' / 'rapport_hce_2026.pdf').read_bytes()).decode()
 voices = [data_uri(p) for p in sorted((root / 'audio').glob('voix_*.mp4'))]
+music = data_uri(root / 'audio' / 'ambiance.mp4') if (root / 'audio' / 'ambiance.mp4').exists() else ''
 boot = ('<script>\nvar VOICES = ' + repr(voices).replace("'", '"') + ';\n(function(){\n'
         f'  var ROOM = "{room}";\n'
         '  window.ROOM_URL = URL.createObjectURL(new Blob([ROOM], { type: "text/plain" }));\n'
@@ -27,6 +28,7 @@ boot = ('<script>\nvar VOICES = ' + repr(voices).replace("'", '"') + ';\n(functi
         '  var b = atob(PDF), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);\n'
         '  window.PDF_URL = URL.createObjectURL(new Blob([u], { type: "application/pdf" }));\n'
         '  window.VOICE_URLS = VOICES;\n'
+        f'  window.MUSIC_URL = "{music}" || undefined;\n'
         '})();\n</script>\n')
 assert "xhr.open('GET', 'room.txt');" in s
 s = s.replace("xhr.open('GET', 'room.txt');", "xhr.open('GET', window.ROOM_URL);")
