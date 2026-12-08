@@ -11,7 +11,7 @@
   #toTarget { position:fixed; z-index:6; left:0; top:0; width:54px; height:54px; margin:-27px 0 0 -27px; border-radius:50%; display:none; place-items:center;
               background:#f3c98b26; border:1px solid #f3c98bcc; color:#f3c98b; font-size:22px; pointer-events:none; box-shadow:0 0 22px #f3c98b66; animation:mustPulse 1.4s ease-in-out infinite; }
   #toTarget.on { display:grid; }
-  #fade { position:fixed; inset:0; z-index:5; background:#0b0710; opacity:0; pointer-events:none; transition:opacity .22s ease; }
+  #fade { position:fixed; inset:0; z-index:5; background:#0b0710; opacity:0; pointer-events:none; transition:opacity .6s cubic-bezier(.4,0,.2,1); }
   #fade.on { opacity:1; }
   #ui button.walk { background:var(--chip-on, #ff8fb4); color:#1a0d14; }
   body.walking #navHelp, body.walking #rotL, body.walking #rotR, body.walking #zoomIn, body.walking #zoomOut, body.walking #curtain { display:none; }
@@ -45,7 +45,7 @@
              radial-gradient(1px 1px at 23px 41px, #ffffff40, transparent 60%), radial-gradient(1px 1px at 141px 97px, #ffffff2e, transparent 60%),
              radial-gradient(1.4px 1.4px at 77px 163px, #ffffff38, transparent 60%), radial-gradient(1px 1px at 187px 19px, #ffffff26, transparent 60%),
              radial-gradient(1px 1px at 109px 211px, #ffffff30, transparent 60%), radial-gradient(1.2px 1.2px at 211px 139px, #f3c98b33, transparent 60%),
-             radial-gradient(120% 90% at 50% 0%, #2a1020 0%, #140d1c 55%, #0b0710 100%);
+             radial-gradient(120% 90% at 50% 0%, #4a2340 0%, #2a1a38 55%, #1a1226 100%);
            background-size:233px 233px, 233px 233px, 233px 233px, 233px 233px, 233px 233px, 233px 233px, 100% 100%; }
   #intro.gone { opacity:0; visibility:hidden; }
   #intro .wrap { max-width:860px; margin:0 auto; text-align:center; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
@@ -133,13 +133,13 @@
   @keyframes walkBlink { 0%, 100% { background:#ff7fb0; box-shadow:0 0 0 0 #ffd36e00; transform:scale(1); } 50% { background:#ffd36e; color:#1a0d14; box-shadow:0 0 34px 10px #ffd36ecc; transform:scale(1.1); } }
   @media (prefers-reduced-motion: reduce) { #ui button.walk.blink { animation:none; box-shadow:0 0 22px #f3c98b; } }
   /* --- panneau d'un élément de recherche --- */
-  #panel { position:fixed; z-index:10; top:0; right:0; bottom:0; width:min(440px, 42vw); box-sizing:border-box; padding:max(28px, env(safe-area-inset-top, 0px)) max(28px, env(safe-area-inset-right, 0px)) 28px 32px;
+  #panel { position:fixed; z-index:10; top:0; right:0; bottom:0; width:min(440px, 42vw); box-sizing:border-box; overflow-y:auto; padding:max(28px, env(safe-area-inset-top, 0px)) max(28px, env(safe-area-inset-right, 0px)) 28px 32px;
            display:flex; flex-direction:column; justify-content:flex-start; gap:16px; background:linear-gradient(90deg, #140d1c00, #140d1ce6 18%, #140d1cf5); font-family:var(--text);
            opacity:0; transform:translateX(24px); pointer-events:none; transition:opacity .6s, transform .6s; }
   #panel.on { opacity:1; transform:none; pointer-events:auto; }
   #panel .tag { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); font-weight:600; }
   #panel h3 { font-family:var(--display); font-weight:600; font-size:clamp(22px, 2.4vw, 30px); line-height:1.2; margin:0; color:#fff4f7; text-wrap:balance; }
-  #panel .body { display:flex; flex-direction:column; gap:12px; overflow-y:auto; }
+  #panel .body { display:flex; flex-direction:column; gap:12px; flex-shrink:0; }
   #panel .body:empty { display:none; }
   #panel .body p { margin:0; font-size:16px; line-height:1.65; color:#ecd7e1; max-width:60ch; }
   #panel .body ul { margin:0; padding-left:1.2em; display:flex; flex-direction:column; gap:6px; max-width:60ch; }
@@ -152,7 +152,9 @@
   #panel .links a:hover { background:#ffffff33; }
   #panel .links a:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   #panel .src:empty { display:none; }
-  #panel .src { margin:0; font-size:12.5px; line-height:1.5; color:var(--muted); border-top:1px solid #ffffff22; padding-top:12px; max-width:60ch; }
+  #panel .src { margin:0; font-size:12.5px; line-height:1.5; color:#d9c6d0; border-top:1px solid #ffffff22; padding-top:12px; max-width:60ch; }
+  #panel .src b { display:block; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); margin-bottom:4px; }
+  #panel .src ul { margin:0; padding-left:1.1em; } #panel .src li { margin:2px 0; word-break:break-word; }
   #panel button { align-self:flex-start; margin-top:8px; border:0; border-radius:999px; padding:12px 22px; font:600 15px var(--text); background:#ff7fb0; color:#1a0d14; cursor:pointer; }
   #panel button:focus-visible { outline:2px solid #ffffffaa; outline-offset:3px; }
   @media (max-aspect-ratio: 9/10) {
@@ -217,12 +219,12 @@
   #scrPlayer .tw div { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
   #scrPlayer button, #vModal button { font:600 14px var(--text); border:0; border-radius:999px; padding:10px 16px; cursor:pointer; }
   #scrPlayer .tw .go { background:#f3c98b; color:#1a0d14; } #scrPlayer .tw .skip { background:#ffffff22; color:#fff; }
-  #scrPlayer .sw { position:absolute; top:50%; width:46px; height:46px; margin-top:-23px; padding:0; border-radius:50%; font-size:24px; line-height:46px; background:#f3c98b; color:#1a0d14; box-shadow:0 0 18px #f3c98bcc; animation:swGlow 1.6s ease-in-out infinite; z-index:2; }
-  #scrPlayer .sw.next { right:8px; } #scrPlayer .sw.prev { left:8px; animation:none; box-shadow:none; background:#ffffffcc; }
+  #scrPlayer .sw { position:absolute; left:50%; width:46px; height:46px; margin-left:-23px; padding:0; border-radius:50%; font-size:24px; line-height:46px; background:#f3c98b; color:#1a0d14; box-shadow:0 0 18px #f3c98bcc; animation:swGlow 1.6s ease-in-out infinite; z-index:2; }
+  #scrPlayer .sw.next { bottom:22px; } #scrPlayer .sw.prev { top:8px; animation:none; box-shadow:none; background:#ffffffcc; }
   #scrPlayer .pane { position:absolute; inset:0; overflow:hidden; }
-  #scrPlayer .pane.in-r { animation:slideR .45s cubic-bezier(.2,.7,.2,1); } #scrPlayer .pane.in-l { animation:slideL .45s cubic-bezier(.2,.7,.2,1); }
-  @keyframes slideR { from { transform:translateX(100%); } to { transform:none; } }
-  @keyframes slideL { from { transform:translateX(-100%); } to { transform:none; } }
+  #scrPlayer .pane.in-r { animation:slideU .45s cubic-bezier(.2,.7,.2,1); } #scrPlayer .pane.in-l { animation:slideD .45s cubic-bezier(.2,.7,.2,1); }
+  @keyframes slideU { from { transform:translateY(100%); } to { transform:none; } }
+  @keyframes slideD { from { transform:translateY(-100%); } to { transform:none; } }
   #scrPlayer .dots { position:absolute; left:0; right:0; bottom:8px; display:flex; justify-content:center; gap:6px; z-index:2; pointer-events:none; }
   #scrPlayer .dots i { width:7px; height:7px; border-radius:50%; background:#ffffff66; } #scrPlayer .dots i.on { background:#f3c98b; }
   @keyframes playPulse { 0% { box-shadow:0 0 0 0 #f3c98b99; } 100% { box-shadow:0 0 0 22px #f3c98b00; } }
@@ -297,6 +299,9 @@
     <h2 id="srcTitle">Sources</h2>
     <h3>Sources des éléments du parcours</h3>
     <ul>
+      <li>Ministère de l’Intérieur – Étude nationale sur les morts violentes au sein du couple 2024 (publiée en 2025)</li>
+      <li>SSMSI – Violences conjugales enregistrées par les services de sécurité en 2024 (octobre 2025)</li>
+      <li>Ministère de l’Intérieur, Interstats – Violences conjugales enregistrées par les services de sécurité : nouvelle hausse de 5 % en 2025</li>
       <li>Affiche « À temps nouveaux, suffrage nouveau – La femme doit voter », signée Barbey, Société pour l’amélioration du sort de la femme et la revendication de ses droits, Paris</li>
       <li>Vidéo YouTube : youtube.com/watch?v=Ff1Rq6mi3Lg</li>
       <li>Affiche « L’évolution des droits des femmes en France », FNCIDFF (Centre d’information sur les droits des femmes et des familles), 2025</li>
@@ -511,7 +516,7 @@
       <p>Les éléments de recherche apparaissent petit à petit&nbsp;: chaque objet de la chambre correspond à une étape.</p>
       <p>Clique sur les objets entourés de petites lumières. Chacun en débloque un autre.</p>
       <p>À la fin du parcours, la chambre est à toi. Tu peux naviguer librement.</p>
-      <p><b>Pour te déplacer dans la chambre : clique et maintiens</b> la souris (ou ton doigt), puis glisse vers la <b>gauche ou la droite</b> pour tourner, et vers le <b>haut ou le bas</b> pour avancer ou reculer. Au clavier : flèches ou ZQSD. Le bouton « Vue d’ensemble » montre toute la chambre.</p>
+      <p><b>Pour te déplacer dans la chambre : clique et maintiens</b> la souris puis glisse vers la <b>gauche ou la droite</b> pour regarder autour de toi, et utilise la <b>molette (scroll)</b> pour avancer ou reculer. Au clavier : flèches ou ZQSD. Sur téléphone : le joystick. Le bouton « Vue d’ensemble » montre toute la chambre.</p>
     </div>
     <button id="howClose">J’ai compris</button>
   </div>
@@ -523,7 +528,7 @@
   <h3 id="pTitle"></h3>
   <div class="body" id="pBody"></div>
   <div class="links" id="pLinks"></div>
-  <p class="src" id="pSrc"></p>
+  <div class="src" id="pSrc"></div>
   <button id="pNext">Continuer</button>
 </aside>
 <nav id="prog" hidden aria-label="Progression dans les chapitres"></nav>
@@ -544,7 +549,7 @@
 <a id="vidHit" hidden target="_blank" rel="noopener" aria-label="Ouvrir la vidéo sur YouTube" title="Ouvrir la vidéo sur YouTube"></a>
 <div id="toast" role="status"></div>
 <div id="hint" class="gone">Clique sur le rideau · Molette : zoomer · Glisser : se déplacer · ＋ : entrer dans la chambre</div>
-<div id="help" hidden><b>Clique et maintiens</b> la souris (ou ton doigt) puis glisse :<br>⟷ <b>gauche / droite</b> pour tourner &nbsp;·&nbsp; ↕ <b>haut / bas</b> pour avancer ou reculer<br><span>Clavier : flèches ou ZQSD pour marcher · Échap : vue d’ensemble</span></div>
+<div id="help" hidden><b>Clique et maintiens</b> la souris puis glisse vers la <b>gauche ou la droite</b> pour regarder autour de toi<br><b>Molette (scroll)</b> pour avancer ou reculer<br><span>Clavier : flèches ou ZQSD pour marcher · Sur téléphone : joystick · Échap : vue d’ensemble</span></div>
 <div id="yt" hidden role="dialog" aria-label="Vidéo">
   <p>Vidéo ouverte sur l'ordinateur</p>
   <a id="ytLink" href="https://www.youtube.com/watch?v=Ff1Rq6mi3Lg" target="_blank" rel="noopener">▶ Ouvrir sur YouTube</a>
@@ -1182,7 +1187,6 @@ const STEPS = [
            '• en 2024, dans le privé, les femmes gagnent en moyenne 21,8 % de moins que les hommes. Même à temps de travail égal, l’écart est encore de 14 % ;',
            '• les femmes occupent 42 % des postes du privé, mais seulement 24 % des postes les mieux payés ;',
            '• en 2025, 26,6 % des femmes salariées sont à temps partiel, contre 8,4 % des hommes. Elles représentent 76,4 % des personnes à temps partiel, souvent pour s’occuper de la famille ;',
-           '• en 2022, leur retraite est en moyenne de 1 272 euros, soit 24 % de moins que celle des hommes (1 674 euros) ;',
            '• en 2024, 59 % des femmes disent gérer l’essentiel de la charge mentale du foyer, contre 9 % des hommes.',
            'Pourtant, les filles réussissent mieux à l’école : en 2025, 88,6 % des filles ont obtenu le brevet, contre 82,5 % des garçons, et elles sont plus souvent diplômées du supérieur. Elles réussissent mieux, mais gagnent moins : c’est pour cela que la balance penche.'],
     source: 'Insee, « Inégalités femmes-hommes », octobre 2026 : insee.fr/fr/statistiques/8996936',
@@ -1206,16 +1210,16 @@ const STEPS = [
     title: '2. Comment le patriarcat se manifeste-t-il encore aujourd’hui, et quel lien a-t-il avec les violences faites aux femmes ?',
     body: ['Le patriarcat n’a pas disparu avec les publicités des années 1950. Dans cette vidéo publiée le 26 janvier 2024, Le Monde explique cette notion de sociologie, qui sert à comprendre comment fonctionne encore notre société.',
            'Les chiffres montrent qu’il est toujours là :',
-           '• en 2010, les femmes faisaient encore les deux tiers des tâches ménagères ;',
-           '• en 2016, 73 % des femmes disaient faire plus de 7 heures de ménage par semaine, contre 31 % des hommes ;',
-           '• en 2024, il n’y a que 36 % de femmes à l’Assemblée nationale, moins qu’en 2017 (39 %) ;',
+           '• 51 % des femmes disent avoir déjà été moins bien traitées dans leur vie de famille (tâches ménagères, liberté), contre 22 % des hommes ;',
+           '• 40 % des femmes disent subir un déséquilibre dans la répartition des tâches ménagères ;',
+           '• depuis les élections de 2024, il n’y a que 36 % de femmes à l’Assemblée nationale, moins qu’en 2017 (39 %) ;',
            '• 78 % des personnes interrogées pensent que c’est aux hommes d’assurer la responsabilité financière de la famille, et 40 % pensent qu’une femme devrait arrêter de travailler pour s’occuper des enfants.',
-           'Le patriarcat est aussi lié aux violences. Les deux archives de l’INA, à voir sur la tablette, le montrent : en 1975, la télévision demande « Battez-vous votre femme ? », et en 1976 elle interroge des hommes sur le viol. Le fait qu’on pose ces questions comme ça, à la télé, montre à quel point ces violences paraissaient normales.',
+           'Le patriarcat est aussi lié aux violences. Les deux archives de l’INA, à voir sur la tablette, le montrent : en 1976, la télévision interroge des hommes sur le viol, et en 1975 elle leur demandait « Battez-vous votre femme ? ». Le fait qu’on pose ces questions comme ça, à la télé, montre à quel point ces violences paraissaient normales.',
            'Quand les hommes ont le pouvoir et que les femmes dépendent d’eux, les violences finissent par être tolérées, et parfois même excusées. Aujourd’hui encore, d’après le HCE, 15 % des hommes pensent qu’une victime d’agression sexuelle peut être en partie responsable de ce qu’elle a subi.'],
-    source: 'Vidéo TikTok du Monde (@lemondefr), 26 janvier 2024 · INA, « 1975 : Battez-vous votre femme ? » et « 1976 : Le regard des hommes sur le viol » (YouTube) · Insee, 2026 · HCE, rapport annuel 2026.',
+    source: 'Vidéo TikTok du Monde (@lemondefr), « C’est quoi le patriarcat ? », 26 janvier 2024 · INA, « 1976 : Le regard des hommes sur le viol » (YouTube) · INA, « 1975 : Battez-vous votre femme ? » (YouTube) · HCE, Rapport annuel 2026.',
     screen: true, videos: [{ tt: '7328376632534682912', title: 'C’est quoi le patriarcat ? · Le Monde', vertical: true },
-                           { yt: 'q-DjzP0hbVs', title: '1975 : Battez-vous votre femme ? · INA', tw: true },
-                           { yt: 'UsfxLX_PuHE', title: '1976 : Le regard des hommes sur le viol · INA', tw: true }] },
+                           { yt: 'UsfxLX_PuHE', title: '1976 : Le regard des hommes sur le viol · INA', tw: true },
+                           { yt: 'q-DjzP0hbVs', title: '1975 : Battez-vous votre femme ? · INA', tw: true }] },
   { item: 'sexbook', theme: 4,
     title: '1. Qu’est-ce que le sexisme, et quelle différence avec la misogynie et le machisme ?',
     body: ['Dans son livre Comprendre le sexisme, Roxane de Pelet explique que le sexisme « ne se résume pas à quelques remarques ou idées reçues ». Il « façonne des habitudes, des comportements et des inégalités qui touchent l’école, la famille, le travail et le quotidien des jeunes ». Il passe par les stéréotypes, par le langage et par les images qu’on voit tous les jours, et le livre donne des outils pour le repérer et y répondre.',
@@ -1249,13 +1253,13 @@ const STEPS = [
            '• cyberviolences : surveiller, contrôler ou humilier avec le téléphone et les réseaux sociaux ;',
            '• mutilations sexuelles féminines : l’ablation de tout ou partie des organes génitaux, punie de 10 ans de prison ;',
            '• mariage forcé : en France, il n’y a pas de mariage sans consentement.',
-           'Les chiffres du guide pour l’année 2023 :',
-           '• 271 263 victimes de violences dans le couple ont été enregistrées par la police et la gendarmerie, dont 85 % de femmes, soit 10 % de plus qu’en 2022 ;',
-           '• 96 femmes ont été tuées par leur conjoint ou ex-conjoint, soit une tous les 4 jours environ, et 319 ont été victimes d’une tentative de féminicide ;',
-           '• chaque jour, 3 femmes sont victimes d’un féminicide ou d’une tentative de féminicide dans le couple ;',
-           '• 114 100 victimes de violences sexuelles ont été recensées, dont 43 000 victimes de viol : 85 % sont des femmes et 57 % sont mineures ;',
-           '• 96 % des personnes mises en cause pour violences sexuelles sont des hommes.'],
-    source: 'Guide « Lutter contre les violences faites aux femmes », ministère chargé de l’Égalité entre les femmes et les hommes, février 2025 (PDF) · Photo : marche de la Fédération nationale des victimes de féminicides.',
+           'Les chiffres les plus récents montrent l’ampleur du problème :',
+           '• en 2024, 107 femmes ont été tuées par leur conjoint ou ex-conjoint, 11 % de plus qu’en 2023. En moyenne, une personne meurt sous les coups de son ou sa partenaire tous les 3 jours ;',
+           '• en 2024, 403 tentatives d’homicide au sein du couple ont été recensées ;',
+           '• en 2024, 272 382 victimes de violences conjugales ont été enregistrées par la police et la gendarmerie, dont 84 % de femmes ;',
+           '• en 2025, ce nombre monte à environ 285 000 victimes, soit 5 % de plus en un an ;',
+           '• selon le Haut Conseil à l’Égalité, 153 000 personnes ont été victimes de viol en 2024, et 93 % sont des femmes. Le viol conjugal en est la forme la plus fréquente.'],
+    source: 'Guide « Lutter contre les violences faites aux femmes », ministère chargé de l’Égalité entre les femmes et les hommes, février 2025 (PDF) · Ministère de l’Intérieur, Étude nationale sur les morts violentes au sein du couple 2024 (publiée en 2025) · SSMSI, Violences conjugales enregistrées par les services de sécurité en 2024 (octobre 2025) et en 2025 (Interstats) · HCE, Rapport annuel 2026 · Photo : marche de la Fédération nationale des victimes de féminicides.',
     links: [{ label: 'Ouvrir le guide (PDF)', href: 'https://arretonslesviolences.gouv.fr/sites/default/files/2025-03/Guide-Acteurs-Violences-Femmes-FEV25-accessible.pdf' }] },
   { item: 'card_25nov', theme: 5,
     title: '2. Pourquoi le 25 novembre est-il une journée importante dans la lutte contre ces violences ?',
@@ -1700,9 +1704,9 @@ const ZONES = {
   card_formes: { w: 0.6, h: 1.02, y: 1.5, z: -0.5, cw: 1200, ch: 2040, imgs: ['img/v_fnvf.jpg'], draw(g, w, h, [ph]) {
     const c = [w / 2, h * 0.5]; tapePhoto(g, ph, c[0], c[1], w * 0.62, -0.015, 'Marche des familles de victimes de féminicides');
     const types = ['Violences physiques', 'Violences psychologiques', 'Violences sexuelles', 'Violences verbales', 'Violences économiques', 'Violences administratives', 'Cyberviolences', 'Mutilations sexuelles', 'Mariage forcé'];
-    const stats = [[['96', 1], ['féminicides', 0], ['dans le couple en 2023', 0]], [['1 tous les 4 jours', 1], ['une femme tuée par', 0], ['son conjoint ou ex', 0]], [['3 par jour', 1], ['féminicides ou', 0], ['tentatives', 0]],
-                   [['319', 1], ['tentatives de', 0], ['féminicide en 2023', 0]], [['271 263', 1], ['victimes dans le couple', 0], ['85 % de femmes', 0]], [['114 100', 1], ['victimes de violences', 0], ['sexuelles en 2023', 0]],
-                   [['43 000', 1], ['victimes de viol', 0], ['en 2023', 0]], [['57 %', 1], ['des victimes de', 0], ['violences sexuelles', 0], ['sont mineures', 0]], [['96 %', 1], ['des mis en cause', 0], ['sont des hommes', 0]]];
+    const stats = [[['107', 1], ['femmes tuées par leur', 0], ['conjoint ou ex en 2024', 0]], [['tous les 3 jours', 1], ['un décès dans le couple', 0], ['(2024)', 0]], [['+11 %', 1], ['de féminicides', 0], ['conjugaux en un an', 0]],
+                   [['403', 1], ['tentatives d’homicide', 0], ['dans le couple en 2024', 0]], [['272 382', 1], ['victimes de violences', 0], ['conjugales en 2024', 0]], [['84 %', 1], ['de ces victimes', 0], ['sont des femmes', 0]],
+                   [['285 000', 1], ['victimes en 2025', 0], ['(+5 % en un an)', 0]], [['153 000', 1], ['victimes de viol', 0], ['en 2024', 0]], [['93 %', 1], ['des victimes de viol', 0], ['sont des femmes', 0]]];
     const spots = [];   // 9 violences en haut, 9 chiffres en bas (grilles 3 × 3)
     for (let k = 0; k < 9; k++) spots.push([w * (0.18 + (k % 3) * 0.32), h * (0.075 + Math.floor(k / 3) * 0.12)]);
     for (let k = 0; k < 9; k++) spots.push([w * (0.18 + (k % 3) * 0.32), h * (0.665 + Math.floor(k / 3) * 0.122)]);
@@ -1720,7 +1724,7 @@ const ZONES = {
   } },
   // 3/3 : que faire, les affiches reliées en rose (photos 7, 8, 9 : à ajouter dans img/v_temoins.jpg, v_aide_urgence.jpg, v_numeros.jpg)
   card_aide: { w: 0.56, h: 0.5, y: 1.25, z: 0.13, cw: 1120, ch: 1000, imgs: ['img/v_temoins.jpg', 'img/v_aide_urgence.jpg', 'img/v_numeros.jpg', 'img/depliant.jpg'], draw(g, w, h, [te, au, nu, de]) {
-    const list = [te, au, nu].filter(Boolean).length ? [[w * 0.2, h * 0.36, te, 0.02, w * 0.27], [w * 0.52, h * 0.33, au, -0.02, w * 0.3], [w * 0.8, h * 0.4, nu, 0.025, w * 0.34]] : [[w * 0.5, h * 0.42, de, 0.01, w * 0.7]];
+    const list = [te, au, nu].filter(Boolean).length ? [[w * 0.17, h * 0.38, te, 0.02, w * 0.25], [w * 0.49, h * 0.34, au, -0.02, w * 0.27], [w * 0.82, h * 0.4, nu, 0.025, w * 0.29]] : [[w * 0.5, h * 0.42, de, 0.01, w * 0.7]];
     const pins = list.map(([x, y, im, r, ww]) => tapePhoto(g, im, x, y, ww, r, ''));
     for (let i = 0; i < pins.length; i++) for (let j = i + 1; j < pins.length; j++) string(g, [pins[i].x, pins[i].y], [pins[j].x, pins[j].y], '#ff5fa2');
     postIt(g, w * 0.5, h * 0.86, w * 0.5, h * 0.17, [['3919 · 17 · SMS 114', 1]], '#ffd6e0', -0.01);
@@ -1734,19 +1738,20 @@ function makeBoardCards() {
       const paint = imgs => { g.clearRect(0, 0, w, h); Z.draw(g, w, h, imgs); t.needsUpdate = true; };
       Promise.all(Z.imgs.map(loadImg)).then(imgs => { paint(imgs); document.fonts?.ready.then(() => paint(imgs)); });
     });
-    const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.9, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.14, envMapIntensity: ENV });
+    const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.9, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.32, envMapIntensity: ENV });
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(Z.w, Z.h), mat);
     const group = new THREE.Group(); group.add(plane);
     group.position.set(X, Z.y, Z.z); group.rotation.set(0, -Math.PI / 2, 0);
     walkWalls.add(group);
-    out.push(freeze({ id, group, meshes: [plane], mats: [mat], setOpen: () => {}, board: true, size: { w: Z.w, h: Z.h }, basis: 'up', offset: () => V3(0, 0, 0), anchor: V3(0, 0, 0.02) }));
+    out.push(freeze({ id, group, meshes: [plane], mats: [mat], setOpen: () => {}, board: true, size: { w: Z.w * 0.62, h: Z.h * 0.62 }, basis: 'up', offset: () => V3(0, 0, 0), anchor: V3(0, 0, 0.02) }));
   }
   // titre bien lisible en haut du tableau
   const tm = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.1), new THREE.MeshStandardMaterial({ map: canvasTex(1960, 200, (g, w, h) => {
     g.fillStyle = '#f6f3ec'; g.fillRect(0, 0, w, h); g.fillStyle = '#b3261e'; g.fillRect(0, h - 14, w, 14);
     g.fillStyle = '#111'; g.font = `800 ${h * 0.5}px "Courier New", monospace`; g.textAlign = 'center'; g.fillText('LES VIOLENCES FAITES AUX FEMMES', w / 2, h * 0.64);
   }), roughness: 0.9, emissive: 0xffffff, emissiveIntensity: 0.12 }));
-  tm.material.emissiveMap = tm.material.map; tm.position.set(X, 2.13, -0.2); tm.rotation.y = -Math.PI / 2; walkWalls.add(tm);
+  tm.material.emissiveMap = tm.material.map; tm.material.emissiveIntensity = 0.35; tm.position.set(X, 2.13, -0.2); tm.rotation.y = -Math.PI / 2; walkWalls.add(tm);
+  const boardLight = new THREE.SpotLight(0xfff1dc, 3.2, 4, 0.75, 0.6, 1.5); boardLight.position.set(1.2, 2.6, -0.2); boardLight.target.position.set(2.2, 1.55, -0.2); walkWalls.add(boardLight, boardLight.target);   // le tableau reste éclairé
   return out;
 }
 // ---------- outils pour les thématiques 5 et 6
@@ -1869,7 +1874,7 @@ function makeLetter() {
   const group = new THREE.Group();
   const env = new THREE.Mesh(new THREE.BoxGeometry(W, 0.004, H), MAT(0x8f6844)); env.position.y = 0.002;
   const top = new THREE.Mesh(new THREE.PlaneGeometry(W, H).rotateX(-Math.PI / 2), body); top.position.y = 0.0042;
-  const LD = W * 0.95, LW = LD * 989 / 1400, SL = H / 2 + LD / 2 - 0.03;   // rapport de la taille de la lettre   // rapport (portrait) et longueur de sortie
+  const LW = W, LD = LW * 1400 / 989, SL = H / 2 + LD / 2 + 0.01;   // rapport aussi large que la lettre ; longueur de sortie
   const letter = new THREE.Mesh(new THREE.PlaneGeometry(LW, LD).rotateX(-Math.PI / 2), letterM); letter.position.y = 0.0048;
   const fg = new THREE.BufferGeometry();   // rabat triangulaire, charnière sur le bord haut
   fg.setAttribute('position', new THREE.Float32BufferAttribute([-W / 2, 0, 0, W / 2, 0, 0, 0, 0, H * 0.58], 3));
@@ -1880,13 +1885,14 @@ function makeLetter() {
   const x = 1.42, z = -1.08, y = surfaceY(x, z, 0.45, 1.1);   // sur l'assise du fauteuil (sous la lampe)
   group.position.set(x, y + 0.003, z); group.rotation.y = 0.5; scene.add(group);
   const setOpen = t => {
-    const a = smoothstep(t, 0, 0.45), s = smoothstep(t, 0.45, 1);
+    const a = smoothstep(t, 0, 0.35), s = smoothstep(t, 0.35, 0.7), f = smoothstep(t, 0.7, 1);
     hinge.rotation.x = -Math.PI * 0.995 * a;         // le rabat se soulève et se rabat à plat
-    letter.visible = t > 0.4; letter.position.z = -SL * ease(s); letter.position.y = 0.0048 + 0.012 * s;   // le rapport sort au-dessus du rabat
+    letter.visible = t > 0.3;                        // le rapport sort de l'enveloppe… puis vient se poser DEVANT elle
+    letter.position.z = -SL * ease(s) * (1 - ease(f)); letter.position.y = 0.0048 + 0.012 * s + 0.06 * ease(f);
   };
   setOpen(0);
   return freeze({ id: 'lettre', group, meshes: [env, top, letter, flap], mats: [body, flapM, letterM], setOpen, glowAmt: 0.38, href: '#', pages: { turn, reset: () => turn(-page), n: PAGES.length },
-                  size: { w: W, h: H + SL }, basis: 'flat', offset: t => V3(0, 0, -SL * 0.5 * smoothstep(t, 0.45, 1)) });
+                  size: { w: W, h: LD }, basis: 'flat', offset: t => V3(0, 0, -SL * 0.5 * smoothstep(t, 0.35, 0.7) * (1 - smoothstep(t, 0.7, 1))) });
 }
 // 15. dossier sur le bureau : guide officiel sur les violences
 function makeFolder() {
@@ -2086,7 +2092,7 @@ function storyClickable() {
 }
 function anchorOf(it) { return it.rest.pos.clone().add((it.anchor || V3(0, 0, 0)).clone().applyQuaternion(it.rest.quat)); }
 const CURTAIN_SPOT = V3(0.15, 0.85, -2.05);   // devant le rideau, à hauteur de main
-const SEAT = { pos: V3(0.55, 1.5, -0.2), look: V3(2.19, 1.6, -0.2), spot: V3(1.42, 0.75, -1.08) };   // assis dans le fauteuil, face au tableau
+const SEAT = { pos: V3(1.05, 1.32, -0.8), look: V3(2.19, 1.58, -0.12), spot: V3(1.42, 0.75, -1.08) };   // assis dans le fauteuil, face au tableau
 const needSeat = () => { const it = story.guided ? story.items[story.step] : null; return !!(it && it.board && !(fp.on && story.seated)); };
 const needCurtain = () => { const it = story.guided ? story.items[story.step] : null; return !!(it && it.alcove && !curtain.target); };
 function placeSparkles() {
@@ -2172,6 +2178,7 @@ function focusPose(it) {
 const focusLight = new THREE.PointLight(0xfff1e0, 0, 0, 0); scene.add(focusLight);
 function openStep(i) {
   const st = STEPS[i], it = story.items[i]; if (!st || !it || story.focus) return;
+  if (it.board) { scene.attach(it.group); it.mats.forEach(m => { m.depthTest = false; }); it.meshes.forEach(o => { o.renderOrder = 20; }); }   // la fiche quitte le mur et passe devant tout en gros plan
   story.focus = { i, t: 0, dir: 1, target: focusPose(it) };
   VOICE.play(i, voiceParts(i)); syncVoiceBtns();
   controls.enabled = false; document.body.classList.add('focus'); document.body.classList.remove('hover');
@@ -2208,7 +2215,12 @@ function openStep(i) {
       else { ul = null; const p = document.createElement('p'); p.textContent = t; out.push(p); }
     }
     document.getElementById('pBody').replaceChildren(...out); }
-  document.getElementById('pSrc').textContent = '';
+  { const ps = document.getElementById('pSrc'); ps.replaceChildren();
+    const h = document.createElement('b'); h.textContent = 'Sources'; ps.append(h);
+    const ul = document.createElement('ul');
+    for (const part of st.source.split(' · ')) { const li = document.createElement('li'); li.textContent = part; ul.append(li); }
+    for (const v of st.videos || []) { const li = document.createElement('li'); li.textContent = `Vidéo : « ${v.title} » — ${v.tt ? 'tiktok.com/@lemondefr/video/' + v.tt : 'youtube.com/watch?v=' + v.yt}`; ul.append(li); }
+    ps.append(ul); }
   document.getElementById('pLinks').replaceChildren(
     ...(st.videos ? [(() => { const a = document.createElement('a'); a.href = '#'; a.textContent = st.listen ? '▶ Voir toute la vidéo' : st.videos.length > 1 ? '▶ Regarder les vidéos' : '▶ Regarder la vidéo'; a.classList.add('invite');
                               a.addEventListener('click', e => { e.preventDefault(); a.classList.remove('invite'); PLAYER.play(0); }); return a; })()] : []),
@@ -2221,8 +2233,8 @@ function openStep(i) {
 const PLAYER = (() => {
   const el = document.getElementById('scrPlayer'), modal = document.getElementById('vModal');
   let st = null, idx = 0, playing = false, ok = new Set(), W = 360, H = 240, slide = 0;
-  const src = v => v.tt ? `https://www.tiktok.com/player/v1/${v.tt}?autoplay=1&rel=0&music_info=0&description=1`
-                        : `https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=1&rel=0&playsinline=1&modestbranding=1`;
+  const src = v => v.tt ? `https://www.tiktok.com/player/v1/${v.tt}?autoplay=1&muted=0&volume_control=1&rel=0&music_info=0&description=1`
+                        : `https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=1&mute=0&rel=0&playsinline=1&modestbranding=1`;
   const iframe = v => { const f = document.createElement('iframe'); f.src = src(v); f.title = v.title; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; return f; };
   function twCard(v, onGo, onSkip) {
     const d = document.createElement('div'); d.className = 'tw';
@@ -2243,8 +2255,8 @@ const PLAYER = (() => {
     else { kids.push(iframe(v)); started(); }
     { const pane = document.createElement('div'); pane.className = 'pane' + (slide > 0 ? ' in-r' : slide < 0 ? ' in-l' : ''); pane.append(kids.shift()); kids.unshift(pane); slide = 0; }
     if (vs.length > 1) {
-      if (idx < vs.length - 1) { const n = document.createElement('button'); n.type = 'button'; n.className = 'sw next'; n.textContent = '›'; n.title = 'Vidéo suivante'; n.setAttribute('aria-label', 'Vidéo suivante'); n.onclick = e => { e.stopPropagation(); go(idx + 1); }; kids.push(n); }
-      if (idx > 0) { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw prev'; b.textContent = '‹'; b.title = 'Vidéo précédente'; b.setAttribute('aria-label', 'Vidéo précédente'); b.onclick = e => { e.stopPropagation(); go(idx - 1); }; kids.push(b); }
+      if (idx < vs.length - 1) { const n = document.createElement('button'); n.type = 'button'; n.className = 'sw next'; n.textContent = '↑'; n.title = 'Vidéo suivante'; n.setAttribute('aria-label', 'Vidéo suivante'); n.onclick = e => { e.stopPropagation(); go(idx + 1); }; kids.push(n); }
+      if (idx > 0) { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw prev'; b.textContent = '↓'; b.title = 'Vidéo précédente'; b.setAttribute('aria-label', 'Vidéo précédente'); b.onclick = e => { e.stopPropagation(); go(idx - 1); }; kids.push(b); }
       const d = document.createElement('div'); d.className = 'dots'; d.innerHTML = vs.map((_, k) => `<i class="${k === idx ? 'on' : ''}"></i>`).join(''); kids.push(d);
     }
     el.replaceChildren(...kids);
@@ -2256,9 +2268,9 @@ const PLAYER = (() => {
     document.getElementById('vmNav').replaceChildren(...(vs.length > 1 ? vs.map((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `Vidéo ${k + 1}`; b.className = k === idx ? 'on' : ''; b.onclick = () => { idx = k; renderModal(); }; return b; }) : []));
   }
   function go(k) { slide = k > idx ? 1 : -1; idx = (k + st.videos.length) % st.videos.length; playing = true; renderScreen(); }
-  { let sx = null;   // glisser le doigt de droite à gauche = vidéo suivante
-    el.addEventListener('pointerdown', e => { sx = e.clientX; });
-    el.addEventListener('pointerup', e => { if (sx === null || !st || st.videos.length < 2) return; const dx = e.clientX - sx; sx = null; if (dx < -40 && idx < st.videos.length - 1) go(idx + 1); else if (dx > 40 && idx > 0) go(idx - 1); }); }
+  { let sx = null;   // glisser le doigt de bas en haut = vidéo suivante
+    el.addEventListener('pointerdown', e => { sx = e.clientY; });
+    el.addEventListener('pointerup', e => { if (sx === null || !st || st.videos.length < 2) return; const dy = e.clientY - sx; sx = null; if (dy < -40 && idx < st.videos.length - 1) go(idx + 1); else if (dy > 40 && idx > 0) go(idx - 1); }); }
   // peluche : on n'entend que le son de la vidéo (lecteur YouTube invisible), comme si la peluche parlait
   const lBtn = document.getElementById('listenBtn'), lBox = document.getElementById('listenBox');
   function listenStop() { lBox.replaceChildren(); lBtn.classList.remove('on'); lBtn.textContent = 'Appuie'; }
@@ -2367,6 +2379,7 @@ function stepDone(i) {
     placeSparkles(); applyRestGlow();
     // fin : on recule pour voir toute la chambre (rideau ouvert), avec la phrase de sortie en dessous
     hideHint(); document.getElementById('walk').classList.add('blink'); story.ended = true;
+    if (fp.on && story.seated) { fp.goal.y = WALK_START.pos.y; fp.goal.x -= 0.35; clampGoal(); }   // on se relève du fauteuil, puis balade libre
     if (!fp.on) showEndMsg();
     return;
   }
@@ -2451,6 +2464,7 @@ function updateStory(dt) {
   if (f.dir === -1 && f.t <= 0) {
     story.focus = null; controls.enabled = !fp.on; document.body.classList.remove('focus');
     it.group.position.copy(it.rest.pos); it.group.quaternion.copy(it.rest.quat); it.setOpen(0);
+    if (it.board) { walkWalls.attach(it.group); it.mats.forEach(m => { m.depthTest = true; }); it.meshes.forEach(o => { o.renderOrder = 0; }); }
     if (it.hideAtRest) it.group.visible = false;
     stepDone(f.i);
   }
@@ -2512,7 +2526,7 @@ function enterInside() {
 function fade(mid) {
   const f = document.getElementById('fade');
   if (reduceMotion) { mid(); return; }
-  f.classList.add('on'); setTimeout(() => { mid(); setTimeout(() => f.classList.remove('on'), 60); }, 230);
+  f.classList.add('on'); setTimeout(() => { mid(); setTimeout(() => f.classList.remove('on'), 120); }, 620);
 }
 const WALK_START = { pos: new THREE.Vector3(1.2, 1.95, 1.75), look: new THREE.Vector3(-0.9, 1.1, -0.9) };   // yeux d'une femme de 1,65 m (maquette ≈ ×1,28)
 // aide des commandes : visible au plus 15 s au début, ensuite seulement dans le « ? »
@@ -2621,7 +2635,7 @@ el.addEventListener('pointermove', e => {
       pinch = d; mid = m; down = null;
     } else if (fp.on && !fp.back) {
       if (prev.btn === 2 || prev.shift) moveBy(rightOf(fp.yaw).multiplyScalar(-dx * 0.006).add(new THREE.Vector3(0, dy * 0.006, 0)));
-      else { fp.tyaw += dx * 0.0042; if (fp.walk) { moveBy(dirOf(fp.yaw, 0).multiplyScalar(-dy * 0.008)); fp.tpitch *= 0.9; } else fp.tpitch = clamp(fp.tpitch + dy * 0.0042, -1.3, 1.3); }   // en promenade : gauche/droite = tourner, haut/bas = avancer/reculer
+      else { fp.tyaw += dx * 0.0042; fp.tpitch = clamp(fp.tpitch + dy * 0.0042, -1.3, 1.3); }   // cliquer-maintenir + glisser = regarder ; la molette fait avancer / reculer
     } else if (!fp.on && prev.btn === 0 && !prev.shift && pointers.size === 1) {
       if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) { ovPanBy(dx, dy); el.style.cursor = 'grabbing'; }
     }
