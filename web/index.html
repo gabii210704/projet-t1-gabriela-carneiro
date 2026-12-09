@@ -1829,7 +1829,7 @@ function makeBoardCards() {
     g.fillStyle = '#f6f3ec'; g.fillRect(0, 0, w, h); g.fillStyle = '#b3261e'; g.fillRect(0, h - 14, w, 14);
     g.fillStyle = '#111'; g.font = `800 ${h * 0.5}px "Courier New", monospace`; g.textAlign = 'center'; g.fillText('LES VIOLENCES FAITES AUX FEMMES', w / 2, h * 0.64);
   }), roughness: 0.9, emissive: 0xffffff, emissiveIntensity: 0.12 }));
-  tm.material.emissiveMap = tm.material.map; tm.material.emissiveIntensity = 0.35; tm.position.set(X, 2.13, -0.2); tm.rotation.y = -Math.PI / 2; walkWalls.add(tm);
+  tm.material.emissiveIntensity = 0; tm.material.color.set(0x8c867e); tm.material.roughness = 1;   // titre mat : le projecteur du tableau suffit (trop éblouissant sinon) tm.position.set(X, 2.13, -0.2); tm.rotation.y = -Math.PI / 2; walkWalls.add(tm);
   const boardLight = new THREE.SpotLight(0xfff1dc, 3.2, 4, 0.75, 0.6, 1.5); boardLight.position.set(1.2, 2.6, -0.2); boardLight.target.position.set(2.2, 1.55, -0.2); walkWalls.add(boardLight, boardLight.target);   // le tableau reste éclairé
   return out;
 }
