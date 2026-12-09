@@ -659,15 +659,25 @@ const VOICE = (() => {
   };
 })();
 // mots importants en gras dans les textes des objets
-const KEY_WORDS = ['Journée internationale des droits des femmes', 'Journée internationale pour l’élimination de la violence à l’égard des femmes', 'Déclaration des droits de la femme et de la citoyenne',
-  'aide universelle d’urgence', '16 jours d’activisme', 'droit de vote', 'sexisme hostile', 'sexisme paternaliste', 'viol conjugal', 'charge mentale', 'continuum', 'patriarcat', 'misogynie', 'machisme', 'féminicides', '3919'];
-const KW_RE = new RegExp('(?<!\\p{L})(?:' + KEY_WORDS.sort((a, b) => b.length - a.length).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?!\\p{L})', 'iu');
-const NUM_RE = /\d+(?:[  ]\d{3})*(?:,\d+)?[  ]?%|\b\d{1,3}(?:[  ]\d{3})+\b/u;
-// gras avec parcimonie : un seul mot ou chiffre vraiment important par paragraphe (une notion clé, sinon le chiffre principal)
-function boldKey(t, bullet = false) {
+// gras : TOUTES les dates, tous les chiffres et tous les noms importants (personnes, organisations, œuvres, lieux, lois)
+const KEY_NAMES = ['Olympe de Gouges', 'Simone de Beauvoir', 'Simone Veil', 'Gisèle Halimi', 'Hubertine Auclert', 'George Sand', 'Clara Zetkin', 'Tarana Burke', 'Roxane de Pelet',
+  'sœurs Mirabal', 'Patria', 'Minerva', 'María Teresa', 'Rafael Trujillo', 'Trujillo', 'Catel', 'Bocquet', 'Sandrine Mirza', 'Blanche Sabbah', 'Agnès Barber', 'Mikankey', 'Maina',
+  'Haut Conseil à l’Égalité', 'Insee', 'HCE', 'ONU Femmes', 'ONU', 'Nations unies', 'CIDFF', 'Le Monde', 'INA', 'Les Colleuses', 'Osez le Féminisme !', '#NousToutes', '#MeToo', 'me too',
+  'Spic & Span', 'Cour européenne des droits de l’homme', 'Code civil', 'Constitution', 'Sécurité sociale', 'Assemblée nationale', 'Planning familial', 'Copenhague', 'Petrograd',
+  'République dominicaine', 'CAF', 'Caf', 'Région Nouvelle-Aquitaine', 'Miprof', 'Observatoire national des violences faites aux femmes', 'concile de Latran IV', 'Église', 'Révolution',
+  'Déclaration des droits de la femme et de la citoyenne', 'Déclaration des droits de l’homme', 'Le Deuxième Sexe', 'Indiana', 'Lélia', 'La Citoyenne', 'Histoire de France au féminin',
+  'Comprendre le sexisme', 'À quoi ça sert, l’égalité ?', 'Journée internationale des droits des femmes', 'Journée internationale pour l’élimination de la violence à l’égard des femmes',
+  'Orangez le monde', 'Osons intervenir', 'Grève féministe', 'Fédération nationale des victimes de féminicides', 'ministère chargé de l’Égalité', 'ministère de l’Intérieur', 'arretonslesviolences.gouv.fr'];
+const MONTHS = 'janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre';
+const KEY_RE = new RegExp('(' + [
+  String.raw`\b\d{1,2}(?:er)?[  ](?:${MONTHS})(?:[  ]\d{4})?`,                         // dates : 8 mars 1917, 25 novembre, 26 janvier 2024
+  String.raw`(?:années\s)?\b(?:1[0-9]|20)\d{2}\b`,                                               // années
+  String.raw`\b\d+(?:[   ]\d{3})*(?:,\d+)?(?:[   ]?%)?`,                     // tous les chiffres (et pourcentages)
+  '(?<!\\p{L})(?:' + KEY_NAMES.sort((a, b) => b.length - a.length).map(w => w.replace(/&/g, '&amp;').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?!\\p{L})'
+].join('|') + ')', 'gu');
+function boldKey(t) {
   const esc = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const m = (!bullet && esc.match(KW_RE)) || esc.match(NUM_RE);
-  return m ? esc.slice(0, m.index) + '<b>' + m[0] + '</b>' + esc.slice(m.index + m[0].length) : esc;
+  return esc.replace(KEY_RE, '<b>$1</b>');
 }
 function voiceParts(i) { const st = STEPS[i]; return [st.title.replace(/^\d+\.\s*/, ''), ...st.body.map(t => t.replace(/^• /, ''))]; }
 function syncVoiceBtns() {
@@ -2280,7 +2290,7 @@ function openStep(i) {
   document.getElementById('pTitle').textContent = st.title.replace(/^\d+\.\s*/, numInTheme(i).split(' ')[0] + '. ');
   { const out = []; let ul = null;   // les lignes qui commencent par « • » forment une liste
     for (const t of st.body) {
-      if (t.startsWith('• ')) { if (!ul) { ul = document.createElement('ul'); out.push(ul); } const li = document.createElement('li'); li.innerHTML = boldKey(t.slice(2), true); ul.appendChild(li); }
+      if (t.startsWith('• ')) { if (!ul) { ul = document.createElement('ul'); out.push(ul); } const li = document.createElement('li'); li.innerHTML = boldKey(t.slice(2)); ul.appendChild(li); }
       else { ul = null; const p = document.createElement('p'); p.innerHTML = boldKey(t); out.push(p); }
     }
     document.getElementById('pBody').replaceChildren(...out); }
