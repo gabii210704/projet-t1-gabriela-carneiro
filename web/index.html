@@ -308,6 +308,7 @@
     <h2 id="srcTitle">Sources</h2>
     <h3>Sources des éléments du parcours</h3>
     <ul>
+      <li>Lettre de l’Observatoire national des violences faites aux femmes (Miprof), mars 2024 – caractéristiques des féminicides ou homicides au sein du couple en 2022</li>
       <li>Ministère de l’Intérieur – Étude nationale sur les morts violentes au sein du couple en 2025 (octobre 2026)</li>
       <li>Ministère de l’Intérieur – Étude nationale sur les morts violentes au sein du couple 2024 (publiée en 2025)</li>
       <li>SSMSI – Violences conjugales enregistrées par les services de sécurité en 2024 (octobre 2025)</li>
@@ -1175,8 +1176,9 @@ const STEPS = [
            '• 2024 : l’IVG est inscrite dans la Constitution, et des pôles spécialisés dans les violences intrafamiliales sont créés dans les tribunaux ;',
            '• 2025 : la notion de non-consentement entre dans la définition pénale du viol et des agressions sexuelles.',
            'Plus on avance dans le temps, plus les dates se rapprochent : les droits progressent de plus en plus vite. Mais beaucoup des dates récentes parlent des violences, ce qui montre que la protection des femmes est encore en train de se construire.',
+           'À côté de l’affiche, le contraste est frappant : en 2022, 118 femmes ont été victimes de féminicide par leur partenaire et 267 d’une tentative de féminicide, 27 hommes ont été tués par leur partenaire et 12 enfants ont été tués. 81 % des personnes tuées par leur (ex-)conjoint sont des femmes. Les droits avancent, mais les femmes continuent de mourir sous les coups.',
            'Et aujourd’hui encore, certains droits acquis sont bafoués. Par exemple, le Code civil impose aux époux une « communauté de vie » (article 215), que des juges ont longtemps interprétée comme une obligation pour la femme de partager le lit de son mari : le « devoir conjugal ». En janvier 2025, la Cour européenne des droits de l’homme a condamné la France pour avoir reproché à une femme d’avoir refusé des relations sexuelles à son mari. Une femme ne doit rien à son mari : sans consentement, c’est un viol.'],
-    source: 'Affiche « L’évolution des droits des femmes en France », FNCIDFF (Centre d’information sur les droits des femmes et des familles), 2025 · Cour européenne des droits de l’homme, arrêt H.W. c. France, 23 janvier 2025 · Code civil, article 215.' },
+    source: 'Affiche « L’évolution des droits des femmes en France », FNCIDFF (Centre d’information sur les droits des femmes et des familles), 2025 · Cour européenne des droits de l’homme, arrêt H.W. c. France, 23 janvier 2025 · Code civil, article 215 · Lettre de l’Observatoire national des violences faites aux femmes (Miprof), mars 2024 : arretonslesviolences.gouv.fr/sites/default/files/2024-03/Lettre-Observatoire-national-des-violences-faites-aux-femmes-Miprof-Mars-2024.pdf' },
   { item: 'hdf', theme: 1,
     title: '1. Comment le féminisme est-il né et comment a-t-il évolué au fil de l’histoire ?',
     body: ['La BD Histoire de France au féminin raconte l’histoire des femmes en France, du Moyen Âge à aujourd’hui. C’est une grand-mère qui l’explique à deux jeunes filles, ce qui rend l’histoire facile à suivre.',
@@ -1393,7 +1395,9 @@ function makeRoll() {
   const rollMat = new THREE.MeshStandardMaterial({ color: 0xf1e9dc, roughness: 0.9, emissive: 0xf1e9dc, emissiveIntensity: 0, envMapIntensity: ENV });
   const rg = new THREE.CylinderGeometry(1, 1, H, 28); rg.translate(0, H / 2, 0);
   const roll = new THREE.Mesh(rg, rollMat); roll.castShadow = true;
-  const group = new THREE.Group(); group.add(plane, roll);
+  const IW = 0.5, IH = IW * 428 / 1124, info = new THREE.Mesh(new THREE.PlaneGeometry(IW, IH), new THREE.MeshBasicMaterial({ map: loadTex('img/feminicides_2022.jpg'), transparent: true, opacity: 0, side: THREE.DoubleSide, toneMapped: false }));
+  info.position.set(W + 0.04 + IW / 2, H / 2, 0.001); info.visible = false;   // infographie des féminicides, juste à côté de l'affiche
+  const group = new THREE.Group(); group.add(plane, roll, info);
   bag.updateWorldMatrix(true, false);
   group.position.copy(bag.localToWorld(V3(0, 0.03, -0.08)));
   group.quaternion.copy(bag.getWorldQuaternion(new THREE.Quaternion()));
@@ -1405,9 +1409,10 @@ function makeRoll() {
     for (let i = 0; i < uv.count; i++) uv.setX(i, P.getX(i) * u);
     uv.needsUpdate = true;
     const r = 0.026 * (1 - u) + 0.007; roll.scale.set(r, 1, r); roll.position.x = W * u;
+    const k = smoothstep(u, 0.85, 1); info.visible = k > 0.01; info.material.opacity = k;
   };
   setOpen(0);
-  return freeze({ id: 'cidff', group, meshes: [plane, roll], mats: [mat, rollMat], setOpen, size: { w: W + 0.05, h: H }, basis: 'up', offset: () => V3(W / 2, H / 2, 0), anchor: V3(0, 0.45, 0) });
+  return freeze({ id: 'cidff', group, meshes: [plane, roll], mats: [mat, rollMat], setOpen, size: { w: W + IW + 0.1, h: H }, basis: 'up', offset: () => V3((W + 0.04 + IW) / 2, H / 2, 0), anchor: V3(0, 0.45, 0) });
 }
 // 4. « Histoire de France au féminin », fermé par terre dans le coin nuit, qui s'ouvre
 function makeBook() {
