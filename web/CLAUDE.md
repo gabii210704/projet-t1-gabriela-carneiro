@@ -8,7 +8,7 @@
 <!-- AUTO:START — section générée automatiquement, ne pas éditer à la main -->
 ## Aperçu auto du projet
 
-_Mis à jour : 2026-12-08 23:28_
+_Mis à jour : 2026-12-08 23:31_
 
 **Stack détectée :** HTML/CSS/JS statique
 
@@ -17,7 +17,6 @@ _Mis à jour : 2026-12-08 23:28_
 **Arborescence (2 niveaux) :**
 ```
 README.md
-_ts.html
 audio
 audio/ambiance.mp4
 audio/voix_01.mp4
