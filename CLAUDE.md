@@ -13,12 +13,13 @@
 - Objets retirés (2026-12-07) dans le viewer, `removeExtras()` : console du bureau (triangles des maillages node_0* coupés par `cutBox`), `heart_gadget`, baskets `sneaker_up`/`sneaker_down`.
 - VOIX OFF (2026-12-07) : fichiers web/audio/voix_01…18.mp4 enregistrés avec la voix macOS « Aurélie (Enhanced) » par `python3 tools/make_voice.py [n…]` (lit titre sans numéro + body de STEPS ; à relancer si un texte change). `VOICE.play(i)` à l'ouverture (démarre 2 s après le clic), `VOICE.stop()` à la fermeture ; secours = speechSynthesis. Bouton « Couper le son » `#pVoice` dans chaque panneau + `#sndBtn` en haut (choix mémorisé). Export HTML unique : sons intégrés (window.VOICE_URLS) ; export_site.sh copie audio/. Bruitages abandonnés.
 - 2026-12-08 (suite) : accueil = intro → « Je m'appelle Gabriela… pas si normal. » (#qui) → « Comment ça marche ? » (#comment) + bouton « Explore ta chambre → » en bas. Écouteurs (AirPods) SUPPRIMÉS du parcours (makeEarbuds plus appelé) ; Patriarcat = 2 éléments (pub Spic & Span, puis tablette TikTok + 2 INA en swipe, texte fusionné) → 17 éléments, voix voix_01…17. Peluche : `listen: true` → bouton doré lumineux `#listenBtn` posé sur la peluche, joue seulement le son de la vidéo (iframe YouTube invisible `#listenBox`) ; bouton « ▶ Voir toute la vidéo » dans le panneau (fenêtre).
+- CIDFF 3/3 (2026-12-09) : infographie « Caractéristiques des féminicides… en 2022 » (img/feminicides_2022.jpg, Lettre Observatoire Miprof mars 2024) affichée À CÔTÉ de l'affiche en gros plan (plan `info` dans makeRoll, apparaît quand l'affiche est déroulée) + paragraphe de contraste dans le texte.
 - Sexisme (2026-12-09) : UN seul élément, le livre de Roxane de Pelet (définitions + conséquences HCE 2026 + bouton PDF du rapport). La lettre du HCE reste en décor sur le fauteuil. Parcours = 15 éléments, voix_01…15 (tableau = #etape13-15).
 - Recul « Vue d’ensemble » : cible = la vue d'ensemble STABLE recalculée (view(0), T.isoC/isoO selon le rideau, azimut des contrôles, ov remis à 1) → plus de décalage à l'arrivée. Bouton « Passer le parcours » (#skipBtn) : rond comme les autres, icône ▶| seule, EN HAUT À GAUCHE : tout débloqué, navigation libre.
 - Transitions (2026-12-08, final) : « Explore ta chambre » = fondu noir immédiat (#fade sans transition) → on ne voit jamais la vue d'ensemble avant d'entrer. « Vue d’ensemble » depuis la promenade = `fp.fly` : recul unique de 1,7 s, position ET point visé glissent vers la vue d'ensemble (centré), fov calculé, puis phrase de fin tout de suite.
 - Zone de clic élargie : `nearItem()` (cadre écran de l'objet + 34 px) quand le rayon ne touche pas l'objet. Fin : plus de second zoom (cadrage final = vue d'ensemble normale). « Se promener » : champ de vision figé pendant `fp.entering` (sinon dézoom avant le fondu). Un seul trait sous le texte.
 - Panneau (2026-12-08) : fond opaque jusqu'en bas, trait sous le texte, barre de défilement dorée toujours visible (::-webkit-scrollbar, pas scrollbar-width qui la désactive dans Chrome). CIDFF 3/3 : paragraphe sur le « devoir conjugal » (Code civil art. 215 « communauté de vie », CEDH H.W. c. France 23/01/2025) — ce n'est PAS dans la Constitution.
-- Gras AVEC PARCIMONIE (demande 2026-12-08) : `boldKey` met en gras UN seul élément par paragraphe (notion clé de `KEY_WORDS`, sinon le chiffre principal ; dans les listes, seulement le 1er chiffre/% ; jamais les années). Accueil : seulement « violences faites aux femmes en France », « Gabriela Carneiro », « il me touche particulièrement ». Murs de promenade cachés pendant l'entrée (`fp.entering`) : sinon on voyait la « boîte » des murs de l'extérieur une fraction de seconde.
+- Gras (décision finale 2026-12-09) : dans les textes des objets, TOUTES les dates (8 mars 1917, années), TOUS les chiffres/pourcentages et TOUS les noms importants (`KEY_NAMES` : personnes, organismes, œuvres, lieux, lois) sont en gras — pas d'autres mots. Accueil : « violences faites aux femmes en France », « Gabriela Carneiro », « il me touche particulièrement ».
 - CIDFF 3/3 : TOUTES les dates de l'affiche (1791→2025). Rapport HCE : flèches ‹ › centrées, rangée plus basse (bottom 46 px), rapport ×1/1,22 à l'écran. En s'asseyant : petite descente (pos.y part de la hauteur debout, `fp.sitting`). Fin : on tourne la tête vers la PORTE puis on se relève. Vue d'ensemble : dézoom monotone (fov calculé pour que la hauteur vue s'élargisse régulièrement, `backH0`), puis cadrage final ov.zT 1,16 + décalage vers le haut, phrase affichée à l'arrivée.
 - Sources du panneau : on n'affiche pas une source qui a déjà son bouton (vidéo, « Voir les données », PDF, site) ; bouton « Sources » masqué s'il ne reste rien. Fiches du tableau en MeshBasicMaterial (mat, pas brillant). TikTok : postMessage unMute/play (API du lecteur TikTok). Fin : tête tournée lentement (`fp.slowTurn`), relevé rapide (`fp.standUp`). Like ❤️ gros, en bas à droite de la photo.
 - 2026-12-08 (tard) : musique = extrait à partir de 2:48 (`make_ambience.py … 168 480`, boucle fondue à la fin). Données : seulement 2025-2026 (étude morts violentes au sein du couple 2025 : 111 femmes, +4 %, 136 décès dont 82 % de femmes ; 285 000 victimes conjugales 2025 ; HCE 2026). « Mutilations » → « Violences sexistes ». Panneau : le texte défile dans sa zone, sources repliées dans un bouton « Sources (n) » (<details id=pSrc>), plus de source sous l'objet. Téléphone façon iPhone (Dynamic Island, barre d'état, coins arrondis) : clic = message → photo en grand → retour ; double-clic = like ❤️. Bouton « Appuie » sur le ventre de la peluche. Tablette : TikTok lancé tout seul (`autoplay`). Fin : assis on regarde vers le bureau, puis on se relève (2,2 s). « Vue d’ensemble » = recul (dézoom, fov lié à la distance) sans fondu.
@@ -74,7 +75,7 @@ textures/Без названия147_20260823150727.png
 <!-- AUTO:START — section générée automatiquement, ne pas éditer à la main -->
 ## Aperçu auto du projet
 
-_Mis à jour : 2026-12-08 20:40_
+_Mis à jour : 2026-12-09 10:16_
 
 **Stack détectée :** HTML/CSS/JS statique
 
@@ -102,6 +103,7 @@ sources_img
 sources_img/egalite_cover.jpg
 sources_img/egalite_p1.jpg
 sources_img/egalite_p2.jpg
+sources_img/feminicides_2022.jpg
 sources_img/hdf.jpg
 sources_img/hdf_page.jpg
 sources_img/logo_feministe.png
