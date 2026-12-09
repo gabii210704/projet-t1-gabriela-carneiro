@@ -8,7 +8,7 @@
 <!-- AUTO:START — section générée automatiquement, ne pas éditer à la main -->
 ## Aperçu auto du projet
 
-_Mis à jour : 2026-12-08 23:31_
+_Mis à jour : 2026-12-09 15:52_
 
 **Stack détectée :** HTML/CSS/JS statique
 
@@ -34,7 +34,6 @@ audio/voix_12.mp4
 audio/voix_13.mp4
 audio/voix_14.mp4
 audio/voix_15.mp4
-audio/voix_16.mp4
 docs
 docs/rapport_hce_2026.pdf
 img
@@ -45,6 +44,7 @@ img/egalite_cover.jpg
 img/egalite_p1.jpg
 img/egalite_p2.jpg
 img/favicon_orange.png
+img/feminicides_2022.jpg
 img/guide_cover.jpg
 img/hce
 img/hce_cover.jpg
