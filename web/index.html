@@ -62,8 +62,9 @@
   #intro .steps p + p::before { content:""; display:block; width:24px; height:1px; margin:0 auto 18px; background:#f3c98b55; }
   #intro .who { min-height:100%; box-sizing:border-box; padding-block:12vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:34px; }
   #intro .me b, #intro .lead b { color:#f6e9ef; font-weight:650; }
+  #intro .announce { margin:0 0 14px; font-family:var(--display); font-weight:500; font-size:clamp(17px, 1.9vw, 22px); line-height:1.55; color:#f6e9ef; max-width:46ch; text-wrap:balance; }
   #intro .me { font-family:var(--text); font-weight:350; font-size:clamp(16px, 1.6vw, 19px); line-height:1.75; color:#b9a3b1; margin:0; max-width:60ch; text-wrap:pretty; }
-  #intro h1.reveal { font-size:clamp(44px, 8vw, 104px); font-weight:500; letter-spacing:-.02em; line-height:1.05; color:#f27a24;
+  #intro h1.reveal { width:100%; text-align:center; align-self:center; font-size:clamp(36px, 6.2vw, 82px); font-weight:500; letter-spacing:-.02em; line-height:1.05; color:#f27a24;
                      opacity:0; transform:translateY(18px) scale(.98); filter:blur(6px); transition:opacity 1.4s ease .5s, transform 1.4s ease .5s, filter 1.4s ease .5s; }
   #intro .who.seen h1.reveal { opacity:1; transform:none; filter:none; }
   #intro .who .cue { opacity:0; transition:opacity .8s ease 1.9s; } #intro .who.seen .cue { opacity:1; }
@@ -281,15 +282,16 @@
   <div class="mark" aria-hidden="true"></div>
   <div class="wrap hero">
     <p class="eyebrow">Projet de fin d'études · Web-documentaire</p>
-    <p class="lead">Ce web-documentaire a été réalisé dans le cadre de mon projet de fin d'études. Il suit le fil de mes recherches sur les différentes formes de <b>violences faites aux femmes en France</b> à travers les grandes thématiques que j'ai abordées.</p>
+    <p class="lead">Ce web-documentaire a été réalisé dans le cadre de mon projet de fin d'études. Il suit le fil de mes recherches sur les différentes formes de <b>violences faites aux femmes en France</b>.</p>
     <p class="cue"><span>↓</span> Comment ça marche&nbsp;?</p>
   </div>
   <div class="wrap who" id="qui">
-    <p class="me">Je m'appelle <b>Gabriela Carneiro</b>, je suis étudiante en troisième année de Bachelor Web Design en alternance. D'origine portugaise et de nationalité française, je vis actuellement en France. Pour des raisons à la fois personnelles et professionnelles, j'ai choisi de m'intéresser à ce sujet, car <b>il me touche particulièrement</b> et soulève des questions qui méritent d'être davantage mises en lumière. Un sujet qui, finalement, n'est peut-être…</p>
+    <p class="me">Je m'appelle <b>Gabriela Carneiro</b>, je suis étudiante en troisième année de Bachelor Web Design en alternance. D'origine portugaise et de nationalité française, je vis actuellement en France. Pour des raisons à la fois personnelles et professionnelles, j'ai choisi de m'intéresser à ce sujet, car <b>il me touche particulièrement</b>, car je suis une jeune femme, et soulève des questions qui méritent d'être davantage mises en lumière. Un sujet qui, finalement, n'est peut-être…</p>
     <h1 class="reveal">pas si normal.</h1>
     <p class="cue" aria-hidden="true"><span>↓</span></p>
   </div>
   <div class="wrap how" id="comment">
+    <p class="announce">Dans cette chambre, je vais vous montrer ce que j’ai découvert : les dates, les chiffres, les témoignages et les combats qui m’ont fait comprendre que ces violences ne sont pas si normales.</p>
     <h2>Comment ça marche&nbsp;?</h2>
     <div class="steps">
       <p>Les éléments de recherche apparaissent petit à petit&nbsp;: chaque objet de la chambre correspond à une étape.</p>
@@ -1288,7 +1290,7 @@ const STEPS = [
     source: 'Roxane de Pelet, Comprendre le sexisme. Le reconnaître, l’expliquer, le combattre, Nane Éditions · Haut Conseil à l’Égalité entre les femmes et les hommes, Rapport annuel 2026 sur l’état des lieux du sexisme en France.',
     links: [{ label: 'Lire le rapport du HCE (PDF)', href: 'docs/rapport_hce_2026.pdf' }] },
   { item: 'card_formes', theme: 5,
-    title: '1. Quelles sont les différentes formes de violences sexistes et sexuelles faites aux femmes ?',
+    title: '1. Quelles sont les différentes formes de violences faites aux femmes ?',
     body: ['Le guide du ministère chargé de l’Égalité explique que les violences faites aux femmes ont plusieurs formes, qui peuvent se mélanger :',
            '• verbales : injures, cris, menaces ;',
            '• physiques : bousculades, coups, morsures, brûlures, strangulations, séquestration ;',
@@ -1593,9 +1595,14 @@ function makeScale() {
   const group = new THREE.Group(), meshes = [];
   const add = (parent, geo, x, y, z, mat = gold) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); meshes.push(m); return m; };
   add(group, new THREE.BoxGeometry(0.11, 0.012, 0.05), 0, 0.006, 0);                  // socle
-  add(group, new THREE.BoxGeometry(0.04, 0.03, 0.03), 0, 0.027, 0);                    // pied
+  add(group, new THREE.BoxGeometry(0.076, 0.03, 0.03), 0, 0.027, 0);                   // pied (élargi pour la plaque)
   add(group, new THREE.CylinderGeometry(0.006, 0.006, 0.16, 12), 0, 0.12, 0);          // colonne
   add(group, new THREE.SphereGeometry(0.014, 16, 12), 0, 0.207, 0);                    // pommeau
+  { const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.0154), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(800, 176, g => {   // plaque gravée « Revenu salarial »
+      const gr = g.createLinearGradient(0, 0, 0, 176); gr.addColorStop(0, '#f2c46a'); gr.addColorStop(1, '#b9822c'); g.fillStyle = gr; g.fillRect(0, 0, 800, 176);
+      g.strokeStyle = '#7a5218'; g.lineWidth = 8; g.strokeRect(10, 10, 780, 156);
+      g.fillStyle = '#3d2608'; g.font = `800 84px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('REVENU SALARIAL', 400, 92); }) }));
+    plaque.position.set(0, 0.026, 0.0162); group.add(plaque); meshes.push(plaque); }   // sur le pied de la balance, sous les plateaux
   const arm = new THREE.Group(); arm.position.set(0, 0.183, 0); group.add(arm);       // fléau qui pivote
   const beam = new THREE.TorusGeometry(0.16, 0.004, 8, 40, 0.75); beam.rotateZ(Math.PI / 2 - 0.375);
   add(arm, beam, 0, 0.035 - 0.183, 0);
@@ -1603,7 +1610,7 @@ function makeScale() {
     const tex = canvasTex(256, 150, g => {
       g.fillStyle = '#fbf3e4'; rr(g, 4, 4, 248, 142, 18); g.fill(); g.strokeStyle = '#b07a2a'; g.lineWidth = 4; g.stroke();
       g.fillStyle = '#3a2410'; g.textAlign = 'center'; g.font = `700 40px ${FONT}`; g.fillText(txt, 128, num ? 54 : 88);
-      if (num) { g.fillStyle = '#b3261e'; g.font = `800 40px ${FONT}`; g.fillText(num, 128, 106); g.fillStyle = '#6b4a2a'; g.font = `600 17px ${FONT}`; g.fillText('de revenu salarial', 128, 132); }
+      if (num) { g.fillStyle = '#b3261e'; g.font = `800 42px ${FONT}`; g.fillText(num, 128, 116); }
     });
     const m = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide });
     const q = new THREE.Group();
@@ -2162,7 +2169,7 @@ function anchorOf(it) { return it.rest.pos.clone().add((it.anchor || V3(0, 0, 0)
 const CURTAIN_SPOT = V3(0.15, 0.85, -2.05);   // devant le rideau, à hauteur de main
 const SEAT = { pos: V3(1.25, 1.32, -0.95), look: V3(1.55, 1.3, 2.15), spot: V3(1.42, 0.75, -1.08) };   // assis dans le fauteuil, face au tableau
 const needSeat = () => { const it = story.guided ? story.items[story.step] : null; return !!(it && it.board && !(fp.on && story.seated)); };
-const seatable = () => { const it = story.guided ? story.items[story.step] : null; return !!(it && it.board); };
+const seatable = () => { if (!story.guided) return true; const it = story.items[story.step]; return !!(it && it.board); };   // parcours passé ou fini : on peut toujours s'asseoir
 const needCurtain = () => { const it = story.guided ? story.items[story.step] : null; return !!(it && it.alcove && !curtain.target); };
 function placeSparkles() {
   const it = story.guided ? story.items[story.step] : null;
@@ -2608,7 +2615,7 @@ function pick(e) {   // renvoie 'curtain', 'laptop', 'story' ou null (objet le p
   ray.setFromCamera(ndc, cam);
   const storyMeshes = storyClickable();
   const hits = ray.intersectObjects([...storyMeshes, ...curtains, ...laptopParts, ...(seatable() ? [seatHit] : [])], false), hit = hits[0];
-  if (!(hit && storyMeshes.includes(hit.object)) && !(hit && hit.object === seatHit && needSeat())) {   // zone de clic élargie : on accepte un clic tout près de l'objet
+  if (!(hit && storyMeshes.includes(hit.object)) && !(hit && hit.object === seatHit)) {   // zone de clic élargie : on accepte un clic tout près de l'objet
     const near = nearItem(e.clientX, e.clientY); if (near >= 0) return 'story:' + near;
   }
   if (!hit) return null;
