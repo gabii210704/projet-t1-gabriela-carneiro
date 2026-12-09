@@ -62,13 +62,14 @@
   #intro .steps p + p::before { content:""; display:block; width:24px; height:1px; margin:0 auto 18px; background:#f3c98b55; }
   #intro .who { min-height:100%; box-sizing:border-box; padding-block:12vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:34px; }
   #intro .me b, #intro .lead b { color:#f6e9ef; font-weight:650; }
-  #intro .announce { margin:0 0 14px; font-family:var(--display); font-weight:500; font-size:clamp(17px, 1.9vw, 22px); line-height:1.55; color:#f6e9ef; max-width:46ch; text-wrap:balance; }
+  #intro .who .announce { margin-top:-18px; opacity:0; transition:opacity 1s ease 2.4s; } #intro .who.seen .announce { opacity:1; }
+  #intro .announce { margin:0; font-family:var(--display); font-weight:500; font-size:clamp(17px, 1.9vw, 22px); line-height:1.55; color:#f6e9ef; max-width:46ch; text-wrap:balance; }
   #intro .me { font-family:var(--text); font-weight:350; font-size:clamp(16px, 1.6vw, 19px); line-height:1.75; color:#b9a3b1; margin:0; max-width:60ch; text-wrap:pretty; }
   #intro h1.reveal { width:100%; text-align:center; align-self:center; font-size:clamp(36px, 6.2vw, 82px); font-weight:500; letter-spacing:-.02em; line-height:1.05; color:#f27a24;
                      opacity:0; transform:translateY(18px) scale(.98); filter:blur(6px); transition:opacity 1.4s ease .5s, transform 1.4s ease .5s, filter 1.4s ease .5s; }
   #intro .who.seen h1.reveal { opacity:1; transform:none; filter:none; }
   #intro .who .cue { opacity:0; transition:opacity .8s ease 1.9s; } #intro .who.seen .cue { opacity:1; }
-  @media (prefers-reduced-motion: reduce) { #intro h1.reveal, #intro .who .cue { transition:none; opacity:1; transform:none; filter:none; } }
+  @media (prefers-reduced-motion: reduce) { #intro h1.reveal, #intro .who .cue, #intro .who .announce { transition:none; opacity:1; transform:none; filter:none; } }
   #intro .mark { position:fixed; left:calc(20px + env(safe-area-inset-left, 0px)); top:calc(16px + env(safe-area-inset-top, 0px)); width:64px; height:64px; pointer-events:none; opacity:1; z-index:1;
                  background:url(img/logo_fem_orange.png) center / contain no-repeat; }
   #intro .wrap { position:relative; }
@@ -289,9 +290,9 @@
     <p class="me">Je m'appelle <b>Gabriela Carneiro</b>, je suis étudiante en troisième année de Bachelor Web Design en alternance. D'origine portugaise et de nationalité française, je vis actuellement en France. Pour des raisons à la fois personnelles et professionnelles, j'ai choisi de m'intéresser à ce sujet, car <b>il me touche particulièrement</b>, car je suis une jeune femme, et soulève des questions qui méritent d'être davantage mises en lumière. Un sujet qui, finalement, n'est peut-être…</p>
     <h1 class="reveal">pas si normal.</h1>
     <p class="cue" aria-hidden="true"><span>↓</span></p>
+    <p class="announce">Et dans cette chambre, je vais vous montrer pourquoi.</p>
   </div>
   <div class="wrap how" id="comment">
-    <p class="announce">Dans cette chambre, je vais vous montrer ce que j’ai découvert : les dates, les chiffres, les témoignages et les combats qui m’ont fait comprendre que ces violences ne sont pas si normales.</p>
     <h2>Comment ça marche&nbsp;?</h2>
     <div class="steps">
       <p>Les éléments de recherche apparaissent petit à petit&nbsp;: chaque objet de la chambre correspond à une étape.</p>
@@ -311,6 +312,7 @@
     <h3>Sources des éléments du parcours</h3>
     <ul>
       <li>Lettre de l’Observatoire national des violences faites aux femmes (Miprof), mars 2024 – caractéristiques des féminicides ou homicides au sein du couple en 2022</li>
+      <li>Arrêtons les violences – Chiffres de référence sur les violences faites aux femmes (Miprof, SSMSI), arretonslesviolences.gouv.fr</li>
       <li>Ministère de l’Intérieur – Étude nationale sur les morts violentes au sein du couple en 2025 (octobre 2026)</li>
       <li>Ministère de l’Intérieur – Étude nationale sur les morts violentes au sein du couple 2024 (publiée en 2025)</li>
       <li>SSMSI – Violences conjugales enregistrées par les services de sécurité en 2024 (octobre 2025)</li>
@@ -666,7 +668,7 @@ const KEY_NAMES = ['Olympe de Gouges', 'Simone de Beauvoir', 'Simone Veil', 'Gis
   'sœurs Mirabal', 'Patria', 'Minerva', 'María Teresa', 'Rafael Trujillo', 'Trujillo', 'Catel', 'Bocquet', 'Sandrine Mirza', 'Blanche Sabbah', 'Agnès Barber', 'Mikankey', 'Maina',
   'Haut Conseil à l’Égalité', 'Insee', 'HCE', 'ONU Femmes', 'ONU', 'Nations unies', 'CIDFF', 'Le Monde', 'INA', 'Les Colleuses', 'Osez le Féminisme !', '#NousToutes', '#MeToo', 'me too',
   'Spic & Span', 'Cour européenne des droits de l’homme', 'Code civil', 'Constitution', 'Sécurité sociale', 'Assemblée nationale', 'Planning familial', 'Copenhague', 'Petrograd',
-  'République dominicaine', 'CAF', 'Caf', 'Région Nouvelle-Aquitaine', 'Miprof', 'Observatoire national des violences faites aux femmes', 'concile de Latran IV', 'Église', 'Révolution',
+  'République dominicaine', 'CAF', 'Caf', 'Région Nouvelle-Aquitaine', 'Miprof', 'SSMSI', 'Observatoire national des violences faites aux femmes', 'concile de Latran IV', 'Église', 'Révolution',
   'Déclaration des droits de la femme et de la citoyenne', 'Déclaration des droits de l’homme', 'Le Deuxième Sexe', 'Indiana', 'Lélia', 'La Citoyenne', 'Histoire de France au féminin',
   'Comprendre le sexisme', 'À quoi ça sert, l’égalité ?', 'Journée internationale des droits des femmes', 'Journée internationale pour l’élimination de la violence à l’égard des femmes',
   'Orangez le monde', 'Osons intervenir', 'Grève féministe', 'Fédération nationale des victimes de féminicides', 'ministère chargé de l’Égalité', 'ministère de l’Intérieur', 'arretonslesviolences.gouv.fr'];
@@ -1189,8 +1191,9 @@ const STEPS = [
            '• 2025 : la notion de non-consentement entre dans la définition pénale du viol et des agressions sexuelles.',
            'Plus on avance dans le temps, plus les dates se rapprochent : les droits progressent de plus en plus vite. Mais beaucoup des dates récentes parlent des violences, ce qui montre que la protection des femmes est encore en train de se construire.',
            'À côté de l’affiche, le contraste est frappant : en 2022, 118 femmes ont été victimes de féminicide par leur partenaire et 267 d’une tentative de féminicide, 27 hommes ont été tués par leur partenaire et 12 enfants ont été tués. 81 % des personnes tuées par leur (ex-)conjoint sont des femmes. Les droits avancent, mais les femmes continuent de mourir sous les coups.',
+           'En France, en isolant strictement les victimes de sexe féminin entre 2017 et 2025, les faits enregistrés par les services de police et de gendarmerie ont augmenté d’environ +115 % pour les violences conjugales et d’environ +130 % pour les violences sexuelles, selon les données consolidées par l’Observatoire national des violences faites aux femmes (Miprof) et le ministère de l’Intérieur (SSMSI).',
            'Et aujourd’hui encore, certains droits acquis sont bafoués. Par exemple, le Code civil impose aux époux une « communauté de vie » (article 215), que des juges ont longtemps interprétée comme une obligation pour la femme de partager le lit de son mari : le « devoir conjugal ». En janvier 2025, la Cour européenne des droits de l’homme a condamné la France pour avoir reproché à une femme d’avoir refusé des relations sexuelles à son mari. Une femme ne doit rien à son mari : sans consentement, c’est un viol.'],
-    source: 'Affiche « L’évolution des droits des femmes en France », FNCIDFF (Centre d’information sur les droits des femmes et des familles), 2025 · Cour européenne des droits de l’homme, arrêt H.W. c. France, 23 janvier 2025 · Code civil, article 215 · Lettre de l’Observatoire national des violences faites aux femmes (Miprof), mars 2024 : arretonslesviolences.gouv.fr/sites/default/files/2024-03/Lettre-Observatoire-national-des-violences-faites-aux-femmes-Miprof-Mars-2024.pdf' },
+    source: 'Affiche « L’évolution des droits des femmes en France », FNCIDFF (Centre d’information sur les droits des femmes et des familles), 2025 · Cour européenne des droits de l’homme, arrêt H.W. c. France, 23 janvier 2025 · Code civil, article 215 · Lettre de l’Observatoire national des violences faites aux femmes (Miprof), mars 2024 : arretonslesviolences.gouv.fr/sites/default/files/2024-03/Lettre-Observatoire-national-des-violences-faites-aux-femmes-Miprof-Mars-2024.pdf · Arrêtons les violences – Chiffres de référence sur les violences faites aux femmes (Miprof, SSMSI) : arretonslesviolences.gouv.fr/je-suis-professionnel/chiffres-de-reference-violences-faites-aux-femmes' },
   { item: 'hdf', theme: 1,
     title: '1. Comment le féminisme est-il né et comment a-t-il évolué au fil de l’histoire ?',
     body: ['La BD Histoire de France au féminin raconte l’histoire des femmes en France, du Moyen Âge à aujourd’hui. C’est une grand-mère qui l’explique à deux jeunes filles, ce qui rend l’histoire facile à suivre.',
@@ -2135,11 +2138,59 @@ function removeExtras() {
   cutBox(new THREE.Box3(new THREE.Vector3(-2.05, 0.92, -0.12), new THREE.Vector3(-1.45, 1.03, 0.35)));   // console
   for (const n of ['heart_gadget', 'sneaker_up', 'sneaker_down']) { const o = scene.getObjectByName(n); if (o) o.visible = false; }
 }
+// ---------- désordre : vêtements froissés jetés sur le fauteuil (posés par rayons verticaux, plis aléatoires)
+function crumpled(poly, color, cx, cz, ang, o = {}) {
+  const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]), u0 = Math.min(...xs), u1 = Math.max(...xs), v0 = Math.min(...ys), v1 = Math.max(...ys);
+  const n = o.n || 44, nx = n, ny = Math.max(2, Math.round(n * (v1 - v0) / (u1 - u0))), cell = (u1 - u0) / nx;
+  const inside = (x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi + 1e-9) + xi) c = !c; } return c; };
+  const snap = (x, y) => { let best = [x, y], bd = 1e9; for (let i = 0; i < poly.length; i++) { const [ax, ay] = poly[i], [bx, by] = poly[(i + 1) % poly.length], dx = bx - ax, dy = by - ay;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1e-9))), px = ax + t * dx, py = ay + t * dy, d = (px - x) ** 2 + (py - y) ** 2; if (d < bd) { bd = d; best = [px, py]; } } return best; };
+  let seed = o.seed || 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const puff = o.puff || 1;
+  const bumps = Array.from({ length: o.k || 22 }, () => ({ u: u0 + rnd() * (u1 - u0), v: v0 + rnd() * (v1 - v0), a: (0.006 + rnd() * 0.026) * puff, s: 0.02 + rnd() * 0.045 }));
+  const folds = Array.from({ length: 5 }, () => ({ dx: Math.cos(rnd() * 6.28), dy: Math.sin(rnd() * 6.28), f: 14 + rnd() * 22, p: rnd() * 6.28 }));
+  const ca = Math.cos(ang), sa = Math.sin(ang), id = (i, j) => i * (ny + 1) + j, N = (nx + 1) * (ny + 1);
+  const cells = []; for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) if (inside(u0 + (u1 - u0) * (i + 0.5) / nx, v0 + (v1 - v0) * (j + 0.5) / ny)) cells.push([i, j]);
+  const used = new Uint8Array(N); for (const [i, j] of cells) used[id(i, j)] = used[id(i + 1, j)] = used[id(i + 1, j + 1)] = used[id(i, j + 1)] = 1;
+  const X = new Float32Array(N), Z = new Float32Array(N), B = new Float32Array(N), W = new Float32Array(N);
+  for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) { const k = id(i, j); if (!used[k]) continue;
+    let u = u0 + (u1 - u0) * i / nx, v = v0 + (v1 - v0) * j / ny; if (!inside(u, v)) [u, v] = snap(u, v);   // bord lisse : calé sur le contour
+    let h = 0; for (const b of bumps) h += b.a * Math.exp(-((u - b.u) ** 2 + (v - b.v) ** 2) / (2 * b.s * b.s));
+    let w = 0; for (const f of folds) w += Math.sin((u * f.dx + v * f.dy) * f.f + f.p);
+    X[k] = cx + u * ca - v * sa; Z[k] = cz + u * sa + v * ca; B[k] = o.flatY ?? surfaceY(X[k], Z[k], o.fallback ?? 0.3, o.fromY ?? 1.2); W[k] = 0.012 + h + w * 0.0025 * puff;
+  }
+  const get = (a, c) => (a >= 0 && a <= nx && c >= 0 && c <= ny && used[id(a, c)]) ? id(a, c) : -1;
+  { const B0 = B.slice(); for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) { const k = id(i, j); if (!used[k]) continue; let m = B0[k];   // le tissu repose sur les bosses sans les traverser
+      for (let di = -2; di <= 2; di++) for (let dj = -2; dj <= 2; dj++) { const q = get(i + di, j + dj); if (q >= 0) m = Math.max(m, B0[q] - 0.004 * (di * di + dj * dj)); }
+      B[k] = m; } }
+  const H = B.slice(), drop = cell * (o.slope || 1.4);   // pente limitée : le tissu se drape au-dessus des bords au lieu de faire un mur
+  for (let pass = 0; pass < nx + ny; pass++) { let ch = false;
+    for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) { const k = id(i, j); if (!used[k]) continue; let m = H[k];
+      for (const [a, c] of [[i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1]]) { const q = get(a, c); if (q >= 0) m = Math.max(m, H[q] - drop); }
+      if (m > H[k] + 1e-5) { H[k] = m; ch = true; } }
+    if (!ch) break; }
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), base = new THREE.Color(color), idx = [];
+  for (let k = 0; k < N; k++) { pos[3 * k] = X[k]; pos[3 * k + 1] = H[k] + W[k]; pos[3 * k + 2] = Z[k]; const t = 0.72 + Math.min(0.28, W[k] * 7); col[3 * k] = base.r * t; col[3 * k + 1] = base.g * t; col[3 * k + 2] = base.b * t; }   // creux un peu plus sombres
+  for (const [i, j] of cells) { const q = [id(i, j), id(i + 1, j), id(i + 1, j + 1), id(i, j + 1)]; idx.push(q[0], q[1], q[2], q[0], q[2], q[3]); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide, envMapIntensity: ENV }));
+  m.name = 'messy_' + (o.name || 'cloth'); m.receiveShadow = true; return m;
+}
+function makeMess() {
+  const S = (P, k) => P.map(([a, b]) => [a * k, b * k]);
+  const JEANS = [[-0.2,0.5],[0.2,0.5],[0.22,-0.5],[0.05,-0.5],[0,0.1],[-0.05,-0.5],[-0.22,-0.5]];
+  // posés l'un après l'autre : chacun repose sur le précédent (surfaceY les voit)
+  const blob = (r, n, seed, sx = 1, sy = 1) => Array.from({ length: n }, (_, i) => { const t = i / n * 6.283, k = r * (0.78 + 0.22 * Math.sin(t * 3 + seed) + 0.12 * Math.sin(t * 5 + seed * 2)); return [Math.cos(t) * k * sx, Math.sin(t) * k * sy]; });   // tas de tissu irrégulier
+  scene.add(crumpled(blob(0.17, 28, 1.3, 1.15, 0.9), 0x7a2333, 1.27, -0.95, 2.4, { name: 'hoodie', seed: 7, puff: 1.8, flatY: 0.352 }));       // sweat bordeaux jeté en boule
+  scene.add(crumpled(S(JEANS, 0.3), 0x4d6c92, 1.2, -0.86, 1.2, { name: 'jeans', seed: 23, puff: 1.1, flatY: 0.372 }));        // jean froissé par-dessus, au bord de l'assise
+  scene.add(crumpled(blob(0.12, 24, 4.1, 1.3, 0.8), 0x8fa284, 1.4, -0.86, 0.7, { name: 'tshirt', seed: 41, puff: 1.5, flatY: 0.384 }));       // t-shirt sauge par-dessus
+}
 function buildStory() {
   removeExtras();
   const byId = {};
   for (const it of makeBoardCards()) byId[it.id] = it;
   for (const f of [makePoster, makeVideo, makeRoll, makeBook, makeOlympe, makePhone, makeScale, makeBear, makeCrumple, makeTablet, makeSexBook, makeCarnet, makeLetter, makeFolder, makeRibbon, makeWhistle, makePostits]) { const it = f(); if (it) byId[it.id] = it; }
+  makeMess();
   story.items = STEPS.map((st, i) => { const it = byId[st.item]; if (it) (it.click || it.meshes).forEach(m => { m.userData.step = i; }); return it; });
   const sp = makeSparkles(); story.sparkles = sp.pts; story.glow = sp.glow; scene.add(sp.pts, sp.glow);
   placeSparkles(); applyRestGlow();
@@ -2150,7 +2201,7 @@ function buildStory() {
   if (location.hash.includes('assis')) setTimeout(sitDown, 500);
   if (location.hash.includes('-fin')) setTimeout(() => { story.step = STEPS.length - 1; stepDone(story.step); if (location.hash.includes('-finvue')) document.getElementById('walk').click(); }, 900);   // test : fin du parcours
   if (location.hash.includes('balade')) setTimeout(() => { walkIn(); if (location.hash.includes('tourne')) setTimeout(() => { const y = location.hash.match(/yaw(-?\d+)/); if (y) fp.yaw = fp.tyaw = +y[1] / 100; else fp.tyaw += +(location.hash.match(/tourne(\d+)/)?.[1] || 24) / 10; }, 700); }, 400);
-  { const oz = location.hash.match(/ovzoom(\d)/); if (oz) setTimeout(() => { ov.zT = +oz[1]; if (location.hash.includes('gauche')) ov.panT.set(-1.2, 0, 0.6); }, 300); }
+  { const oz = location.hash.match(/ovzoom(\d)/); if (oz) setTimeout(() => { ov.zT = +oz[1]; if (location.hash.includes('gauche')) ov.panT.set(-1.2, 0, 0.6); if (location.hash.includes('fauteuil')) ov.panT.set(1.1, 0, -0.4); }, 300); }
   const et = location.hash.match(/etape(\d+)/); if (et) { startStory(); story.step = +et[1] - 1; updateProgress(); placeSparkles(); applyRestGlow(); stepHint(); }
   if (m) { startStory(); if (m[1]) setTimeout(() => { const i = +m[1] - 1; if (story.items[i]?.alcove) { curtain.target = curtain.v = 1; applyCurtain(1); } openStep(i); story.focus.t = 0.99; if (location.hash.includes('livre')) story.focus.moT = story.focus.mo = 1; if (location.hash.includes('ferme')) story.focus.moT = story.focus.mo = 0; const zm = location.hash.match(/zoom(\d)/); if (zm) story.focus.zoomT = story.focus.zoom = +zm[1]; if (location.hash.includes('spin')) { story.focus.rotY = 0.9; story.focus.rotX = 0.4; } }, 200); }
 }
