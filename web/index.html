@@ -62,14 +62,14 @@
   #intro .steps p + p::before { content:""; display:block; width:24px; height:1px; margin:0 auto 18px; background:#f3c98b55; }
   #intro .who { min-height:100%; box-sizing:border-box; padding-block:12vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:34px; }
   #intro .me b, #intro .lead b { color:#f6e9ef; font-weight:650; }
-  #intro .announce.mid { position:absolute; left:0; right:0; margin:0 auto; padding-inline:16px; text-align:center; max-width:none; }   /* placée par JS à mi-chemin entre la flèche et « Comment ça marche ? » */
+  #intro .solo { min-height:100%; box-sizing:border-box; padding-block:12vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:30px; }   /* la phrase seule sur son écran */
   #intro .announce { margin:0; font-family:var(--display); font-weight:500; font-size:clamp(17px, 1.9vw, 22px); line-height:1.55; color:#f6e9ef; max-width:46ch; text-wrap:balance; }
   #intro .me { font-family:var(--text); font-weight:350; font-size:clamp(16px, 1.6vw, 19px); line-height:1.75; color:#b9a3b1; margin:0; max-width:60ch; text-wrap:pretty; }
   #intro h1.reveal { width:100%; text-align:center; align-self:center; font-size:clamp(36px, 6.2vw, 82px); font-weight:500; letter-spacing:-.02em; line-height:1.05; color:#f27a24;
                      opacity:0; transform:translateY(18px) scale(.98); filter:blur(6px); transition:opacity 1.4s ease .5s, transform 1.4s ease .5s, filter 1.4s ease .5s; }
   #intro .who.seen h1.reveal { opacity:1; transform:none; filter:none; }
   #intro .who .cue { opacity:0; transition:opacity .8s ease 1.9s; } #intro .who.seen .cue { opacity:1; }
-  @media (prefers-reduced-motion: reduce) { #intro h1.reveal, #intro .who .cue, #intro .announce.mid { transition:none; opacity:1; transform:none; filter:none; } }
+  @media (prefers-reduced-motion: reduce) { #intro h1.reveal, #intro .who .cue { transition:none; opacity:1; transform:none; filter:none; } }
   #intro .mark { position:fixed; left:calc(20px + env(safe-area-inset-left, 0px)); top:calc(16px + env(safe-area-inset-top, 0px)); width:64px; height:64px; pointer-events:none; opacity:1; z-index:1;
                  background:url(img/logo_fem_orange.png) center / contain no-repeat; }
   #intro .wrap { position:relative; }
@@ -295,7 +295,10 @@
     <h1 class="reveal">pas si normal.</h1>
     <p class="cue" aria-hidden="true"><span>↓</span></p>
   </div>
-  <p class="announce mid" id="announce">Suite à mes recherches, j’ai créé cette chambre afin de vous montrer pourquoi.</p>
+  <div class="wrap solo" id="announceSec">
+    <p class="announce" id="announce">Suite à mes recherches, j’ai créé cette chambre afin de vous montrer pourquoi.</p>
+    <p class="cue" aria-hidden="true"><span>↓</span></p>
+  </div>
   <div class="wrap how" id="comment">
     <h2>Comment ça marche&nbsp;?</h2>
     <div class="steps">
@@ -2317,11 +2320,7 @@ document.getElementById('skipBtn').onclick = skipOrBack;
 { const who = document.getElementById('qui');
   if ('IntersectionObserver' in window) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { who.classList.add('seen'); o.disconnect(); } }, { root: document.getElementById('intro'), threshold: 0.45 }).observe(who);
   else who.classList.add('seen'); }
-{ // phrase d'annonce : exactement au milieu entre la flèche (fin de « pas si normal. ») et le titre « Comment ça marche ? »
-  const intro = document.getElementById('intro'), an = document.getElementById('announce');
-  const place = () => { const r = intro.getBoundingClientRect(), y0 = document.querySelector('#qui .cue').getBoundingClientRect().bottom, y1 = document.querySelector('#comment h2').getBoundingClientRect().top;
-    an.style.top = ((y0 + y1) / 2 - an.offsetHeight / 2 - r.top + intro.scrollTop) + 'px'; };
-  place(); addEventListener('resize', place); document.fonts?.ready.then(place); setTimeout(place, 1500); }
+
 { const dlg = document.getElementById('srcDlg'), b = document.getElementById('srcBtn');
   const show = on => { dlg.hidden = !on; (on ? document.getElementById('srcClose') : b).focus(); if (on) dlg.querySelector('.box').scrollTop = 0; };
   b.onclick = () => show(true); document.getElementById('srcClose').onclick = () => show(false);
@@ -2587,17 +2586,22 @@ function stepDone(i) {
   else if (needCurtain()) toast('La suite est derrière le rideau : clique dessus pour l’ouvrir.');
 }
 
-// sans parcours (passé ou terminé) : chaque objet est illuminé en entier, avec une pulsation douce
+// sans parcours (passé ou terminé) : chaque objet est illuminé en entier d'une lueur dorée qui pulse (visible sans éblouir)
+const FREE_GOLD = new THREE.Color(1, 0.78, 0.42);
 function freeSparkles(dt) {
   if (!story.items) return;
   const on = story.started && !story.guided, t = clock.elapsedTime;
-  if (on) {
-    story.items.forEach((it, k) => {
-      if (!it || (story.focus && story.items[story.focus.i] === it)) return;
-      const v = 0.34 + 0.14 * Math.sin(t * 2.4 + k * 1.7);   // l'objet entier éclairé, sans gros halo
-      it.mats.forEach(m => { if ('emissiveIntensity' in m) m.emissiveIntensity = v; });
+  story.items.forEach((it, k) => {
+    if (!it) return;
+    const focused = story.focus && story.items[story.focus.i] === it;
+    it.mats.forEach(m => {
+      if (!m.emissive) return;
+      if (!m.userData.em0) m.userData.em0 = m.emissive.clone();
+      if (on && !focused) { m.emissive.copy(FREE_GOLD); m.emissiveIntensity = 0.95 + 0.25 * Math.sin(t * 2.4 + k * 1.7); }
+      else if (story.freeOn || focused) m.emissive.copy(m.userData.em0);
     });
-  } else if (story.freeOn) applyRestGlow();   // retour au parcours : on éteint
+  });
+  if (!on && story.freeOn) applyRestGlow();   // retour au parcours : on éteint
   story.freeOn = on;
 }
 function updateStory(dt) {
