@@ -195,6 +195,10 @@
   #objLinks a { background:#ffffff26; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:#fff4f7; text-decoration:none; font-weight:600; font-size:14px; padding:10px 16px; border-radius:999px; white-space:nowrap; }
   #objLinks a:hover, #objLinks button:hover { background:#ffffff3d; }
   #objLinks button { border:0; background:#ff7fb0; color:#1a0d14; font:600 14px var(--text); padding:10px 18px; border-radius:999px; cursor:pointer; }
+  #sideBtn { position:fixed; z-index:11; transform:translateY(-50%); opacity:0; pointer-events:none; transition:opacity .5s; }
+  #sideBtn.on { opacity:1; pointer-events:auto; } body:not(.focus) #sideBtn { display:none; }
+  #sideBtn button { border:0; background:#ff7fb0; color:#1a0d14; font:600 14px var(--text); padding:10px 18px; border-radius:999px; cursor:pointer; white-space:nowrap; }
+  #sideBtn button:hover { background:#ff9cc2; }
   #objLinks button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   #phoneGal { position:fixed; z-index:11; overflow:hidden; pointer-events:none; background:#0d0b10; border-radius:10px; scrollbar-width:none; }
   #phoneGal::-webkit-scrollbar { display:none; }
@@ -2401,9 +2405,11 @@ function openStep(i) {
     const lab = document.createElement('span'); lab.id = 'pageLab'; lab.textContent = `Page 1 / ${it.pages.n}`;
     under.push(mk('‹', -1, 'Page précédente'), lab, mk('›', 1, 'Page suivante'));
   }
-  if (it.swap) {   // affiche ⇄ infographie (une seule à la fois)
+  document.getElementById('sideBtn')?.remove();
+  if (it.swap) {   // affiche ⇄ infographie (une seule à la fois) : bouton à DROITE de l'objet
     const b = document.createElement('button'); b.type = 'button'; b.id = 'bookToggle'; b.textContent = it.swapLabels[0];
-    b.onclick = () => { b.textContent = it.swapLabels[it.swap()]; }; under.push(b);
+    b.onclick = () => { b.textContent = it.swapLabels[it.swap()]; };
+    const w = document.createElement('div'); w.id = 'sideBtn'; w.append(b); document.body.append(w);
   }
   if (it.manualOpen) {   // livre : bouton pour l'ouvrir / le refermer en gros plan
     const b = document.createElement('button'); b.type = 'button'; b.id = 'bookToggle'; const TL = it.toggleLabels || ['Ouvrir le livre', 'Fermer le livre']; b.textContent = it.defaultOpen ? TL[1] : TL[0];
@@ -2411,7 +2417,7 @@ function openStep(i) {
     b.onclick = () => toggleBook(); under.push(b);
   }
   const help = document.createElement('span'); help.className = 'help';
-  help.textContent = it.pages ? 'Clique sur le rapport ou sur › pour tourner les pages' : st.notif ? 'Clique pour ouvrir le message, puis sur la photo pour l’agrandir · double-clic pour liker' : st.listen ? 'Appuie sur la peluche pour écouter les enfants' : st.videos ? (st.autoplay ? 'Glisse vers le haut ou touche ↑ pour la vidéo suivante' : st.screen ? 'Cliquer sur l’écran pour lancer la vidéo' : 'Cliquer sur l’objet pour regarder la vidéo') : it.href ? 'Cliquer sur l’objet pour l’ouvrir' : '';
+  help.textContent = it.pages ? 'Clique sur le rapport ou sur › pour tourner les pages' : st.notif ? '' : st.listen ? 'Appuie sur la peluche pour écouter les enfants' : st.videos ? (st.autoplay ? 'Glisse vers le haut ou touche ↑ pour la vidéo suivante' : st.screen ? 'Cliquer sur l’écran pour lancer la vidéo' : 'Cliquer sur l’objet pour regarder la vidéo') : it.href ? 'Cliquer sur l’objet pour l’ouvrir' : '';
   PLAYER.setup(i); it.setChat?.(0);
   const src = document.createElement('span'); src.className = 'src'; src.textContent = 'Source : ' + st.source;
   const row = document.createElement('div'); row.className = 'row'; row.append(...under);
@@ -2710,7 +2716,12 @@ function updateStory(dt) {
     ol.style.left = clamp((p.x + 1) / 2 * innerWidth, ol.offsetWidth / 2 + 16, innerWidth - ol.offsetWidth / 2 - 16) + 'px';
     ol.style.top = 'auto'; ol.style.bottom = (innerWidth < 640 ? 14 : (it.pages ? 46 : 78)) + 'px';
     ol.classList.add('on');
-  }
+    const sb = document.getElementById('sideBtn');
+    if (sb) {   // bouton à droite de l'objet, à mi-hauteur
+      const right = V3(1, 0, 0).applyQuaternion(cam.quaternion), q = f.target.center.clone().addScaledVector(right, it.size.w / 2 + 0.03).project(cam), gap = 18;
+      sb.style.left = Math.min((q.x + 1) / 2 * innerWidth + gap, innerWidth - sb.offsetWidth - 16) + 'px'; sb.style.top = ((1 - q.y) / 2 * innerHeight) + 'px'; sb.classList.add('on');
+    }
+  } else document.getElementById('sideBtn')?.classList.remove('on');
   if (f.dir === 1 && f.t >= 1 && !f.focused) { f.focused = true; document.getElementById('pNext').focus({ focusVisible: false, preventScroll: true }); }
   if (f.dir === -1 && f.t <= 0) {
     story.focus = null; controls.enabled = !fp.on; document.body.classList.remove('focus');
