@@ -77,7 +77,7 @@ textures/Без названия147_20260823150727.png
 <!-- AUTO:START — section générée automatiquement, ne pas éditer à la main -->
 ## Aperçu auto du projet
 
-_Mis à jour : 2026-12-09 10:16_
+_Mis à jour : 2026-12-10 10:47_
 
 **Stack détectée :** HTML/CSS/JS statique
 
@@ -93,6 +93,8 @@ Pas_si_Normal_retours_et_oral.pdf
 README.md
 ddddd.d
 netlify.toml
+partie_web_documentaire.md
+prompts_selection.md
 site
 site.zip
 site/docs
@@ -102,6 +104,9 @@ site/room.txt
 source
 source/рум1.fbx
 sources_img
+sources_img/croquis_1_premiere_idee.jpg
+sources_img/croquis_2_chambre.jpg
+sources_img/croquis_3_chambre.jpg
 sources_img/egalite_cover.jpg
 sources_img/egalite_p1.jpg
 sources_img/egalite_p2.jpg
