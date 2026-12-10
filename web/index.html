@@ -2298,7 +2298,7 @@ function skipOrBack() {
   if (story.focus) return;
   const b = document.getElementById('skipBtn');
   if (b.dataset.mode === 'back') {   // retour au parcours, là où on s'était arrêté
-    story.guided = true; document.body.classList.add('guided'); story.step = story.savedStep ?? 0; story.ended = false;
+    story.guided = true; document.body.classList.add('guided'); story.step = story.savedStep ?? 0; story.ended = false; clearTimeout(skipOrBack.blinkT);
     document.getElementById('walk').classList.remove('blink'); { const em = document.getElementById('endMsg'); if (em) em.hidden = true; }
     updateProgress(); placeSparkles(); applyRestGlow(); stepHint();
     setSkipMode('skip'); hideSkipTip(); toast('Retour au parcours : suis les paillettes pour trouver le prochain élément.');
@@ -2308,7 +2308,7 @@ function skipOrBack() {
   story.savedStep = story.step;
   story.guided = false; document.body.classList.remove('guided'); story.step = STEPS.length; story.ended = true;
   updateProgress(); placeSparkles(); applyRestGlow(); hideHint();
-  document.getElementById('walk').classList.add('blink');
+  clearTimeout(skipOrBack.blinkT); skipOrBack.blinkT = setTimeout(() => { if (!story.guided) document.getElementById('walk').classList.add('blink'); }, 30000);   // « Vue d’ensemble » ne clignote que 30 s plus tard
   setSkipMode('back'); skipTip('Un clic ici pour retourner au parcours');
   toast('Parcours passé : tous les objets sont ouverts, promène-toi librement.');
 }
