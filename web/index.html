@@ -95,8 +95,8 @@
   #sndBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(112px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); cursor:pointer; display:grid; place-items:center; padding:0; }
   #sndBtn:hover { background:#ffffff26; } #sndBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   #sndBtn .x { display:none; } #sndBtn.off .x { display:inline; } #sndBtn.off .w1, #sndBtn.off .w2 { display:none; }
-  body.focus #sndBtn { display:none; }
-  #musBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(160px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); cursor:pointer; display:grid; place-items:center; padding:0; }
+  body.focus #sndBtn, #sndBtn { display:none; }   /* bouton micro du haut retiré (2026-12-10) : la voix se coupe dans chaque fiche */
+  #musBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(112px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); cursor:pointer; display:grid; place-items:center; padding:0; }
   #musBtn:hover { background:#ffffff26; } #musBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   #musBtn .x { display:none; } #musBtn.off .x { display:inline; } #musBtn.off .w1, #musBtn.off .w2 { display:none; }
   body.focus #musBtn { display:none; }
@@ -537,7 +537,7 @@
       <p>Les éléments de recherche apparaissent petit à petit&nbsp;: chaque objet de la chambre correspond à une étape.</p>
       <p>Clique sur les objets entourés de petites lumières. Chacun en débloque un autre.</p>
       <p>À la fin du parcours, la chambre est à toi. Tu peux naviguer librement.</p>
-      <p><b>Pour avancer ou reculer :</b> scroll vers le haut ou vers le bas.<br><b>Pour regarder de gauche à droite :</b> clique, maintiens la souris et glisse vers la gauche ou la droite.<br>Au clavier : flèches ou ZQSD. Sur téléphone : le joystick. Le bouton « Vue d’ensemble » montre toute la chambre. Le bouton haut-parleur coupe la musique, le bouton micro coupe la voix off.</p>
+      <p><b>Pour avancer ou reculer :</b> scroll vers le haut ou vers le bas.<br><b>Pour regarder de gauche à droite :</b> clique, maintiens la souris et glisse vers la gauche ou la droite.<br>Au clavier : flèches ou ZQSD. Sur téléphone : le joystick. Le bouton « Vue d’ensemble » montre toute la chambre. Le bouton haut-parleur coupe la musique ; le bouton « Couper le son » de chaque fiche coupe la voix off.</p>
     </div>
     <button id="howClose">J’ai compris</button>
   </div>
