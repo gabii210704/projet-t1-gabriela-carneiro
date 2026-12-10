@@ -87,6 +87,10 @@
   #howBtn:hover { background:#ffffff26; } #howBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   body.focus #howBtn { display:none; }
   #skipBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); left:calc(16px + env(safe-area-inset-left, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); cursor:pointer; display:grid; place-items:center; padding:0; }
+  #skipTip { position:fixed; z-index:21; top:calc(20px + env(safe-area-inset-top, 0px)); left:calc(68px + env(safe-area-inset-left, 0px)); padding:7px 14px; border-radius:999px; background:#2a1a38f0; border:1px solid #f3c98bcc; color:#f6e9ef; font:500 14px/1.3 var(--text, system-ui); white-space:nowrap; cursor:pointer; box-shadow:0 0 18px #f3c98b55;
+             opacity:0; transform:translateX(-6px); transition:opacity .4s, transform .4s; }
+  #skipTip.on { opacity:1; transform:none; } #skipTip::before { content:""; position:absolute; left:-6px; top:50%; width:10px; height:10px; margin-top:-5px; background:#2a1a38; border-left:1px solid #f3c98bcc; border-bottom:1px solid #f3c98bcc; transform:rotate(45deg); }
+  #skipTip[hidden], body.focus #skipTip { display:none; }
   #skipBtn:hover { background:#ffffff26; } #skipBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; } #skipBtn[hidden], body.focus #skipBtn { display:none; }
   #sndBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(112px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); cursor:pointer; display:grid; place-items:center; padding:0; }
   #sndBtn:hover { background:#ffffff26; } #sndBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
@@ -523,7 +527,8 @@
     </ul>
   </div>
 </div>
-<button id="skipBtn" type="button" hidden aria-label="Passer le parcours" title="Passer le parcours"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l8 7-8 7z"/><path d="M19 5v14"/></svg></button>
+<button id="skipBtn" type="button" hidden aria-label="Passer le parcours" title="Passer le parcours"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5l7.5 5.5-7.5 5.5z"/><path d="M12.5 6.5l7.5 5.5-7.5 5.5z"/></svg></button>
+<div id="skipTip" role="status" hidden></div>
 <button id="howBtn" aria-label="Comment ça marche (réglages et aide)" title="Comment ça marche" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <div id="howDlg" role="dialog" aria-modal="true" aria-labelledby="howTitle" hidden>
   <div class="box">
@@ -2268,7 +2273,7 @@ function updateProgress() {
 function setHint(text) { return;   // bandeau du haut supprimé (demande 2026-12-07)
  const h = document.getElementById('hint'); h.textContent = text; h.classList.remove('gone'); }
 function startStory() {
-  MUSIC.start(); document.getElementById('skipBtn').hidden = !story.guided;
+  MUSIC.start(); document.getElementById('skipBtn').hidden = !story.guided; setSkipMode('skip'); if (story.guided) setTimeout(() => { if (story.guided) skipTip('Un clic ici pour passer le parcours'); }, 1200);
   if (!/libre|ovzoom|demo/.test(location.hash)) {   // fondu au noir immédiat : on passe de l'accueil directement à l'intérieur de la chambre
     const f = document.getElementById('fade'); f.style.transition = 'none'; f.classList.add('on'); void f.offsetWidth; f.style.transition = '';
   }
@@ -2278,13 +2283,37 @@ function startStory() {
   if (story.guided) stepHint(); else setHint('Clique sur le rideau · Molette : zoomer · Glisser : se déplacer · ＋ : entrer dans la chambre');
 }
 document.getElementById('start').onclick = startStory;
-document.getElementById('skipBtn').onclick = () => {   // passer le parcours : tout est débloqué, navigation libre
-  if (!story.guided || story.focus) return;
+// bouton en haut à gauche : ▶▶ passer le parcours / ◀◀ y retourner, avec une bulle de 10 s à côté
+function skipIcon(m) { return { skip: '<path d="M3.5 6.5l7.5 5.5-7.5 5.5z"/><path d="M12.5 6.5l7.5 5.5-7.5 5.5z"/>', back: '<path d="M20.5 6.5L13 12l7.5 5.5z"/><path d="M11.5 6.5L4 12l7.5 5.5z"/>' }[m]; }
+function setSkipMode(mode) {   // 'skip' pendant le parcours, 'back' après l'avoir passé
+  const b = document.getElementById('skipBtn'), lbl = mode === 'back' ? 'Retourner au parcours' : 'Passer le parcours';
+  b.dataset.mode = mode; b.querySelector('svg').innerHTML = skipIcon(mode); b.title = lbl; b.setAttribute('aria-label', lbl);
+}
+function skipTip(text) {
+  const t = document.getElementById('skipTip'); t.textContent = text; t.hidden = false; requestAnimationFrame(() => t.classList.add('on'));
+  clearTimeout(skipTip.h); skipTip.h = setTimeout(hideSkipTip, 10000);
+}
+function hideSkipTip() { const t = document.getElementById('skipTip'); t.classList.remove('on'); clearTimeout(skipTip.h); setTimeout(() => { if (!t.classList.contains('on')) t.hidden = true; }, 450); }
+function skipOrBack() {
+  if (story.focus) return;
+  const b = document.getElementById('skipBtn');
+  if (b.dataset.mode === 'back') {   // retour au parcours, là où on s'était arrêté
+    story.guided = true; document.body.classList.add('guided'); story.step = story.savedStep ?? 0; story.ended = false;
+    document.getElementById('walk').classList.remove('blink'); { const em = document.getElementById('endMsg'); if (em) em.hidden = true; }
+    updateProgress(); placeSparkles(); applyRestGlow(); stepHint();
+    setSkipMode('skip'); hideSkipTip(); toast('Retour au parcours : suis les paillettes pour trouver le prochain élément.');
+    return;
+  }
+  if (!story.guided) return;   // passer le parcours : tout est débloqué, navigation libre
+  story.savedStep = story.step;
   story.guided = false; document.body.classList.remove('guided'); story.step = STEPS.length; story.ended = true;
   updateProgress(); placeSparkles(); applyRestGlow(); hideHint();
-  document.getElementById('skipBtn').hidden = true; document.getElementById('walk').classList.add('blink');
+  document.getElementById('walk').classList.add('blink');
+  setSkipMode('back'); skipTip('Un clic ici pour retourner au parcours');
   toast('Parcours passé : tous les objets sont ouverts, promène-toi librement.');
-};
+}
+document.getElementById('skipBtn').onclick = skipOrBack;
+document.getElementById('skipTip').onclick = skipOrBack;
 { const who = document.getElementById('qui');
   if ('IntersectionObserver' in window) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { who.classList.add('seen'); o.disconnect(); } }, { root: document.getElementById('intro'), threshold: 0.45 }).observe(who);
   else who.classList.add('seen'); }
@@ -2541,7 +2570,7 @@ function stepDone(i) {
   const prevTheme = STEPS[story.step].theme;
   story.step++; updateProgress();
   if (story.step >= STEPS.length) {
-    story.guided = false; document.body.classList.remove('guided'); document.getElementById('skipBtn').hidden = true;
+    story.guided = false; document.body.classList.remove('guided'); document.getElementById('skipBtn').hidden = true; hideSkipTip();
     placeSparkles(); applyRestGlow();
     // fin : on recule pour voir toute la chambre (rideau ouvert), avec la phrase de sortie en dessous
     hideHint(); document.getElementById('walk').classList.add('blink'); story.ended = true;
