@@ -87,9 +87,9 @@
   #howBtn:hover { background:#ffffff26; } #howBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   body.focus #howBtn { display:none; }
   #skipBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); left:calc(16px + env(safe-area-inset-left, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); cursor:pointer; display:grid; place-items:center; padding:0; }
-  #skipTip { position:fixed; z-index:21; top:calc(20px + env(safe-area-inset-top, 0px)); left:calc(68px + env(safe-area-inset-left, 0px)); padding:7px 14px; border-radius:999px; background:#2a1a38f0; border:1px solid #f3c98bcc; color:#f6e9ef; font:500 14px/1.3 var(--text, system-ui); white-space:nowrap; cursor:pointer; box-shadow:0 0 18px #f3c98b55;
-             opacity:0; transform:translateX(-6px); transition:opacity .4s, transform .4s; }
-  #skipTip.on { opacity:1; transform:none; } #skipTip::before { content:""; position:absolute; left:-6px; top:50%; width:10px; height:10px; margin-top:-5px; background:#2a1a38; border-left:1px solid #f3c98bcc; border-bottom:1px solid #f3c98bcc; transform:rotate(45deg); }
+  #skipTip { position:fixed; z-index:21; top:calc(27px + env(safe-area-inset-top, 0px)); left:calc(64px + env(safe-area-inset-left, 0px)); padding:3px 9px; border-radius:6px; background:#0000004d; color:#cdb7c4; font:400 12px/1.3 var(--text, system-ui); white-space:nowrap; pointer-events:none;
+             opacity:0; transition:opacity .5s; }   /* discret : simple indication, pas une invitation à cliquer */
+  #skipTip.on { opacity:.85; }
   #skipTip[hidden], body.focus #skipTip { display:none; }
   #skipBtn:hover { background:#ffffff26; } #skipBtn:focus-visible { outline:2px solid #fff; outline-offset:2px; } #skipBtn[hidden], body.focus #skipBtn { display:none; }
   #sndBtn { position:fixed; z-index:21; top:calc(16px + env(safe-area-inset-top, 0px)); right:calc(112px + env(safe-area-inset-right, 0px)); width:40px; height:40px; border-radius:50%; border:1px solid #f3c98b88; background:#ffffff14; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--gold, #f3c98b); cursor:pointer; display:grid; place-items:center; padding:0; }
@@ -2222,7 +2222,7 @@ function buildStory() {
   if (m) { startStory(); if (m[1]) setTimeout(() => { const i = +m[1] - 1; if (story.items[i]?.alcove) { curtain.target = curtain.v = 1; applyCurtain(1); } openStep(i); story.focus.t = 0.99; if (location.hash.includes('livre')) story.focus.moT = story.focus.mo = 1; if (location.hash.includes('ferme')) story.focus.moT = story.focus.mo = 0; const zm = location.hash.match(/zoom(\d)/); if (zm) story.focus.zoomT = story.focus.zoom = +zm[1]; if (location.hash.includes('spin')) { story.focus.rotY = 0.9; story.focus.rotX = 0.4; } }, 200); }
 }
 function restOf(it) { return story.guided && story.items[story.step] === it ? (it.restGlow || 0) : 0; }
-function applyRestGlow() { for (const it of story.items) if (it && it.restGlow && (!story.focus || story.items[story.focus.i] !== it)) it.mats.forEach(m => { m.emissiveIntensity = restOf(it); }); }
+function applyRestGlow() { for (const it of story.items) if (it && (!story.focus || story.items[story.focus.i] !== it)) it.mats.forEach(m => { m.emissiveIntensity = restOf(it); }); }
 function storyClickable() {
   const out = [];
   story.items.forEach((it, i) => {
@@ -2313,7 +2313,7 @@ function skipOrBack() {
   toast('Parcours passé : tous les objets sont ouverts, promène-toi librement.');
 }
 document.getElementById('skipBtn').onclick = skipOrBack;
-document.getElementById('skipTip').onclick = skipOrBack;
+
 { const who = document.getElementById('qui');
   if ('IntersectionObserver' in window) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { who.classList.add('seen'); o.disconnect(); } }, { root: document.getElementById('intro'), threshold: 0.45 }).observe(who);
   else who.classList.add('seen'); }
@@ -2587,21 +2587,18 @@ function stepDone(i) {
   else if (needCurtain()) toast('La suite est derrière le rideau : clique dessus pour l’ouvrir.');
 }
 
-// sans parcours (passé ou terminé) : un petit point lumineux doré sur chaque élément (discret, pas de paillettes)
+// sans parcours (passé ou terminé) : chaque objet est illuminé en entier, avec une pulsation douce
 function freeSparkles(dt) {
-  if (!story.sparkles) return;
-  if (!story.freeSparks) {
-    const mat = new THREE.SpriteMaterial({ map: story.sparkles.material.map, color: new THREE.Color(2.6, 2.1, 1.3), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
-    story.freeSparks = story.items.filter(Boolean).map((it, k) => {
-      const p = new THREE.Sprite(mat); p.renderOrder = 5; p.scale.setScalar(0.07);
-      p.position.copy(anchorOf(it)).add(V3(0, 0.04, 0)); (it.group.parent || scene).add(p); p.userData.it = it; p.userData.ph = k * 1.7; return p;
+  if (!story.items) return;
+  const on = story.started && !story.guided, t = clock.elapsedTime;
+  if (on) {
+    story.items.forEach((it, k) => {
+      if (!it || (story.focus && story.items[story.focus.i] === it)) return;
+      const v = 0.3 + 0.12 * Math.sin(t * 2.2 + k * 1.7);
+      it.mats.forEach(m => { if ('emissiveIntensity' in m) m.emissiveIntensity = v * Math.max(0.35, it.glowAmt ?? 0.8); });
     });
-  }
-  const on = story.started && !story.guided && !story.focus, t = clock.elapsedTime;
-  for (const p of story.freeSparks) {
-    const it = p.userData.it; p.visible = on && (!it.alcove || (!!alcove && alcove.visible));
-    if (p.visible) { const k = 0.5 + 0.5 * Math.sin(t * 2.2 + p.userData.ph); p.scale.setScalar(0.055 + 0.025 * k); }
-  }
+  } else if (story.freeOn) applyRestGlow();   // retour au parcours : on éteint
+  story.freeOn = on;
 }
 function updateStory(dt) {
   if (story.atCurtain && curtain.target && story.sparkles) { placeSparkles(); if (story.guided) stepHint(); }
