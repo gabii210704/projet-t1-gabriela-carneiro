@@ -2361,6 +2361,7 @@ function openStep(i) {
   const st = STEPS[i], it = story.items[i]; if (!st || !it || story.focus) return;
   if (it.board) { scene.attach(it.group); it.mats.forEach(m => { m.depthTest = false; }); it.meshes.forEach(o => { o.renderOrder = 20; }); }   // la fiche quitte le mur et passe devant tout en gros plan
   story.focus = { i, t: 0, dir: 1, target: focusPose(it) };
+  if (!story.guided) (story.seen = story.seen || new Set()).add(i);   // sans parcours : un objet déjà ouvert ne brille plus
   VOICE.play(i, voiceParts(i)); syncVoiceBtns();
   controls.enabled = false; document.body.classList.add('focus'); document.body.classList.remove('hover');
   document.getElementById('pTheme').textContent = THEMES[st.theme];
@@ -2593,14 +2594,22 @@ function freeSparkles(dt) {
   const on = story.started && !story.guided, t = clock.elapsedTime;
   story.items.forEach((it, k) => {
     if (!it) return;
-    const focused = story.focus && story.items[story.focus.i] === it;
+    const focused = (story.focus && story.items[story.focus.i] === it) || !!story.seen?.has(k);
     it.mats.forEach(m => {
       if (!m.emissive) return;
       if (!m.userData.em0) m.userData.em0 = m.emissive.clone();
       if (on && !focused) { m.emissive.copy(FREE_GOLD); m.emissiveIntensity = 0.95 + 0.25 * Math.sin(t * 2.4 + k * 1.7); }
-      else if (story.freeOn || focused) m.emissive.copy(m.userData.em0);
+      else if (story.freeOn || focused) { m.emissive.copy(m.userData.em0); if (on && story.seen?.has(k) && !(story.focus && story.items[story.focus.i] === it)) m.emissiveIntensity = 0; }
     });
   });
+  if (!story.curtainDot && story.sparkles) {   // petit rond doré qui brille sur le rideau (fermé) : on peut l'ouvrir
+    const d = new THREE.Sprite(new THREE.SpriteMaterial({ map: story.sparkles.material.map, color: new THREE.Color(2.6, 2.1, 1.3), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    d.position.set(0.35, 1.4, CURTAIN_SPOT.z + 0.05); d.renderOrder = 5; scene.add(d); story.curtainDot = d;
+  }
+  if (story.curtainDot) {
+    const d = story.curtainDot; d.visible = on && !story.focus && !curtain.target;
+    if (d.visible) d.scale.setScalar(0.09 + 0.03 * Math.sin(t * 2.6));
+  }
   if (!on && story.freeOn) applyRestGlow();   // retour au parcours : on éteint
   story.freeOn = on;
 }
