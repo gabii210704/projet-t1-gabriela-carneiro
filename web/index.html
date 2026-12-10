@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..800&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap">
 <style>
   #toTarget { position:fixed; z-index:6; left:0; top:0; width:54px; height:54px; margin:-27px 0 0 -27px; border-radius:50%; display:none; place-items:center;
-              background:#f3c98b26; border:1px solid #f3c98bcc; color:#f3c98b; font-size:22px; pointer-events:none; box-shadow:0 0 22px #f3c98b66; animation:mustPulse 1.4s ease-in-out infinite; }
+              background:#f3c98b26; border:1px solid #f3c98bcc; color:#f3c98b; font-size:22px; pointer-events:auto; cursor:pointer; padding:0; font:inherit; box-shadow:0 0 22px #f3c98b66; animation:mustPulse 1.4s ease-in-out infinite; }
   #toTarget.on { display:grid; }
   #fade { position:fixed; inset:0; z-index:5; background:#0b0710; opacity:0; pointer-events:none; transition:opacity .6s cubic-bezier(.4,0,.2,1); }
   #fade.on { opacity:1; }
@@ -533,7 +533,7 @@
       <p>Les éléments de recherche apparaissent petit à petit&nbsp;: chaque objet de la chambre correspond à une étape.</p>
       <p>Clique sur les objets entourés de petites lumières. Chacun en débloque un autre.</p>
       <p>À la fin du parcours, la chambre est à toi. Tu peux naviguer librement.</p>
-      <p><b>Pour avancer ou reculer :</b> scroll vers le haut ou vers le bas.<br><b>Pour regarder de gauche à droite :</b> clique, maintiens la souris et glisse vers la gauche ou la droite.<br>Au clavier : flèches ou ZQSD. Sur téléphone : le joystick. Le bouton « Vue d’ensemble » montre toute la chambre. 🔊 coupe la musique, 🎙 coupe la voix off.</p>
+      <p><b>Pour avancer ou reculer :</b> scroll vers le haut ou vers le bas.<br><b>Pour regarder de gauche à droite :</b> clique, maintiens la souris et glisse vers la gauche ou la droite.<br>Au clavier : flèches ou ZQSD. Sur téléphone : le joystick. Le bouton « Vue d’ensemble » montre toute la chambre. Le bouton haut-parleur coupe la musique, le bouton micro coupe la voix off.</p>
     </div>
     <button id="howClose">J’ai compris</button>
   </div>
@@ -574,7 +574,7 @@
   <button id="ytClose">Fermer</button>
 </div>
 <div id="fade" aria-hidden="true"></div>
-<div id="toTarget" aria-hidden="true"><span>➤</span></div>
+<button id="toTarget" type="button" aria-label="Aller vers l’élément à découvrir" title="Aller vers l’élément à découvrir"><span style="font-size:22px">➤</span></button>
 <div id="joy" aria-hidden="true"><div id="joyKnob"></div></div>
 <div id="ui">
   <button id="rotL" aria-label="Tourner à gauche">⟲</button>
@@ -1425,10 +1425,21 @@ function makeRoll() {
     for (let i = 0; i < uv.count; i++) uv.setX(i, P.getX(i) * u);
     uv.needsUpdate = true;
     const r = 0.026 * (1 - u) + 0.007; roll.scale.set(r, 1, r); roll.position.x = W * u;
-    const k = smoothstep(u, 0.85, 1); info.visible = k > 0.01; info.material.opacity = k;
+    // gros plan : l'affiche SEULE, puis (bouton / clic) l'infographie SEULE — jamais les deux à la fois
+    if (u < 0.98) view = 0;
+    const now = performance.now(), dt = Math.min(0.1, (now - (tPrev || now)) / 1000); tPrev = now;
+    vv += clamp(view - vv, -dt * 1.6, dt * 1.6); const e = ease(vv);
+    const k = smoothstep(u, 0.85, 1) * e; info.visible = k > 0.01; info.material.opacity = k;
+    mat.opacity = rollMat.opacity = 1 - e; plane.visible = plane.visible && e < 0.99; roll.visible = e < 0.99;
   };
+  let view = 0, vv = 0, tPrev = 0;
+  mat.transparent = rollMat.transparent = true;
+  const IX = W + 0.04 + IW / 2, mix = (a, b) => a + (b - a) * ease(vv);
   setOpen(0);
-  return freeze({ id: 'cidff', group, meshes: [plane, roll], mats: [mat, rollMat], setOpen, size: { w: W + IW + 0.1, h: H }, basis: 'up', offset: () => V3((W + 0.04 + IW) / 2, H / 2, 0), anchor: V3(0, 0.45, 0) });
+  return freeze({ id: 'cidff', group, meshes: [plane, roll, info], mats: [mat, rollMat], setOpen, basis: 'up', anchor: V3(0, 0.45, 0),
+                  get size() { return { w: mix(W, IW), h: mix(H, IH * 1.15) }; },
+                  offset: () => V3(mix(W / 2, IX), H / 2, 0),
+                  swapLabels: ['Voir l’infographie', 'Voir l’affiche'], swap: () => { view = view ? 0 : 1; return view; } });
 }
 // 4. « Histoire de France au féminin », fermé par terre dans le coin nuit, qui s'ouvre
 function makeBook() {
@@ -1825,11 +1836,11 @@ function makeBoardCards() {
     out.push(freeze({ id, group, meshes: [plane], mats: [mat], setOpen: () => {}, board: true, size: { w: Z.w * 0.62, h: Z.h * 0.62 }, basis: 'up', offset: () => V3(0, 0, 0), anchor: V3(0, 0, 0.02) }));
   }
   // titre bien lisible en haut du tableau
-  const tm = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.1), new THREE.MeshStandardMaterial({ map: canvasTex(1960, 200, (g, w, h) => {
+  const tm = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.1), new THREE.MeshBasicMaterial({ map: canvasTex(1960, 200, (g, w, h) => {
     g.fillStyle = '#f6f3ec'; g.fillRect(0, 0, w, h); g.fillStyle = '#b3261e'; g.fillRect(0, h - 14, w, 14);
     g.fillStyle = '#111'; g.font = `800 ${h * 0.5}px "Courier New", monospace`; g.textAlign = 'center'; g.fillText('LES VIOLENCES FAITES AUX FEMMES', w / 2, h * 0.64);
-  }), roughness: 0.9, emissive: 0xffffff, emissiveIntensity: 0.12 }));
-  tm.material.emissiveIntensity = 0; tm.material.color.set(0x8c867e); tm.material.roughness = 1;   // titre mat : le projecteur du tableau suffit (trop éblouissant sinon) tm.position.set(X, 2.13, -0.2); tm.rotation.y = -Math.PI / 2; walkWalls.add(tm);
+  }), color: 0xe6e1dc }));   // mat comme les fiches : lisible sans éblouir
+  tm.renderOrder = 2; tm.position.set(X - 0.004, 2.13, -0.2); tm.rotation.y = -Math.PI / 2; walkWalls.add(tm);
   const boardLight = new THREE.SpotLight(0xfff1dc, 3.2, 4, 0.75, 0.6, 1.5); boardLight.position.set(1.2, 2.6, -0.2); boardLight.target.position.set(2.2, 1.55, -0.2); walkWalls.add(boardLight, boardLight.target);   // le tableau reste éclairé
   return out;
 }
@@ -2337,6 +2348,10 @@ function openStep(i) {
     const lab = document.createElement('span'); lab.id = 'pageLab'; lab.textContent = `Page 1 / ${it.pages.n}`;
     under.push(mk('‹', -1, 'Page précédente'), lab, mk('›', 1, 'Page suivante'));
   }
+  if (it.swap) {   // affiche ⇄ infographie (une seule à la fois)
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'bookToggle'; b.textContent = it.swapLabels[0];
+    b.onclick = () => { b.textContent = it.swapLabels[it.swap()]; }; under.push(b);
+  }
   if (it.manualOpen) {   // livre : bouton pour l'ouvrir / le refermer en gros plan
     const b = document.createElement('button'); b.type = 'button'; b.id = 'bookToggle'; const TL = it.toggleLabels || ['Ouvrir le livre', 'Fermer le livre']; b.textContent = it.defaultOpen ? TL[1] : TL[0];
     story.focus.moT = story.focus.mo = it.defaultOpen ? 1 : 0;
@@ -2511,9 +2526,10 @@ function toggleBook() {
 // clic sur l'objet en gros plan : le livre s'ouvre / se referme
 renderer.domElement.addEventListener('click', e => {
   const f = story.focus; if (!f || f.dir !== 1 || f.t < 0.9) return;
-  const it = story.items[f.i]; if (!it.manualOpen) return;
+  const it = story.items[f.i]; if (!it.manualOpen && !it.swap) return;
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam);
-  if (ray.intersectObjects(it.meshes, false).length) toggleBook();
+  if (!ray.intersectObjects(it.meshes.filter(m => m.visible), false).length) return;
+  if (it.swap) { const b = document.getElementById('bookToggle'); const v = it.swap(); if (b) b.textContent = it.swapLabels[v]; } else toggleBook();
 });
 document.getElementById('pNext').onclick = closeStep;
 addEventListener('keydown', e => { if (e.key === 'Escape' && story.focus) closeStep(); });
@@ -2772,6 +2788,16 @@ function clampGoal() {
   g.x = clamp(g.x, -1.95, 1.95); g.y = clamp(g.y, 0.3, 2.6);
   g.z = clamp(g.z, curtain.target ? -4.7 : -1.95, 1.95);
 }
+function goToTarget() {   // flèche dorée : on avance tout seul jusqu'à l'élément à découvrir, en le regardant
+  if (!fp.on || fp.back || story.focus || !story.sparkles) return;
+  const T = story.sparkles.position.clone(), h = V3(fp.pos.x - T.x, 0, fp.pos.z - T.z);
+  if (h.lengthSq() < 1e-4) h.set(0, 0, 1);
+  h.normalize().multiplyScalar(1.1);
+  fp.goal.set(T.x + h.x, WALK_START.pos.y, T.z + h.z); clampGoal();
+  const d = T.clone().sub(fp.goal).normalize(), ty = Math.atan2(d.x, d.z);
+  fp.tyaw = fp.yaw + Math.atan2(Math.sin(ty - fp.yaw), Math.cos(ty - fp.yaw)); fp.tpitch = Math.asin(clamp(d.y, -0.9, 0.9));
+}
+document.getElementById('toTarget').onclick = e => { e.stopPropagation(); goToTarget(); };
 function moveBy(v) { if (fp.on && !fp.back) { fp.goal.add(v); clampGoal(); } }
 
 const joy = { v: new THREE.Vector2(), id: null };
