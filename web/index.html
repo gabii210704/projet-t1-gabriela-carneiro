@@ -2273,7 +2273,7 @@ function updateProgress() {
 function setHint(text) { return;   // bandeau du haut supprimé (demande 2026-12-07)
  const h = document.getElementById('hint'); h.textContent = text; h.classList.remove('gone'); }
 function startStory() {
-  MUSIC.start(); document.getElementById('skipBtn').hidden = !story.guided; setSkipMode('skip'); if (story.guided) setTimeout(() => { if (story.guided) skipTip('Un clic ici pour passer le parcours'); }, 1200);
+  MUSIC.start(); document.getElementById('skipBtn').hidden = !story.guided; setSkipMode('skip'); if (story.guided) setTimeout(() => { if (story.guided) skipTip('Passer le parcours'); }, 1200);
   if (!/libre|ovzoom|demo/.test(location.hash)) {   // fondu au noir immédiat : on passe de l'accueil directement à l'intérieur de la chambre
     const f = document.getElementById('fade'); f.style.transition = 'none'; f.classList.add('on'); void f.offsetWidth; f.style.transition = '';
   }
@@ -2309,7 +2309,7 @@ function skipOrBack() {
   story.guided = false; document.body.classList.remove('guided'); story.step = STEPS.length; story.ended = true;
   updateProgress(); placeSparkles(); applyRestGlow(); hideHint();
   clearTimeout(skipOrBack.blinkT); skipOrBack.blinkT = setTimeout(() => { if (!story.guided) document.getElementById('walk').classList.add('blink'); }, 5000);   // « Vue d’ensemble » ne clignote que 5 s plus tard
-  setSkipMode('back'); skipTip('Un clic ici pour retourner au parcours');
+  setSkipMode('back'); skipTip('Retourner au parcours');
   toast('Parcours passé : tous les objets sont ouverts, promène-toi librement.');
 }
 document.getElementById('skipBtn').onclick = skipOrBack;
@@ -2587,20 +2587,20 @@ function stepDone(i) {
   else if (needCurtain()) toast('La suite est derrière le rideau : clique dessus pour l’ouvrir.');
 }
 
-// sans parcours (passé ou terminé) : TOUS les éléments brillent avec les mêmes paillettes dorées
+// sans parcours (passé ou terminé) : un petit point lumineux doré sur chaque élément (discret, pas de paillettes)
 function freeSparkles(dt) {
   if (!story.sparkles) return;
-  if (!story.freeSparks) story.freeSparks = story.items.filter(Boolean).map(it => {
-    const p = new THREE.Points(story.sparkles.geometry, story.sparkles.material); p.renderOrder = 5;
-    p.position.copy(anchorOf(it)); (it.group.parent || scene).add(p); p.userData.it = it; return p;
-  });
-  const on = story.started && !story.guided && !story.focus;
-  let any = false;
-  for (const p of story.freeSparks) { const it = p.userData.it; p.visible = on && (!it.alcove || (!!alcove && alcove.visible)); any = any || p.visible; if (p.visible) p.rotation.y += dt * 0.5; }
-  if (any && !story.sparkles.visible) {   // anime les paillettes (géométrie partagée) même sans élément « à découvrir »
-    const P = story.sparkles.geometry.attributes.position;
-    for (let i = 0; i < P.count; i++) { let y = P.getY(i) + dt * (0.1 + (i % 5) * 0.025); if (y > SPARK_H) y = 0; P.setY(i, y); }
-    P.needsUpdate = true; story.sparkles.material.opacity = 0.7 + 0.3 * Math.sin(clock.elapsedTime * 4.3);
+  if (!story.freeSparks) {
+    const mat = new THREE.SpriteMaterial({ map: story.sparkles.material.map, color: new THREE.Color(2.6, 2.1, 1.3), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    story.freeSparks = story.items.filter(Boolean).map((it, k) => {
+      const p = new THREE.Sprite(mat); p.renderOrder = 5; p.scale.setScalar(0.07);
+      p.position.copy(anchorOf(it)).add(V3(0, 0.04, 0)); (it.group.parent || scene).add(p); p.userData.it = it; p.userData.ph = k * 1.7; return p;
+    });
+  }
+  const on = story.started && !story.guided && !story.focus, t = clock.elapsedTime;
+  for (const p of story.freeSparks) {
+    const it = p.userData.it; p.visible = on && (!it.alcove || (!!alcove && alcove.visible));
+    if (p.visible) { const k = 0.5 + 0.5 * Math.sin(t * 2.2 + p.userData.ph); p.scale.setScalar(0.055 + 0.025 * k); }
   }
 }
 function updateStory(dt) {
