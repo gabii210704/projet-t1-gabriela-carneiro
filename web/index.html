@@ -2432,6 +2432,7 @@ function openStep(i) {
       else { ul = null; const p = document.createElement('p'); p.innerHTML = boldKey(t); out.push(p); }
     }
     document.getElementById('pBody').replaceChildren(...out); }
+  document.getElementById('pBody').scrollTop = 0; document.getElementById('panel').scrollTop = 0;   // le texte commence toujours en haut
   { const ps = document.getElementById('pSrc'); ps.replaceChildren(); ps.open = false;
     // une source qui a déjà son bouton (vidéo, données, PDF, site) n'est pas répétée ici
     const hrefs = [...(st.links || []), ...(st.objLinks || [])].map(l => l.href).join(' ');
@@ -2683,7 +2684,7 @@ function updateStory(dt) {
   it.mats.forEach(m => { m.emissiveIntensity = (it.glowAmt ?? 0.8) * move; });   // dès le clic, la lueur « à découvrir » s'éteint
   focusLight.position.copy(cam.position); focusLight.intensity = 0;
   if (story.sparkles) story.sparkles.visible = story.glow.visible = story.guided && story.step === f.i && move < 0.1;
-  if (f.dir === 1 && f.t > 0.7) document.getElementById('panel').classList.add('on');
+  if (f.dir === 1 && f.t > 0.7 && !document.getElementById('panel').classList.contains('on')) { document.getElementById('panel').classList.add('on'); document.getElementById('pBody').scrollTop = 0; }
   // liens placés sous l'objet (ex. Les Colleuses sous le livre)
   const ol = document.getElementById('objLinks');
   // écran du téléphone : galerie HTML (nette) calée sur l'écran 3D
