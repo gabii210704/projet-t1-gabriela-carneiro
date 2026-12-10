@@ -2196,7 +2196,7 @@ function buildStory() {
   const sp = makeSparkles(); story.sparkles = sp.pts; story.glow = sp.glow; scene.add(sp.pts, sp.glow);
   placeSparkles(); applyRestGlow();
   const btn = document.getElementById('start');
-  btn.disabled = false; btn.textContent = 'Explore ta chambre →';
+  btn.disabled = false; btn.textContent = 'Explore ta chambre';
   // aperçu direct (vérification) : #demo = parcours lancé, #demo-ouvreN = élément N ouvert
   const m = location.hash.match(/demo(?:-ouvre(\d+))?/);
   if (location.hash.includes('assis')) setTimeout(sitDown, 500);
