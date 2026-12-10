@@ -190,6 +190,7 @@
   #objLinks .pg { width:42px; height:42px; border-radius:50%; border:1px solid #f3c98b; background:#f3c98b; color:#1a0d14; font:700 24px/1 var(--text); cursor:pointer; box-shadow:0 0 16px #f3c98b99; display:inline-grid; place-items:center; padding:0 0 3px; }
   #objLinks .row { display:flex; align-items:center; gap:10px; }
   #objLinks #pageLab { font:600 13px var(--text); color:#f6e9ef; background:#140d1c8c; padding:6px 10px; border-radius:999px; }
+  #objLinks .credit { font-size:12px; line-height:1.45; color:#eadde4; background:#140d1c99; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); padding:6px 12px; border-radius:10px; } #objLinks .credit b { color:#fff; font-weight:650; }
   #objLinks .src { font-size:11px; line-height:1.4; color:#eadde4; background:#140d1c8c; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); padding:6px 12px; border-radius:10px; }
   #objLinks a { background:#ffffff26; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:#fff4f7; text-decoration:none; font-weight:600; font-size:14px; padding:10px 16px; border-radius:999px; white-space:nowrap; }
   #objLinks a:hover, #objLinks button:hover { background:#ffffff3d; }
@@ -2357,6 +2358,30 @@ function focusPose(it) {
   return { center, quat: spin.clone().multiply(new THREE.Quaternion().setFromRotationMatrix(m)) };
 }
 const focusLight = new THREE.PointLight(0xfff1e0, 0, 0, 0); scene.add(focusLight);
+// crédit affiché en bas, sous l'objet en gros plan : titre (en gras) — auteur·e, chaîne, éditeur
+const CREDITS = {
+  affiche: [['« À temps nouveaux, suffrage nouveau – La femme doit voter »', 'affiche signée Barbey, Société pour l’amélioration du sort de la femme et la revendication de ses droits']],
+  video: [['« Histoire : le 8 mars, la journée internationale des droits de la femme »', 'vidéo de France TV – ICI Pays de la Loire']],
+  cidff: [['« L’évolution des droits des femmes en France »', 'affiche de la FNCIDFF, 2025'], ['Caractéristiques des féminicides en 2022', 'infographie de l’Observatoire national des violences faites aux femmes (Miprof), 2024']],
+  hdf: [['Histoire de France au féminin', 'bande dessinée de Sandrine Mirza et Blanche Sabbah']],
+  olympe: [['Olympe de Gouges', 'bande dessinée de Catel & Bocquet, Casterman, 2012']],
+  postits: [['Les Colleuses · Osez le féminisme ! · #NousToutes · #MeToo', 'collectifs et mouvements féministes']],
+  phone: [['À quoi ça sert, l’égalité ?', 'livre d’Agnès Barber, illustré par Mikankey, Auzou pour l’UNICEF']],
+  scale: [['« Inégalités femmes-hommes »', 'données de l’Insee, 2026']],
+  bear: [['« Les inégalités filles-garçons vues par les enfants »', 'vidéo de Brut']],
+  crumple: [['« Grand nettoyage ! »', 'publicité Spic & Span, années 1950']],
+  tablet: [['« C’est quoi le patriarcat ? »', 'vidéo du Monde'], ['« 1976 : Le regard des hommes sur le viol » · « 1975 : Battez-vous votre femme ? »', 'archives de l’INA']],
+  sexbook: [['Comprendre le sexisme', 'livre de Roxane de Pelet, Nane Éditions']],
+  card_formes: [['« Lutter contre les violences faites aux femmes »', 'guide du ministère chargé de l’Égalité, 2025'], ['Photo', 'marche de la Fédération nationale des victimes de féminicides']],
+  card_25nov: [['Journée internationale pour l’élimination de la violence à l’égard des femmes', 'Nations unies, ONU Femmes (« Orangez le monde »), #NousToutes, Grève féministe']],
+  card_aide: [['« Toutes et tous témoins – Osons intervenir »', 'Région Nouvelle-Aquitaine, 2022'], ['Aide d’urgence', 'CAF · arretonslesviolences.gouv.fr']],
+};
+function creditEl(id) {
+  const list = CREDITS[id]; if (!list) return null;
+  const el = document.createElement('p'); el.className = 'credit';
+  list.forEach(([t, by], k) => { if (k) el.append(document.createElement('br')); const b = document.createElement('b'); b.textContent = t; el.append(b, ' — ' + by); });
+  return el;
+}
 function openStep(i) {
   const st = STEPS[i], it = story.items[i]; if (!st || !it || story.focus) return;
   if (it.board) { scene.attach(it.group); it.mats.forEach(m => { m.depthTest = false; }); it.meshes.forEach(o => { o.renderOrder = 20; }); }   // la fiche quitte le mur et passe devant tout en gros plan
@@ -2390,7 +2415,7 @@ function openStep(i) {
   PLAYER.setup(i); it.setChat?.(0);
   const src = document.createElement('span'); src.className = 'src'; src.textContent = 'Source : ' + st.source;
   const row = document.createElement('div'); row.className = 'row'; row.append(...under);
-  document.getElementById('objLinks').replaceChildren(...[help.textContent ? help : null, under.length ? row : null].filter(Boolean));
+  document.getElementById('objLinks').replaceChildren(...[help.textContent ? help : null, under.length ? row : null, creditEl(st.item)].filter(Boolean));
   const gal = document.getElementById('phoneGal');
   gal.replaceChildren(...(st.gallery || []).map((src, k) => { const im = document.createElement('img'); im.src = src; im.alt = `Page ${k + 1} du livre`; im.draggable = false; return im; }));
   if (st.gallery && st.gallery.length > 1) { const tip = document.createElement('span'); tip.className = 'tip'; tip.textContent = '↓ fais défiler'; gal.append(tip); gal.scrollTop = 0; }
