@@ -79,7 +79,7 @@ textures/Без названия147_20260823150727.png
 <!-- AUTO:START — section générée automatiquement, ne pas éditer à la main -->
 ## Aperçu auto du projet
 
-_Mis à jour : 2026-12-10 10:47_
+_Mis à jour : 2026-12-10 16:25_
 
 **Stack détectée :** HTML/CSS/JS statique
 
@@ -99,6 +99,7 @@ partie_web_documentaire.md
 prompts_selection.md
 site
 site.zip
+site/audio
 site/docs
 site/img
 site/index.html
