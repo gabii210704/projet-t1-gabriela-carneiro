@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 rm -rf site site.zip
 mkdir -p site/img
 cp web/index.html web/room.txt site/
-cp web/img/* site/img/
+cp -R web/img/. site/img/
 mkdir -p site/docs && cp web/docs/* site/docs/
 mkdir -p site/audio && cp web/audio/* site/audio/
 (cd site && zip -qr ../site.zip .)

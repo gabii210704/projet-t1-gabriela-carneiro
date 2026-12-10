@@ -2594,7 +2594,7 @@ function freeSparkles(dt) {
   if (on) {
     story.items.forEach((it, k) => {
       if (!it || (story.focus && story.items[story.focus.i] === it)) return;
-      const v = 0.16 + 0.04 * Math.sin(t * 2.2 + k * 1.7);   // l'objet entier éclairé, sans gros halo
+      const v = 0.34 + 0.14 * Math.sin(t * 2.4 + k * 1.7);   // l'objet entier éclairé, sans gros halo
       it.mats.forEach(m => { if ('emissiveIntensity' in m) m.emissiveIntensity = v; });
     });
   } else if (story.freeOn) applyRestGlow();   // retour au parcours : on éteint

@@ -1,7 +1,7 @@
-# Pas si Normal… — la chambre de Tiana
+# Pas si Normal… — la chambre de Gabriela
 
 Web-documentaire réalisé dans le cadre de mon projet de fin d'études (PFE).
-Il suit le fil de mes recherches du premier trimestre à travers les objets d'une chambre en 3D.
+Il suit le fil de mes recherches sur les violences faites aux femmes en France à travers les objets d'une chambre en 3D.
 
 ## Organisation
 
