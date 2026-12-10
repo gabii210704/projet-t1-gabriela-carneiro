@@ -2308,7 +2308,7 @@ function skipOrBack() {
   story.savedStep = story.step;
   story.guided = false; document.body.classList.remove('guided'); story.step = STEPS.length; story.ended = true;
   updateProgress(); placeSparkles(); applyRestGlow(); hideHint();
-  clearTimeout(skipOrBack.blinkT); skipOrBack.blinkT = setTimeout(() => { if (!story.guided) document.getElementById('walk').classList.add('blink'); }, 5000);   // « Vue d’ensemble » ne clignote que 5 s plus tard
+  clearTimeout(skipOrBack.blinkT); skipOrBack.blinkT = setTimeout(() => { if (!story.guided) document.getElementById('walk').classList.add('blink'); }, 60000);   // « Vue d’ensemble » ne s’illumine qu’1 min plus tard
   setSkipMode('back'); skipTip('Retourner au parcours');
   toast('Parcours passé : tous les objets sont ouverts, promène-toi librement.');
 }
@@ -2594,8 +2594,8 @@ function freeSparkles(dt) {
   if (on) {
     story.items.forEach((it, k) => {
       if (!it || (story.focus && story.items[story.focus.i] === it)) return;
-      const v = 0.3 + 0.12 * Math.sin(t * 2.2 + k * 1.7);
-      it.mats.forEach(m => { if ('emissiveIntensity' in m) m.emissiveIntensity = v * Math.max(0.35, it.glowAmt ?? 0.8); });
+      const v = 0.16 + 0.04 * Math.sin(t * 2.2 + k * 1.7);   // l'objet entier éclairé, sans gros halo
+      it.mats.forEach(m => { if ('emissiveIntensity' in m) m.emissiveIntensity = v; });
     });
   } else if (story.freeOn) applyRestGlow();   // retour au parcours : on éteint
   story.freeOn = on;
