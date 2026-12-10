@@ -2308,7 +2308,7 @@ function skipOrBack() {
   story.savedStep = story.step;
   story.guided = false; document.body.classList.remove('guided'); story.step = STEPS.length; story.ended = true;
   updateProgress(); placeSparkles(); applyRestGlow(); hideHint();
-  clearTimeout(skipOrBack.blinkT); skipOrBack.blinkT = setTimeout(() => { if (!story.guided) document.getElementById('walk').classList.add('blink'); }, 30000);   // « Vue d’ensemble » ne clignote que 30 s plus tard
+  clearTimeout(skipOrBack.blinkT); skipOrBack.blinkT = setTimeout(() => { if (!story.guided) document.getElementById('walk').classList.add('blink'); }, 5000);   // « Vue d’ensemble » ne clignote que 5 s plus tard
   setSkipMode('back'); skipTip('Un clic ici pour retourner au parcours');
   toast('Parcours passé : tous les objets sont ouverts, promène-toi librement.');
 }
