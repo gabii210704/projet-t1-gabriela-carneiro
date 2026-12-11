@@ -1847,7 +1847,7 @@ function makeBoardCards() {
     const group = new THREE.Group(); group.add(plane);
     group.position.set(X, Z.y, Z.z); group.rotation.set(0, -Math.PI / 2, 0);
     walkWalls.add(group);
-    out.push(freeze({ id, group, meshes: [plane], mats: [mat], setOpen: () => {}, board: true, size: { w: Z.w * 0.62, h: Z.h * 0.62 }, basis: 'up', offset: () => V3(0, 0, 0), anchor: V3(0, 0, 0.02) }));
+    out.push(freeze({ id, group, meshes: [plane], mats: [mat], setOpen: () => {}, board: true, size: { w: Z.w * 0.8, h: Z.h * 0.8 }, basis: 'up', offset: () => V3(0, 0, 0), anchor: V3(0, 0, 0.02) }));
   }
   // titre bien lisible en haut du tableau
   const tm = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.1), new THREE.MeshBasicMaterial({ map: canvasTex(1960, 200, (g, w, h) => {
@@ -2343,11 +2343,11 @@ document.getElementById('skipBtn').onclick = skipOrBack;
 // gros plan : l'objet vient devant la caméra, s'ouvre, le texte apparaît à droite
 function focusPose(it) {
   const a = innerWidth / innerHeight, portrait = a < 0.9, vh = 2 * Math.tan(degToRad(cam.fov) / 2), f = story.focus || {};
-  const d = Math.max(it.size.h / (vh * (portrait ? 0.38 : 0.58)), it.size.w / (vh * a * (portrait ? 0.88 : 0.46))) / (f.zoom || 1);
+  const d = Math.max(it.size.h / (vh * (portrait ? 0.38 : 0.54)), it.size.w / (vh * a * (portrait ? 0.88 : 0.46))) / (f.zoom || 1);
   f.d = d;
   const fwd = cam.getWorldDirection(V3()), up = V3(0, 1, 0).applyQuaternion(cam.quaternion), right = V3(1, 0, 0).applyQuaternion(cam.quaternion);
   const center = cam.position.clone().addScaledVector(fwd, d);
-  if (portrait) center.addScaledVector(up, vh * d * 0.22); else center.addScaledVector(right, -vh * d * a * 0.17);
+  if (portrait) center.addScaledVector(up, vh * d * 0.22); else center.addScaledVector(right, -vh * d * a * 0.17).addScaledVector(up, vh * d * 0.06);   // un peu plus haut : place pour la légende dessous
   center.addScaledVector(right, f.panX || 0).addScaledVector(up, f.panY || 0);
   const back = fwd.clone().negate();
   const spin = new THREE.Quaternion().setFromAxisAngle(up, f.rotY || 0).multiply(new THREE.Quaternion().setFromAxisAngle(right, f.rotX || 0));
@@ -2719,8 +2719,10 @@ function updateStory(dt) {
     ol.style.left = clamp((p.x + 1) / 2 * innerWidth, ol.offsetWidth / 2 + 16, innerWidth - ol.offsetWidth / 2 - 16) + 'px';
     if (innerWidth < 640) { ol.style.top = 'auto'; ol.style.bottom = '14px'; }
     else {   // juste SOUS l'objet (suit le zoom) : la légende ne recouvre jamais l'objet
-      const yb = (1 - p.y) / 2 * innerHeight + 14;
-      ol.style.bottom = 'auto'; ol.style.top = Math.max(yb, 70) + 'px';
+      let yb = (1 - p.y) / 2 * innerHeight;   // bas réel de l'objet à l'écran (boîte englobante projetée), pour TOUS les objets
+      { const bb = new THREE.Box3().setFromObject(it.group); if (!bb.isEmpty()) for (let k = 0; k < 8; k++) { const v = V3(k & 1 ? bb.max.x : bb.min.x, k & 2 ? bb.max.y : bb.min.y, k & 4 ? bb.max.z : bb.min.z).project(cam); if (v.z < 1) yb = Math.max(yb, (1 - v.y) / 2 * innerHeight); } }
+      yb += 14;
+      ol.style.bottom = 'auto'; ol.style.top = Math.max(70, Math.min(yb, innerHeight - ol.offsetHeight - 10)) + 'px';   // jamais hors de l'écran
     }
     ol.classList.add('on');
     const sb = document.getElementById('sideBtn');
