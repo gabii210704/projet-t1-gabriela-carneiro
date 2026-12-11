@@ -176,7 +176,7 @@
              background:linear-gradient(180deg, #140d1c00, #140d1cf0 14%); transform:translateY(24px); justify-content:flex-start; }
   }
   body.guided #curtain, body.focus #ui, body.focus #hint { display:none; }
-  #objLinks { position:fixed; z-index:11; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; max-width:min(460px, 60vw); text-align:center; opacity:0; pointer-events:none; transition:opacity .5s; font-family:var(--text); }
+  #objLinks { position:fixed; z-index:11; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; max-width:min(780px, 54vw); text-align:center; opacity:0; pointer-events:none; transition:opacity .5s; font-family:var(--text); }
   #objLinks.on { opacity:1; pointer-events:auto; }
   #objLinks .row { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
   #panel .links a.invite, #objLinks a.invite { border:1px solid #f3c98b; animation:invite 2.2s ease-in-out infinite; }
@@ -199,13 +199,15 @@
   #sideBtn.on { opacity:1; pointer-events:auto; } body:not(.focus) #sideBtn { display:none; }
   #sideBtn button { border:0; background:#ff7fb0; color:#1a0d14; font:600 14px var(--text); padding:10px 18px; border-radius:999px; cursor:pointer; white-space:nowrap; }
   #sideBtn button:hover { background:#ff9cc2; }
+  #sideBtn button { animation:invite 2.2s ease-in-out infinite; box-shadow:0 0 18px #f3c98b99; }   /* « Voir l’infographie » brille */
+  @media (prefers-reduced-motion: reduce) { #sideBtn button { animation:none; } }
   #objLinks button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   #phoneGal { position:fixed; z-index:11; overflow:hidden; pointer-events:none; background:#0d0b10; border-radius:10px; scrollbar-width:none; }
   #phoneGal::-webkit-scrollbar { display:none; }
   #phoneGal[hidden] { display:none; }
   #phoneGal img { display:block; width:100%; min-height:100%; object-fit:contain; scroll-snap-align:start; background:#0d0b10; user-select:none; }
   #phoneGal .tip { position:sticky; bottom:8px; display:block; width:max-content; margin:-34px auto 8px; padding:5px 10px; border-radius:999px; background:#000a; color:#fff; font:600 11px var(--text); pointer-events:none; }
-  #zoomBox { position:fixed; z-index:12; left:max(16px, env(safe-area-inset-left, 0px)); bottom:calc(18px + env(safe-area-inset-bottom, 0px)); display:flex; align-items:center; gap:8px; font-family:var(--text); }
+  #zoomBox { position:fixed; z-index:12; left:max(16px, env(safe-area-inset-left, 0px)); top:calc(16px + env(safe-area-inset-top, 0px));   /* en haut à gauche : la légende sous l'objet a la place en bas */ display:flex; align-items:center; gap:8px; font-family:var(--text); }
   #zoomBox[hidden] { display:none; }
   #zoomBox button { width:40px; height:40px; border:0; border-radius:50%; background:#ffffff22; color:#fff4f7; font:600 18px var(--text); cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
   #zoomBox button:hover { background:#ffffff38; }
@@ -2715,7 +2717,11 @@ function updateStory(dt) {
     const up = V3(0, 1, 0).applyQuaternion(cam.quaternion);
     const p = f.target.center.clone().addScaledVector(up, -(it.size.h / 2 + 0.02)).project(cam);
     ol.style.left = clamp((p.x + 1) / 2 * innerWidth, ol.offsetWidth / 2 + 16, innerWidth - ol.offsetWidth / 2 - 16) + 'px';
-    ol.style.top = 'auto'; ol.style.bottom = (innerWidth < 640 ? 14 : (it.pages ? 46 : 78)) + 'px';
+    if (innerWidth < 640) { ol.style.top = 'auto'; ol.style.bottom = '14px'; }
+    else {   // juste SOUS l'objet (suit le zoom) : la légende ne recouvre jamais l'objet
+      const yb = (1 - p.y) / 2 * innerHeight + 14;
+      ol.style.bottom = 'auto'; ol.style.top = Math.max(yb, 70) + 'px';
+    }
     ol.classList.add('on');
     const sb = document.getElementById('sideBtn');
     if (sb) {   // bouton à droite de l'objet, à mi-hauteur
